@@ -9,11 +9,11 @@ export const metadata: Metadata = {
 
 export default function ShopPage() {
   return (
-    <div className="shop-paper flex min-h-full flex-1 flex-col bg-[#ffffff] lg:fixed lg:inset-0 lg:h-dvh lg:max-h-dvh lg:min-h-0 lg:overflow-hidden dark:bg-[#0c0c0c]">
-      <main className="flex min-h-0 flex-1 flex-col pt-4 lg:overflow-hidden">
+    <div className="flex min-h-dvh flex-1 flex-col bg-[#fff] dark:bg-[#0c0c0c]">
+      <main className="flex min-h-0 flex-1 flex-col">
         <ShopMarket />
       </main>
-      <div className="lg:hidden">
+      <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
         <SiteFooter />
       </div>
     </div>

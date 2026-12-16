@@ -34,7 +34,14 @@ import {
   useIsDesktopLayout,
   usePosKeyboardWedge,
 } from "./use-pos-keyboard-wedge";
-import { PosProductCard, PosProductTableHeader } from "./pos-product-card";
+import {
+  PosProductCard,
+  PosProductTableHeader,
+  PosProductTile,
+  PosProductTileSkeleton,
+  PosProductViewToggle,
+} from "./pos-product-card";
+import { usePosProductView } from "./use-pos-product-view";
 import { PosQuickAddProductModal } from "./pos-quick-add-product-modal";
 import { playPosAddProductBeep } from "./pos-add-beep";
 import {
@@ -384,6 +391,7 @@ function PosSaleViewInner() {
 
   const activeReceipt = customerOrderReceipt ?? receiptData;
   const isDesktopLayout = useIsDesktopLayout();
+  const [productView, setProductView] = usePosProductView();
 
   const addToCart = useCallback((productId: string, variationId?: string) => {
     const p = productById.get(productId);
@@ -815,6 +823,17 @@ function PosSaleViewInner() {
     setFlow("browse");
   }, [finishActiveCustomerCart, setSearchQuery]);
 
+  // Units already in the sale per product: all lines, and plain (no-variation) lines.
+  const cartQtyByProduct = useMemo(() => {
+    const all = new Map<string, number>();
+    const simple = new Map<string, number>();
+    for (const l of lines) {
+      all.set(l.productId, (all.get(l.productId) ?? 0) + l.qty);
+      if (!l.variationId) simple.set(l.productId, (simple.get(l.productId) ?? 0) + l.qty);
+    }
+    return { all, simple };
+  }, [lines]);
+
   const filteredProducts = useMemo(() => {
     let list = categories.length > 0 && categoryId !== "all"
       ? products.filter((p: ProductRow) => p.categoryId === categoryId)
@@ -938,7 +957,24 @@ function PosSaleViewInner() {
                   cartOpen ? "lg:mr-[min(412px,42vw)]" : ""
                 }`}
               >
+              <div className="mb-2 flex shrink-0 items-center gap-2 sm:mb-3">
+                <p className="mr-auto truncate text-[12.5px] font-medium text-[#5b6b64] dark:text-muted-foreground">
+                  {isProductsLoading
+                    ? "Loading products…"
+                    : `${filteredProducts.length.toLocaleString()} ${filteredProducts.length === 1 ? "product" : "products"}${
+                        searchQuery.trim() ? ` for “${searchQuery.trim()}”` : ""
+                      }`}
+                </p>
+                <PosProductViewToggle view={productView} onChange={setProductView} />
+              </div>
               {isProductsLoading ? (
+                productView === "grid" ? (
+                  <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-2.5 overflow-hidden sm:grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] sm:gap-3">
+                    {[...Array(8)].map((_, i) => (
+                      <PosProductTileSkeleton key={i} />
+                    ))}
+                  </div>
+                ) : (
                 <div className="flex min-h-0 flex-1 flex-col overflow-hidden sm:rounded-xl sm:border sm:border-[#e5e7eb] sm:bg-white dark:sm:border-white/[0.08] dark:sm:bg-[#111]">
                   <div className="hidden h-10 shrink-0 border-b border-[#e5e7eb] bg-[#f7f8f9] sm:block dark:border-white/[0.08] dark:bg-[#141414]" />
                   <div className="min-h-0 flex-1 overflow-hidden">
@@ -956,24 +992,46 @@ function PosSaleViewInner() {
                     ))}
                   </div>
                 </div>
+                )
               ) : filteredProducts.length === 0 ? (
-                <div className="flex min-h-0 flex-1 items-center justify-center text-[14px] font-medium text-[#7a8c84] dark:text-muted-foreground sm:rounded-xl sm:border sm:border-[#e5e7eb] sm:bg-white dark:sm:border-white/[0.08] dark:sm:bg-[#111]">
-                  No products found.
+                <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl bg-white px-6 text-center dark:bg-[#111]">
+                  <p className="text-[15px] font-semibold text-[#14261e] dark:text-white">No products found</p>
+                  <p className="text-[13px] text-[#7a8c84] dark:text-muted-foreground">
+                    {searchQuery.trim() ? "Try another name, SKU or barcode." : "Pick another category, or add a product."}
+                  </p>
+                </div>
+              ) : productView === "grid" ? (
+                <div className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2 pt-0.5">
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))] sm:gap-3">
+                    {filteredProducts.map((p: ProductRow) => {
+                      const inCartAll = cartQtyByProduct.all.get(p.id) ?? 0;
+                      const inCartSimple = cartQtyByProduct.simple.get(p.id) ?? 0;
+                      return (
+                        <PosProductTile
+                          key={p.id}
+                          product={p}
+                          inCartQty={inCartAll}
+                          availableStock={sellableForLine(p) - inCartSimple}
+                          onAdd={() => addToCart(p.id)}
+                        />
+                      );
+                    })}
+                  </div>
                 </div>
               ) : (
                 <div className="flex min-h-0 flex-1 flex-col overflow-hidden sm:rounded-xl sm:border sm:border-[#e5e7eb] sm:bg-white dark:sm:border-white/[0.08] dark:sm:bg-[#111]">
                   <PosProductTableHeader />
                   <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                     {filteredProducts.map((p: ProductRow) => {
-                      const inCart = lines
-                        .filter((l) => l.productId === p.id && !l.variationId)
-                        .reduce((s, l) => s + l.qty, 0);
+                      const inCartAll = cartQtyByProduct.all.get(p.id) ?? 0;
+                      const inCart = cartQtyByProduct.simple.get(p.id) ?? 0;
                       const available = sellableForLine(p) - inCart;
                       return (
                         <PosProductCard
                           key={p.id}
                           product={p}
                           availableStock={available}
+                          inCartQty={inCartAll}
                           onAdd={() => addToCart(p.id)}
                         />
                       );
