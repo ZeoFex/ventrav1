@@ -19,7 +19,8 @@ import { generateOtp, verifyOtp } from "./otp-service";
 import { sendOtpEmail, sendPasswordResetEmail } from "./email-service";
 import { sendOtpSms } from "./sms-service";
 import { OTP_TTL, OTP_MAX_ATTEMPTS, RESET_TOKEN_TTL } from "../config/auth-config";
-import { PREMIUM_TRIAL_DAYS, type PlanId, isValidPlanId } from "@/config/plans";
+import { PREMIUM_TRIAL_DAYS, type PlanId, isPaidSelfServePlan, isValidPlanId } from "@/config/plans";
+import { cycleDays } from "@/server/billing/payment-math";
 import crypto from "crypto";
 import { resolveEmailLinkBaseUrl } from "../lib/app-url";
 import {
@@ -128,7 +129,7 @@ export async function signup(input: SignupInput): Promise<SignupResult> {
 
     // 5. Transaction: create everything atomically
     const plan: PlanId = input.plan;
-    const isPremiumTrial = plan === "growth";
+    const isPremiumTrial = isPaidSelfServePlan(plan);
     const trialEnd = isPremiumTrial
         ? new Date(Date.now() + PREMIUM_TRIAL_DAYS * 24 * 60 * 60 * 1000)
         : null;
@@ -292,7 +293,7 @@ export async function provisionClientAccount(
     const lastName = nameParts.slice(1).join(" ") || null;
     const slug = generateSlug(input.businessName);
     const plan: PlanId = input.plan;
-    const isPremiumTrial = plan === "growth";
+    const isPremiumTrial = isPaidSelfServePlan(plan);
     const trialEnd = isPremiumTrial
         ? new Date(Date.now() + PREMIUM_TRIAL_DAYS * 24 * 60 * 60 * 1000)
         : null;
@@ -586,7 +587,7 @@ async function activateVerifiedUser(
                 console.log(
                     `[Auth Service] Reconciling pending subscription for ${emailNormalized} → ${pending.plan}`,
                 );
-                const daysToAdd = pending.cycle === "annually" ? 365 : 30;
+                const daysToAdd = cycleDays(pending.cycle);
                 const newExpiry = new Date(
                     Date.now() + daysToAdd * 24 * 60 * 60 * 1000,
                 );
@@ -594,7 +595,7 @@ async function activateVerifiedUser(
                 await tx
                     .update(businesses)
                     .set({
-                        plan: pending.plan as "starter" | "growth" | "pro",
+                        plan: pending.plan as PlanId,
                         subscriptionStatus: "active",
                         currentPeriodEnd: newExpiry,
                     })

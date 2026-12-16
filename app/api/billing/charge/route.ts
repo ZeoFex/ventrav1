@@ -7,10 +7,12 @@ import { db } from "@/server/db";
 import { businesses } from "@/server/db/schema/businesses";
 import { eq } from "drizzle-orm";
 import { getSubscriptionQuoteForBusiness } from "@/server/billing/subscription-quote";
+import { makeBillingReference } from "@/server/billing/billing-reference";
+import { BILLING_CYCLES, PLAN_IDS } from "@/config/plans";
 
 const chargeSchema = z.object({
-  plan: z.enum(["starter", "growth", "pro"]),
-  cycle: z.enum(["monthly", "annually"]).default("monthly"),
+  plan: z.enum(PLAN_IDS),
+  cycle: z.enum(BILLING_CYCLES).default("monthly"),
   phone: z.string().min(9),
   provider: z.enum(["mtn", "vod", "tigo"]),
   preSignupEmail: z.string().email().optional(),
@@ -60,9 +62,7 @@ export async function POST(req: NextRequest) {
     }
     const amount = quote.totalPesewas;
     // Create a unique reference for tracking including plan and cycle
-    const cycleCode = cycle === "annually" ? "ann" : "mon";
-    const bidLabel = payload?.bid || "guest";
-    const reference = `vpn_${bidLabel}_${Date.now()}_${plan.substring(0, 3)}_${cycleCode}`;
+    const reference = makeBillingReference(payload?.bid ?? null, plan, cycle);
     // Send the charge to Paystack
     const paystackResult = await chargeMomo(email, amount, { phone, provider }, reference);
 

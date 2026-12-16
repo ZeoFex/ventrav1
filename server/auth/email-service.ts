@@ -1,3 +1,4 @@
+import { CYCLE_LABELS, type BillingCycle } from "@/config/plans";
 import { Resend } from "resend";
 import { env } from "../config/env";
 import { getResendFromEmail } from "./email-config";
@@ -124,7 +125,7 @@ interface SendSubscriptionEmailProps {
   firstName?: string;
   planName: string;
   amount: string;
-  cycle: "monthly" | "annually";
+  cycle: BillingCycle;
 }
 
 export async function sendSubscriptionEmail({
@@ -163,7 +164,7 @@ export async function sendSubscriptionEmail({
             
             <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
               <span style="color: #4b5563;">Selected Plan</span>
-              <span style="font-weight: 600;">${planName} (${cycle})</span>
+              <span style="font-weight: 600;">${planName} (${CYCLE_LABELS[cycle]?.short ?? cycle})</span>
             </div>
             
             <div style="display: flex; justify-content: space-between; padding-top: 12px; margin-top: 12px; border-top: 1px solid #e5e7eb;">

@@ -34,10 +34,10 @@ export function PosReprintReceiptsClient() {
         </div>
         <div>
           <h1 className="font-[family-name:var(--font-display)] text-xl font-semibold text-foreground">
-            Growth plan required
+            Shop plan or higher required
           </h1>
           <p className="mt-1.5 max-w-md text-[14px] text-muted-foreground">
-            Reprint receipts is available on Growth and Pro. Upgrade to search past
+            Reprint receipts is available on Shop, Growth and Pro. Upgrade to search past
             sales and reprint customer receipts.
           </p>
         </div>

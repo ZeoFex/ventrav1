@@ -30,7 +30,7 @@ export type TabId =
     | "shop-types"
     | "sync-logs";
 
-export type BusinessPlan = "starter" | "growth" | "pro";
+export type BusinessPlan = "starter" | "shop" | "growth" | "pro";
 export type BusinessStatus = "active" | "suspended" | "deactivated";
 export type SubscriptionStatus = "active" | "past_due" | "canceled";
 

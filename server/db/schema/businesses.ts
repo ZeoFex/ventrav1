@@ -25,6 +25,7 @@ export const subscriptionStatusEnum = pgEnum("subscription_status", [
 
 export const businessPlanEnum = pgEnum("business_plan", [
     "starter",
+    "shop",
     "growth",
     "pro",
 ]);

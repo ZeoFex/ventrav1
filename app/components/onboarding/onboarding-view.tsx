@@ -19,6 +19,7 @@ import {
   OnboardingStepContent,
 } from "./onboarding-step-content";
 import { defaultOnboardingData, type OnboardingData } from "./types";
+import { isBillingCycle } from "@/config/plans";
 
 const branchIdSet = new Set<string>(BRANCH_STEP_IDS);
 
@@ -90,7 +91,7 @@ function applyPrefill(
     next.plan = prefill.plan as OnboardingData["plan"];
     next.billingComplete = next.billingComplete || !!prefill.paid;
   }
-  if (prefill.cycle) next.cycle = prefill.cycle as OnboardingData["cycle"];
+  if (isBillingCycle(prefill.cycle)) next.cycle = prefill.cycle;
   return next;
 }
 
@@ -98,7 +99,7 @@ function applyBusinessPlan(
   snapshot: OnboardingData,
   plan?: string | null,
 ): OnboardingData {
-  if (plan === "starter" || plan === "growth" || plan === "pro") {
+  if (plan === "starter" || plan === "shop" || plan === "growth" || plan === "pro") {
     return { ...snapshot, plan };
   }
   return snapshot;

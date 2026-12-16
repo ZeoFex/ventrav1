@@ -1,4 +1,4 @@
-import { PLANS, type PlanId, getBranchAddonPriceGhs } from "@/config/plans";
+import { PLANS, type BillingCycle, type PlanId, getBranchAddonPriceGhs, getPlanPrice } from "@/config/plans";
 import { db } from "@/server/db";
 import { businesses } from "@/server/db/schema/businesses";
 import { eq } from "drizzle-orm";
@@ -7,7 +7,7 @@ import { applyReservedReferralDiscountPesewas } from "@/server/referrals/referra
 export async function getSubscriptionQuoteForBusiness(
     businessId: string | null,
     plan: PlanId,
-    cycle: "monthly" | "annually",
+    cycle: BillingCycle,
 ): Promise<{
     subtotalGhs: number;
     branchAddonGhs: number;
@@ -20,10 +20,7 @@ export async function getSubscriptionQuoteForBusiness(
     const planDetails = PLANS.find((p) => p.id === plan);
     if (!planDetails) return null;
 
-    const basePlanGhs =
-        cycle === "monthly"
-            ? planDetails.priceMonthly
-            : planDetails.priceAnnually;
+    const basePlanGhs = getPlanPrice(planDetails, cycle);
 
     let reservedBps = 0;
     let paidExtraBranches = 0;

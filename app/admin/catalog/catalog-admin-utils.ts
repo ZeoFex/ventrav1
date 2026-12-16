@@ -68,6 +68,7 @@ export function subscriptionUrgency(
 }
 
 export const PLAN_LABELS: Record<CatalogShop["plan"], string> = {
+    shop: "Shop",
     starter: "Starter",
     growth: "Growth",
     pro: "Pro",

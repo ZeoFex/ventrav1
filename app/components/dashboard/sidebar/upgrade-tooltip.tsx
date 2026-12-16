@@ -12,6 +12,7 @@ interface UpgradeTooltipProps {
 
 const PLAN_DISPLAY_NAMES: Record<PlanId, string> = {
   starter: "Starter",
+  shop: "Shop",
   growth: "Growth",
   pro: "Pro",
 };

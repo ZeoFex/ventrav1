@@ -1,3 +1,4 @@
+import type { BillingCycle } from "@/config/plans";
 import type { BusinessTypeId } from "@/config/business-types";
 
 export type { BusinessTypeId };
@@ -50,8 +51,8 @@ export type OnboardingData = {
   receiptFooter: string;
   schedule: WeeklySchedule;
   structure: StoreStructure;
-  plan: "starter" | "growth" | "pro";
-  cycle: "monthly" | "annually";
+  plan: "starter" | "shop" | "growth" | "pro";
+  cycle: BillingCycle;
   billingComplete: boolean;
   branches: BranchData[];
 };

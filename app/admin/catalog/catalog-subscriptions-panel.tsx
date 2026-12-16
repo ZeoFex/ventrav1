@@ -223,6 +223,7 @@ export function CatalogSubscriptionsPanel({ token }: { token: string }) {
                     >
                         <option value="">All plans</option>
                         <option value="starter">Starter</option>
+                        <option value="shop">Shop</option>
                         <option value="growth">Growth</option>
                         <option value="pro">Pro</option>
                     </select>

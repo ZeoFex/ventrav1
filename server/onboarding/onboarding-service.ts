@@ -4,7 +4,7 @@
  * Runs in a single transaction for atomicity.
  */
 import { eq, and } from "drizzle-orm";
-import { PREMIUM_TRIAL_DAYS } from "@/config/plans";
+import { PREMIUM_TRIAL_DAYS, type PlanId, isPaidSelfServePlan } from "@/config/plans";
 import { db } from "../db";
 import { businesses } from "../db/schema/businesses";
 import { branches } from "../db/schema/branches";
@@ -44,7 +44,7 @@ export interface OnboardingInput {
         shopType: string | null;
         isMain: boolean;
     }[];
-    plan: "starter" | "growth" | "pro";
+    plan: PlanId;
 }
 
 // ─── Complete Onboarding ────────────────────────────────────────
@@ -77,7 +77,7 @@ export async function completeOnboarding(input: OnboardingInput): Promise<void> 
                 schedule: input.schedule,
                 structure: input.structure,
                 plan: input.plan,
-                ...(input.plan === "growth" || input.plan === "pro"
+                ...(isPaidSelfServePlan(input.plan) || input.plan === "pro"
                     ? {
                           subscriptionStatus: "active" as const,
                           currentPeriodEnd: new Date(

@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { completeOnboarding } from "@/server/onboarding/onboarding-service";
 import { requireUserAuth } from "@/server/auth/api-request-auth";
-import { MAX_BRANCHES_BY_PLAN, type PlanId } from "@/config/plans";
+import { BILLING_CYCLES, MAX_BRANCHES_BY_PLAN, type PlanId } from "@/config/plans";
 
 const branchSchema = z.object({
     name: z.string().min(1, "Branch name required"),
@@ -38,8 +38,8 @@ const bodySchema = z.object({
     schedule: z.record(z.string(), z.unknown()).default({}),
     structure: z.enum(["single", "multi"]).nullable().default(null),
     branches: z.array(branchSchema).default([]),
-    plan: z.enum(["starter", "growth", "pro"]).default("starter"),
-    cycle: z.enum(["monthly", "annually"]).default("annually"),
+    plan: z.enum(["starter", "shop", "growth", "pro"]).default("starter"),
+    cycle: z.enum(BILLING_CYCLES).default("annually"),
 });
 
 export async function POST(req: NextRequest) {

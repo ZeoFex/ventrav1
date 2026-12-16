@@ -1,11 +1,12 @@
 "use client";
 
+import { CYCLE_LABELS, type BillingCycle } from "@/config/plans";
 import { useState, useEffect, useCallback } from "react";
 import { Loader2, Smartphone, ShieldCheck, AlertCircle, CheckCircle2, ChevronDown } from "lucide-react";
 
 export interface PaymentFlowProps {
-  plan: "starter" | "growth" | "pro" | string;
-  cycle: "monthly" | "annually";
+  plan: "starter" | "shop" | "growth" | "pro" | string;
+  cycle: BillingCycle;
   /** Omit to load server quote (referral discount when logged in). */
   amountGHS?: number;
   onSuccess: () => void;
@@ -240,7 +241,7 @@ export function PaymentFlow({ plan, cycle, amountGHS, onSuccess, preSignupEmail 
                 </p>
               )}
               <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">
-                {cycle === "annually" ? "/ Year" : "/ Month"}
+                {CYCLE_LABELS[cycle]?.per ?? "/ month"}
               </p>
             </>
           )}
