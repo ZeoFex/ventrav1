@@ -86,6 +86,8 @@ export const businesses = pgTable("businesses", {
     paidExtraBranches: integer("paid_extra_branches").default(0).notNull(),
     /** Person who brought this shop owner onto VentraPOS. Not a shop-to-shop referral. */
     broughtByName: varchar("brought_by_name", { length: 120 }),
+    /** ZeoFex Workspace staff referral code (e.g. ZF-AMA-7Q2) of the worker who brought this shop. Earns them commission. */
+    broughtByCode: varchar("brought_by_code", { length: 32 }),
 }, (t) => [
     index("businesses_referral_code_idx").on(t.referralCode),
     index("businesses_referred_by_idx").on(t.referredByBusinessId),

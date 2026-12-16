@@ -6,6 +6,7 @@ import {
     notifySubscriptionExpiring,
     notifySubscriptionPastDue,
 } from "@/server/platform/platform-notification-service";
+import { syncUnsyncedPayments } from "@/server/billing/workspace-sync";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -64,8 +65,12 @@ export async function GET(request: Request) {
             notifySubscriptionExpiring(biz.id, biz.name, daysLeft);
         }
 
+        // Retry any subscription payment the ZeoFex Workspace hasn't received yet.
+        const workspaceSync = await syncUnsyncedPayments().catch(() => ({ sent: 0, failed: -1 }));
+
         return NextResponse.json({
             success: true,
+            workspaceSync,
             expiredCount: expired.length,
             expiredBusinesses: expired.map((r) => r.id),
             expiringCount: expiring.length,

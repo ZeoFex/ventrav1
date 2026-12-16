@@ -33,6 +33,7 @@ const signupSchema = z.object({
         "Pro is a custom plan. Contact us to hire VentraPOS or request a custom build.",
     ),
     referralCode: z.string().trim().max(32).optional(),
+    staffCode: z.string().trim().max(32).optional(),
 });
 
 export async function POST(request: NextRequest) {

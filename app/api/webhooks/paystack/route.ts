@@ -1,49 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { db } from "@/server/db";
-import { businesses } from "@/server/db/schema/businesses";
-import { eq } from "drizzle-orm";
+import { recordSuccessfulSubscriptionPayment } from "@/server/billing/apply-successful-subscription-payment";
+import { extractDetailsFromReference } from "@/server/billing/billing-reference";
 
 const secret = process.env.PAYSTACK_SECRET_KEY || "";
 
+/**
+ * Paystack webhook. A successful subscription charge (reference vpn_{businessId|guest}_{ts}_{plan}_{cycle})
+ * goes through the same idempotent path as the status poll, so whichever arrives first applies it once.
+ */
 export async function POST(req: NextRequest) {
   try {
     const bodyStr = await req.text();
     const signature = req.headers.get("x-paystack-signature");
-
-    if (!signature) {
+    if (!signature || !secret) {
       return NextResponse.json({ error: "Missing signature" }, { status: 401 });
     }
 
-    // Validate event
     const hash = crypto.createHmac("sha512", secret).update(bodyStr).digest("hex");
-    if (hash !== signature) {
+    if (hash.length !== signature.length || !crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(signature))) {
       return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     }
 
     const event = JSON.parse(bodyStr);
-
-    if (event.event === "charge.success") {
-      const { reference, amount } = event.data;
-
-      // Extract the business ID and plan from our custom reference:
-      // Format: vpn_{businessId}_{timestamp}_{plan}
-      // Example: vpn_1234-5678-abcd_1711234567_gro (growth)
-      const parts = reference.split("_");
-      if (parts.length >= 4 && parts[0] === "vpn") {
-        const businessId = parts[1];
-        const planCode = parts[parts.length - 1].toLowerCase();
-
-        let newPlan: "starter" | "growth" | "pro" = "starter";
-        if (planCode.includes("gro") || amount >= 15000) newPlan = "growth";
-        if (planCode.includes("pro") || amount >= 30000) newPlan = "pro";
-
-        console.log(`[Webhook] Upgrading business ${businessId} to ${newPlan} via ${reference}`);
-
-        await db.update(businesses)
-          .set({ plan: newPlan as "starter" | "growth" | "pro" })
-          .where(eq(businesses.id, businessId));
-      }
+    if (event.event === "charge.success" && extractDetailsFromReference(String(event.data?.reference ?? ""))) {
+      const d = event.data;
+      const result = await recordSuccessfulSubscriptionPayment({
+        reference: String(d.reference),
+        amountPesewas: Number(d.amount) || 0,
+        feePesewas: Number(d.fees) || 0,
+        channel: d.channel ?? null,
+        paidAt: d.paid_at ? new Date(d.paid_at) : null,
+        email: d.customer?.email ?? null,
+        firstName: d.customer?.first_name ?? null,
+        recordedVia: "paystack_webhook",
+      });
+      console.log(`[Webhook] ${d.reference}: ${result.applied ? "applied" : "already recorded"}`);
     }
 
     return NextResponse.json({ received: true }, { status: 200 });

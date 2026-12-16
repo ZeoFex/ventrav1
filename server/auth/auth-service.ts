@@ -10,6 +10,8 @@ import { users } from "../db/schema/users";
 import { roles, userRoles, permissions, rolePermissions } from "../db/schema/roles";
 import { emailVerifications } from "../db/schema/email-verifications";
 import { pendingSubscriptions } from "../db/schema/pending-subscriptions";
+import { subscriptionPayments } from "../db/schema/subscription-payments";
+import { normalizeStaffCode } from "@/server/billing/staff-code";
 import { passwordResets } from "../db/schema/password-resets";
 import { auditLogs } from "../db/schema/audit-logs";
 import { hashPassword, verifyPassword } from "./password-service";
@@ -37,6 +39,8 @@ export interface SignupInput {
     phone?: string;
     /** Optional referral code from ?ref= (referrer business). */
     referralCode?: string;
+    /** ZeoFex staff referral code (?staff= link) of the worker who brought this shop. */
+    staffCode?: string;
 }
 
 export interface SignupResult {
@@ -141,6 +145,7 @@ export async function signup(input: SignupInput): Promise<SignupResult> {
                 subscriptionStatus: "active",
                 currentPeriodEnd: trialEnd,
                 referredByBusinessId,
+                broughtByCode: normalizeStaffCode(input.staffCode),
             })
             .returning({ id: businesses.id });
 
@@ -248,6 +253,7 @@ export interface ProvisionClientInput {
     phone?: string;
     businessType?: string;
     broughtByName?: string;
+    broughtByCode?: string;
 }
 
 export interface ProvisionClientResult {
@@ -303,6 +309,7 @@ export async function provisionClientAccount(
                 contactEmail: emailNormalized,
                 phone: input.phone?.trim() || null,
                 broughtByName,
+                broughtByCode: normalizeStaffCode(input.broughtByCode),
                 plan,
                 subscriptionStatus: "active",
                 currentPeriodEnd: trialEnd,
@@ -592,6 +599,12 @@ async function activateVerifiedUser(
                         currentPeriodEnd: newExpiry,
                     })
                     .where(eq(businesses.id, businessId));
+
+                // The guest payment now belongs to this shop, so it can be reported to the Workspace.
+                await tx
+                    .update(subscriptionPayments)
+                    .set({ businessId, periodEnd: newExpiry })
+                    .where(eq(subscriptionPayments.reference, pending.reference));
 
                 await tx
                     .delete(pendingSubscriptions)

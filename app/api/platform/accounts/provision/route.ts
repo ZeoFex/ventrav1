@@ -28,6 +28,7 @@ const provisionSchema = z.object({
     email: z.string().trim().email().max(320),
     phone: z.string().trim().max(30).optional(),
     broughtByName: z.string().trim().max(120).optional(),
+    broughtByCode: z.string().trim().max(32).optional(),
     password: createPasswordSchema(),
     plan: z.string().refine(isValidPlanId, "Please select a valid plan"),
     businessType: z

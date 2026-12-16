@@ -5,6 +5,8 @@
 export type ParsedBillingReference = {
     plan: "starter" | "growth" | "pro";
     cycle: "monthly" | "annually";
+    /** The business the charge was made for, or null for a guest (pre-signup) checkout. */
+    businessId: string | null;
 };
 
 export function extractDetailsFromReference(
@@ -26,5 +28,6 @@ export function extractDetailsFromReference(
         if (cycleCode === "ann") cycle = "annually";
     }
 
-    return { plan, cycle };
+    const businessId = parts[1] && parts[1] !== "guest" ? parts[1] : null;
+    return { plan, cycle, businessId };
 }

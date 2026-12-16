@@ -101,6 +101,11 @@ const envSchema = z.object({
      * Used with `X-Ventra-Platform-Key` + `X-Act-As-Business-Id` for tenant API access,
      * or with only the key for `/api/platform/*`. Empty = feature disabled.
      */
+    /** ZeoFex Workspace endpoint for subscription payments (e.g. https://workspace.zeofex.com/api/money/events). */
+    WORKSPACE_EVENTS_URL: z.string().optional().default(""),
+    /** Shared secret (32+ chars) for signing payment events sent to the Workspace. */
+    MONEY_EVENTS_SECRET: z.string().optional().default(""),
+
     VENTRA_PLATFORM_API_KEYS: z.string().optional().default(""),
 
     /**

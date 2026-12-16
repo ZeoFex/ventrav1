@@ -69,6 +69,13 @@ function SignupViewContent() {
     document.cookie = `${REFERRAL_COOKIE_NAME}=${encodeURIComponent(ref)};path=/;max-age=${REFERRAL_COOKIE_MAX_AGE_SEC};SameSite=Lax`;
   }, [searchParams]);
 
+  // ?staff=ZF-AMA-7Q2: the ZeoFex worker who brought this shop (kept if the owner signs up later).
+  useEffect(() => {
+    const staff = searchParams.get("staff")?.trim();
+    if (!staff) return;
+    document.cookie = `${STAFF_COOKIE}=${encodeURIComponent(staff)};path=/;max-age=${REFERRAL_COOKIE_MAX_AGE_SEC};SameSite=Lax`;
+  }, [searchParams]);
+
   // API states
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -153,6 +160,7 @@ function SignupViewContent() {
           password,
           plan: selectedPlan,
           referralCode: searchParams.get("ref")?.trim() || undefined,
+          staffCode: searchParams.get("staff")?.trim() || readCookie(STAFF_COOKIE) || undefined,
         }),
       });
 
@@ -349,6 +357,14 @@ function SignupViewContent() {
       </div>
     </div>
   );
+}
+
+
+const STAFF_COOKIE = "ventra_staff";
+function readCookie(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const hit = document.cookie.split("; ").find((c) => c.startsWith(`${name}=`));
+  return hit ? decodeURIComponent(hit.slice(name.length + 1)) : undefined;
 }
 
 export function SignupView() {

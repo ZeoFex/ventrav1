@@ -204,6 +204,13 @@
       "when": 1780900000000,
       "tag": "0028_shop_brought_by",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1781000000000,
+      "tag": "0029_subscription_payments",
+      "breakpoints": true
     }
   ]
 }

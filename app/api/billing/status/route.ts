@@ -2,18 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkPendingCharge } from "@/lib/paystack";
 import { getAccessTokenStringFromRequest } from "@/server/auth/api-request-auth";
 import { verifyAccessToken } from "@/server/auth/token-service";
-import { db } from "@/server/db";
-import { pendingSubscriptions } from "@/server/db/schema/pending-subscriptions";
-import { sendSubscriptionEmail } from "@/server/auth/email-service";
 import { extractDetailsFromReference } from "@/server/billing/billing-reference";
-import { applySuccessfulAuthenticatedSubscriptionPayment } from "@/server/billing/apply-successful-subscription-payment";
+import { recordSuccessfulSubscriptionPayment } from "@/server/billing/apply-successful-subscription-payment";
 
 /**
  * GET /api/billing/status?reference=xxx
  *
- * Polls Paystack for the charge status. If the charge is successful,
- * immediately updates the business plan in the DB so the frontend
- * can pick it up via its next session fetch.
+ * Polls Paystack for the charge status. On success the payment is recorded once (by reference),
+ * which extends the shop's plan; polling again, or the webhook arriving later, changes nothing.
+ * A signed-in user can only settle charges made for their own business.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -33,59 +30,28 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Missing reference parameter" }, { status: 400 });
     }
 
+    const parsedRef = extractDetailsFromReference(reference);
+    if (!parsedRef) {
+      return NextResponse.json({ error: "Unknown reference" }, { status: 400 });
+    }
+    if (parsedRef.businessId && parsedRef.businessId !== payload?.bid) {
+      return NextResponse.json({ error: "This payment belongs to another account" }, { status: 403 });
+    }
+
     const paystackResult = await checkPendingCharge(reference);
 
-    // On success, update the business plan in the DB immediately
     if (paystackResult.status && paystackResult.data.status === "success") {
-      const parsedRef = extractDetailsFromReference(reference);
-      
-      if (parsedRef) {
-        if (payload?.bid) {
-            console.log(`[Status API] Upgrading business ${payload.bid} → ${parsedRef.plan} (${parsedRef.cycle})`);
-            const amountGhs = paystackResult.data.amount
-                ? paystackResult.data.amount / 100
-                : 0;
-            await applySuccessfulAuthenticatedSubscriptionPayment({
-                businessId: payload.bid,
-                reference,
-                parsed: parsedRef,
-                emailTo: payload.email,
-                firstName: payload.firstName ?? "",
-                amountGhsDisplay: amountGhs.toString(),
-            });
-        } else if (reference.includes("_guest_")) {
-            // Record in pending_subscriptions for pre-signup flow
-            const email = paystackResult.data.customer?.email;
-            if (!email) {
-                console.warn(`[Status API] Success for guest reference ${reference} but no email found in Paystack response`);
-                return NextResponse.json(paystackResult);
-            }
-
-            console.log(`[Status API] Recording pending subscription for ${email} → ${parsedRef.plan}`);
-            
-            await db.insert(pendingSubscriptions)
-              .values({
-                email,
-                plan: parsedRef.plan,
-                cycle: parsedRef.cycle,
-                reference,
-                status: "success",
-                amount: paystackResult.data.amount?.toString() || "0",
-              })
-              .onConflictDoUpdate({
-                target: pendingSubscriptions.reference,
-                set: { status: "success" }
-              });
-
-            // Send confirmation email for guest
-            await sendSubscriptionEmail({
-                to: email,
-                planName: parsedRef.plan.charAt(0).toUpperCase() + parsedRef.plan.slice(1),
-                amount: (paystackResult.data.amount ? paystackResult.data.amount / 100 : 0).toString(),
-                cycle: parsedRef.cycle,
-            }).catch(err => console.error("[Status API] Failed to send guest subscription email:", err));
-        }
-      }
+      const data = paystackResult.data as typeof paystackResult.data & { fees?: number; paid_at?: string; channel?: string };
+      await recordSuccessfulSubscriptionPayment({
+        reference,
+        amountPesewas: data.amount ?? 0,
+        feePesewas: data.fees ?? null,
+        channel: data.channel ?? null,
+        paidAt: data.paid_at ? new Date(data.paid_at) : null,
+        email: parsedRef.businessId ? payload?.email : data.customer?.email,
+        firstName: payload?.firstName ?? null,
+        recordedVia: "paystack_status",
+      });
     }
 
     return NextResponse.json(paystackResult);

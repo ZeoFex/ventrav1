@@ -27,6 +27,7 @@ type Props = {
 
 export function CatalogShopReferralPanel({ token, shop, onUpdated }: Props) {
     const [name, setName] = useState(shop.broughtByName ?? "");
+    const [code, setCode] = useState(shop.broughtByCode ?? "");
     const [people, setPeople] = useState<Referrer[]>([]);
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
@@ -35,9 +36,10 @@ export function CatalogShopReferralPanel({ token, shop, onUpdated }: Props) {
 
     useEffect(() => {
         setName(shop.broughtByName ?? "");
+        setCode(shop.broughtByCode ?? "");
         setSuccess(null);
         setError(null);
-    }, [shop.id, shop.broughtByName]);
+    }, [shop.id, shop.broughtByName, shop.broughtByCode]);
 
     const loadPeople = useCallback(async () => {
         setLoading(true);
@@ -61,7 +63,9 @@ export function CatalogShopReferralPanel({ token, shop, onUpdated }: Props) {
 
     const savedName = (shop.broughtByName ?? "").trim();
     const match = people.find((person) => person.name.toLowerCase() === savedName.toLowerCase());
-    const dirty = name.trim() !== savedName;
+    const savedCode = (shop.broughtByCode ?? "").trim();
+    const codeValid = code.trim() === "" || /^ZF-[A-Za-z]{1,4}-[2-9A-Za-z]{3}$/.test(code.trim());
+    const dirty = name.trim() !== savedName || code.trim().toUpperCase() !== savedCode;
 
     const save = async () => {
         setBusy(true);
@@ -69,10 +73,12 @@ export function CatalogShopReferralPanel({ token, shop, onUpdated }: Props) {
         setSuccess(null);
         try {
             const next = name.trim();
+            const nextCode = code.trim().toUpperCase();
             await platformPatch(token, `/api/platform/businesses/${shop.id}`, {
                 broughtByName: next,
+                broughtByCode: nextCode,
             });
-            onUpdated({ broughtByName: next || null });
+            onUpdated({ broughtByName: next || null, broughtByCode: nextCode || null });
             setSuccess(
                 next
                     ? `${next} is now tied to this shop and listed on the Referrers page.`
@@ -107,6 +113,21 @@ export function CatalogShopReferralPanel({ token, shop, onUpdated }: Props) {
                     />
                 </label>
 
+                <label className="mt-4 grid gap-1.5 text-sm">
+                    <span className="font-medium text-foreground">ZeoFex staff code (optional)</span>
+                    <input
+                        value={code}
+                        onChange={(event) => setCode(event.target.value)}
+                        maxLength={32}
+                        placeholder="e.g. ZF-AMA-7Q2"
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2.5 font-mono uppercase text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                    <span className="text-xs text-muted-foreground">
+                        From the worker&apos;s Money page in the ZeoFex Workspace. Their commission on this shop&apos;s payments follows this code.
+                    </span>
+                    {!codeValid ? <span className="text-xs text-red-700 dark:text-red-300">Codes look like ZF-AMA-7Q2.</span> : null}
+                </label>
+
                 {error ? (
                     <p className="mt-3 text-sm text-red-700 dark:text-red-300">{error}</p>
                 ) : null}
@@ -115,7 +136,7 @@ export function CatalogShopReferralPanel({ token, shop, onUpdated }: Props) {
                 ) : null}
 
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <Button type="button" disabled={busy || !dirty} onClick={() => void save()}>
+                    <Button type="button" disabled={busy || !dirty || !codeValid} onClick={() => void save()}>
                         {busy ? (
                             <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
                         ) : (
@@ -128,7 +149,10 @@ export function CatalogShopReferralPanel({ token, shop, onUpdated }: Props) {
                             type="button"
                             variant="outline"
                             disabled={busy}
-                            onClick={() => setName(savedName)}
+                            onClick={() => {
+                                setName(savedName);
+                                setCode(savedCode);
+                            }}
                         >
                             Reset
                         </Button>
