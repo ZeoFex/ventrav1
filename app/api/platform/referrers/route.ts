@@ -11,7 +11,7 @@ type ReferrerShop = {
     name: string;
     region: string | null;
     city: string | null;
-    plan: "starter" | "growth" | "pro";
+    plan: "starter" | "shop" | "growth" | "pro";
 };
 
 export async function GET(req: NextRequest) {

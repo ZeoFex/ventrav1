@@ -1,7 +1,7 @@
 "use client";
 
 import { nanoid } from "nanoid";
-import { MAX_BRANCHES_BY_PLAN, type PlanId } from "@/config/plans";
+import { MAX_BRANCHES_BY_PLAN, PLANS, type PlanId } from "@/config/plans";
 import { BUSINESS_TYPES } from "./constants";
 import { GHANA_REGIONS } from "./constants";
 import { field, fieldSelect } from "./onboarding-input-classes";
@@ -62,7 +62,7 @@ export function MultiBranchStepContent({
 }) {
   const maxBranches = MAX_BRANCHES_BY_PLAN[data.plan as PlanId] ?? 1;
   const atLimit = data.branches.length >= maxBranches;
-  const planLabel = data.plan === "growth" ? "Growth" : data.plan === "pro" ? "Pro" : "Starter";
+  const planLabel = PLANS.find((p) => p.id === data.plan)?.name ?? "Starter";
 
   const addBranch = () => {
     if (atLimit) return;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { PLANS, PlanId } from "@/config/plans";
+import { PLANS, PlanId, type BillingCycle } from "@/config/plans";
 import { useSession } from "@/app/components/auth/use-session";
 import { PaymentFlow } from "@/app/components/billing/payment-flow";
 import { LandingPricing } from "@/app/components/landing/pricing";
@@ -11,7 +11,7 @@ import { useState } from "react";
 export function BillingSettingsView() {
     const { user, mutate } = useSession();
     const [selectedPlan, setSelectedPlan] = useState<PlanId | null>(null);
-    const [selectedCycle, setSelectedCycle] = useState<"monthly" | "annually">("monthly");
+    const [selectedCycle, setSelectedCycle] = useState<BillingCycle>("monthly");
     const [isUpgrading, setIsUpgrading] = useState(false);
 
     const currentPlan = (user?.plan as PlanId) || "starter";
@@ -47,7 +47,7 @@ export function BillingSettingsView() {
                 </button>
                 <div className="bg-surface-elevated/50 border border-border/50 rounded-3xl p-8 shadow-sm">
                     <PaymentFlow
-                        plan={selectedPlan as "starter" | "growth" | "pro"}
+                        plan={selectedPlan as "starter" | "shop" | "growth" | "pro"}
                         cycle={selectedCycle}
                         onSuccess={handleSuccess}
                     />

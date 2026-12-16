@@ -9,7 +9,7 @@ export function TrialBanner() {
     const { user, isLoading } = useSession();
 
     if (isLoading || !user) return null;
-    if (!planHasTrialCountdown(user.plan as "growth" | "pro" | "starter")) return null;
+    if (!planHasTrialCountdown(user.plan as "starter" | "shop" | "growth" | "pro")) return null;
     if (user.subscriptionStatus !== "active" && user.subscriptionStatus !== "past_due") {
         return null;
     }
@@ -24,7 +24,7 @@ export function TrialBanner() {
 
     const showUpgrade = daysLeft <= 5;
     const isExpired = daysLeft <= 0;
-    const planLabel = user.plan === "pro" ? "Pro" : "Growth";
+    const planLabel = user.plan === "pro" ? "Pro" : user.plan === "shop" ? "Shop" : "Growth";
 
     return (
         <div className="sticky top-0 z-[40] bg-primary text-primary-foreground px-4 py-3 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm font-medium shadow-md">

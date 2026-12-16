@@ -10,7 +10,7 @@ type ReferrerShop = {
     name: string;
     region: string | null;
     city: string | null;
-    plan: "starter" | "growth" | "pro";
+    plan: "starter" | "shop" | "growth" | "pro";
 };
 
 type Referrer = {

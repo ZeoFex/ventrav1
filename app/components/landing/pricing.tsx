@@ -6,12 +6,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
+  BILLING_CYCLES,
+  CYCLE_LABELS,
   PLANS,
   PlanId,
+  type BillingCycle,
+  getCycleSaving,
   getPlanCtaLabel,
+  getPlanPrice,
 } from "@/config/plans";
 
-type BillingCycle = "monthly" | "annually";
+const PERIOD_SHORT: Record<BillingCycle, string> = {
+  monthly: "/mo",
+  semiannual: "/6 mo",
+  annually: "/yr",
+};
 
 const FEATURE_PREVIEW_COUNT = 5;
 
@@ -19,43 +28,44 @@ const comparisonFeatures = [
   {
     category: "Core POS & Inventory",
     items: [
-      { name: "Branches", starter: "1", growth: "Up to 5", pro: "Custom" },
-      { name: "POS Checkout & Digital Receipts", starter: true, growth: true, pro: true },
-      { name: "Product Catalog", starter: true, growth: true, pro: true },
-      { name: "View Current Stock Levels", starter: true, growth: true, pro: true },
-      { name: "Basic Stock Increase/Decrease", starter: true, growth: true, pro: true },
-      { name: "Stock Transfers", starter: false, growth: true, pro: true },
-      { name: "Barcode Scanner Support", starter: false, growth: true, pro: true },
-      { name: "Expiry & Batch Tracking", starter: false, growth: true, pro: true },
+      { name: "Branches", starter: "1", shop: "1", growth: "Up to 5", pro: "Custom" },
+      { name: "POS Checkout & Digital Receipts", starter: true, shop: true, growth: true, pro: true },
+      { name: "Product Catalog", starter: true, shop: true, growth: true, pro: true },
+      { name: "View Current Stock Levels", starter: true, shop: true, growth: true, pro: true },
+      { name: "Basic Stock Increase/Decrease", starter: true, shop: true, growth: true, pro: true },
+      { name: "Stock Transfers", starter: false, shop: false, growth: true, pro: true },
+      { name: "Barcode Scanner Support", starter: false, shop: true, growth: true, pro: true },
+      { name: "Expiry & Batch Tracking", starter: false, shop: true, growth: true, pro: true },
     ],
   },
   {
     category: "Customers, Suppliers & Finance",
     items: [
-      { name: "Customer Records", starter: false, growth: true, pro: true },
-      { name: "Supplier Management", starter: false, growth: true, pro: true },
-      { name: "Expense Tracking", starter: false, growth: true, pro: true },
-      { name: "Sales & Inventory Reports", starter: false, growth: true, pro: true },
-      { name: "Profit & Loss Summaries", starter: false, growth: true, pro: true },
-      { name: "Business Analytics", starter: false, growth: true, pro: true },
+      { name: "Customer Records", starter: false, shop: true, growth: true, pro: true },
+      { name: "Supplier Management", starter: false, shop: true, growth: true, pro: true },
+      { name: "Expense Tracking", starter: false, shop: true, growth: true, pro: true },
+      { name: "Sales & Inventory Reports", starter: false, shop: true, growth: true, pro: true },
+      { name: "Profit & Loss Summaries", starter: false, shop: true, growth: true, pro: true },
+      { name: "Business Analytics", starter: false, shop: false, growth: true, pro: true },
     ],
   },
   {
     category: "Staff & Management",
     items: [
-      { name: "Staff Accounts", starter: "Up to 2", growth: "Unlimited", pro: "Custom" },
-      { name: "Advanced Roles & Permissions", starter: false, growth: true, pro: true },
-      { name: "Cashier Performance Tracking", starter: false, growth: true, pro: true },
-      { name: "Refunds & Returns", starter: false, growth: true, pro: true },
-      { name: "Register Open/Close & Reconciliation", starter: false, growth: true, pro: "Custom" },
-      { name: "Approval Workflows & Restricted Discounts", starter: false, growth: true, pro: "Custom" },
+      { name: "Staff Accounts", starter: "Up to 2", shop: "Up to 5", growth: "Unlimited", pro: "Custom" },
+      { name: "Advanced Roles & Permissions", starter: false, shop: false, growth: true, pro: true },
+      { name: "Cashier Performance Tracking", starter: false, shop: false, growth: true, pro: true },
+      { name: "Refunds & Returns", starter: false, shop: true, growth: true, pro: true },
+      { name: "Register Open/Close & Reconciliation", starter: false, shop: false, growth: true, pro: "Custom" },
+      { name: "Approval Workflows & Restricted Discounts", starter: false, shop: false, growth: true, pro: "Custom" },
     ],
   },
   {
     category: "Support & Scale",
     items: [
-      { name: "Multi-terminal POS", starter: false, growth: true, pro: "Custom" },
-      { name: "Hire us, or a custom build", starter: false, growth: false, pro: true },
+      { name: "Zuri assistant", starter: false, shop: false, growth: true, pro: true },
+      { name: "Multi-terminal POS", starter: false, shop: false, growth: true, pro: "Custom" },
+      { name: "Hire us, or a custom build", starter: false, shop: false, growth: false, pro: true },
     ],
   },
 ];
@@ -77,7 +87,7 @@ const cardVariants = {
   },
 };
 
-const PLAN_COLUMN_KEYS = ["starter", "growth", "pro"] as const;
+const PLAN_COLUMN_KEYS = ["starter", "shop", "growth", "pro"] as const;
 
 function CompareValue({
   value,
@@ -149,7 +159,7 @@ function PricingCompareMatrix({
   showCompare: boolean;
   onToggle: () => void;
 }) {
-  const period = billingCycle === "monthly" ? "/mo" : "/yr";
+  const period = PERIOD_SHORT[billingCycle];
   const [openCategory, setOpenCategory] = useState(comparisonFeatures[0].category);
   const [mobilePlan, setMobilePlan] = useState<PlanId>("growth");
 
@@ -163,7 +173,7 @@ function PricingCompareMatrix({
           Compare plans side by side
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-          See exactly what&apos;s included in Starter, Growth, and Pro before you choose.
+          See exactly what&apos;s included in Starter, Shop, Growth, and Pro before you choose.
         </p>
         <button
           type="button"
@@ -190,10 +200,10 @@ function PricingCompareMatrix({
           {/* Mobile comparison — stacked accordion, no sideways scroll */}
           <div className="space-y-3 lg:hidden">
             <div className="sticky top-16 z-20 rounded-2xl border border-[#bfc9c3]/25 bg-background/90 p-1.5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#0c0c0c]/90">
-              <div className="grid grid-cols-3 gap-1">
+              <div className="grid grid-cols-4 gap-1">
                 {PLANS.map((plan) => {
                   const price =
-                    billingCycle === "monthly" ? plan.priceMonthly : plan.priceAnnually;
+                    getPlanPrice(plan, billingCycle);
                   const selected = mobilePlan === plan.id;
                   return (
                     <button
@@ -284,7 +294,7 @@ function PricingCompareMatrix({
                     </th>
                     {PLANS.map((plan) => {
                       const price =
-                        billingCycle === "monthly" ? plan.priceMonthly : plan.priceAnnually;
+                        getPlanPrice(plan, billingCycle);
                       const isGrowth = plan.id === "growth";
                       return (
                         <th
@@ -331,7 +341,7 @@ function PricingCompareMatrix({
                     <React.Fragment key={section.category}>
                       <tr>
                         <td
-                          colSpan={4}
+                          colSpan={5}
                           className="border-y border-[#bfc9c3]/15 bg-muted/30 px-6 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]"
                         >
                           <div className="flex items-center gap-2">
@@ -350,11 +360,11 @@ function PricingCompareMatrix({
                           <td className="bg-surface-elevated px-6 py-4 text-sm font-medium leading-snug text-foreground dark:bg-[#111]">
                             {item.name}
                           </td>
-                          {PLAN_COLUMN_KEYS.map((key, colIdx) => (
+                          {PLAN_COLUMN_KEYS.map((key) => (
                             <td
                               key={key}
                               className={`px-4 py-4 text-center ${
-                                colIdx === 1 ? "bg-[#006c49]/[0.04] dark:bg-[#6ffbbe]/[0.04]" : ""
+                                key === "growth" ? "bg-[#006c49]/[0.04] dark:bg-[#6ffbbe]/[0.04]" : ""
                               }`}
                             >
                               <CompareValue value={item[key]} />
@@ -423,51 +433,52 @@ export function LandingPricing({
             Pricing that grows with you
           </h2>
           <p className="mb-10 text-lg leading-relaxed text-muted-foreground">
-            Start free on Starter, or try Growth with a 14-day trial. Pro is a custom
-            engagement: hire our team, or let us build a system for your shop.
+            Start free on Starter, or try Shop or Growth free for 14 days. Pay monthly, or
+            pay ahead for 6 or 12 months and save. Pro is a custom engagement: hire our
+            team, or let us build a system for your shop.
           </p>
 
-          <div className="inline-flex items-center rounded-full border border-border/50 bg-surface-elevated p-1 shadow-sm">
-            <button
-              onClick={() => setBillingCycle("monthly")}
-              className={`relative rounded-full px-6 py-2.5 text-sm font-semibold transition-all ${
-                billingCycle === "monthly"
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {billingCycle === "monthly" && (
-                <motion.div
-                  layoutId="billingToggle"
-                  className="absolute inset-0 rounded-full bg-background shadow-sm"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
-                />
-              )}
-              <span className="relative z-10">Monthly</span>
-            </button>
-            <button
-              onClick={() => setBillingCycle("annually")}
-              className={`relative flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition-all ${
-                billingCycle === "annually"
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {billingCycle === "annually" && (
-                <motion.div
-                  layoutId="billingToggle"
-                  className="absolute inset-0 rounded-full bg-background shadow-sm"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
-                />
-              )}
-              <span className="relative z-10 flex items-center gap-2">
-                Annually
-                <span className="block rounded-full bg-[#6ffbbe]/20 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#006c49] dark:text-[#6ffbbe]">
-                  2 Months Free
-                </span>
-              </span>
-            </button>
+          <div
+            role="radiogroup"
+            aria-label="Billing period"
+            className="inline-flex max-w-full items-center rounded-full border border-border/50 bg-surface-elevated p-1 shadow-sm"
+          >
+            {BILLING_CYCLES.map((cycle) => {
+              const label = CYCLE_LABELS[cycle];
+              const active = billingCycle === cycle;
+              return (
+                <button
+                  key={cycle}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setBillingCycle(cycle)}
+                  className={`relative rounded-full px-3 py-2.5 text-sm font-semibold transition-all sm:px-5 ${
+                    active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {active && (
+                    <motion.div
+                      layoutId="billingToggle"
+                      className="absolute inset-0 rounded-full bg-background shadow-sm"
+                      transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+                    />
+                  )}
+                  <span className="relative z-10 flex flex-col items-center gap-0.5 sm:flex-row sm:gap-2">
+                    {label.short}
+                    {label.deal ? (
+                      <span className="block whitespace-nowrap rounded-full bg-[#6ffbbe]/20 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#006c49] dark:text-[#6ffbbe]">
+                        {label.deal}
+                      </span>
+                    ) : null}
+                  </span>
+                </button>
+              );
+            })}
           </div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            Prices include VAT. You pay exactly what you see.
+          </p>
         </motion.div>
 
         <motion.div
@@ -475,12 +486,13 @@ export function LandingPricing({
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
-          className="grid items-start gap-6 lg:grid-cols-3 lg:gap-5 max-w-md mx-auto lg:max-w-none"
+          className="grid items-start gap-6 sm:grid-cols-2 xl:grid-cols-4 lg:gap-5 max-w-md mx-auto sm:max-w-none"
         >
           {PLANS.map((plan) => {
             const price =
-              billingCycle === "monthly" ? plan.priceMonthly : plan.priceAnnually;
-            const period = billingCycle === "monthly" ? "/mo" : "/yr";
+              getPlanPrice(plan, billingCycle);
+            const period = PERIOD_SHORT[billingCycle];
+            const saving = getCycleSaving(plan, billingCycle);
             const badge = plan.badge;
 
             return (
@@ -524,9 +536,9 @@ export function LandingPricing({
                 </div>
 
                 <div className="mb-4 flex items-end gap-1 font-[family-name:var(--font-display)]">
-                  {plan.custom ? (
+                  {plan.custom || price === 0 ? (
                     <span className="text-4xl font-bold leading-none tracking-tight sm:text-[2.75rem]">
-                      Custom
+                      {plan.custom ? "Custom" : "Free"}
                     </span>
                   ) : (
                     <>
@@ -538,7 +550,7 @@ export function LandingPricing({
                         GHS
                       </span>
                       <span className="text-4xl font-bold leading-none tracking-tight sm:text-[2.75rem]">
-                        {price}
+                        {price.toLocaleString()}
                       </span>
                       <span
                         className={`pb-1 text-sm font-medium ${
@@ -550,6 +562,16 @@ export function LandingPricing({
                     </>
                   )}
                 </div>
+
+                {saving > 0 ? (
+                  <p
+                    className={`-mt-2 mb-3 text-xs font-semibold ${
+                      plan.highlighted ? "text-white/80" : "text-muted-foreground"
+                    }`}
+                  >
+                    You save GHS {saving.toLocaleString()} ({CYCLE_LABELS[billingCycle].deal})
+                  </p>
+                ) : null}
 
                 {plan.trialDays > 0 ? (
                   <p

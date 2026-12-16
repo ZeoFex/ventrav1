@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAccessTokenStringFromRequest } from "@/server/auth/api-request-auth";
 import { verifyAccessToken } from "@/server/auth/token-service";
 import { getSubscriptionQuoteForBusiness } from "@/server/billing/subscription-quote";
-import type { PlanId } from "@/config/plans";
+import { isBillingCycle, isValidPlanId } from "@/config/plans";
 
 /**
  * GET /api/billing/quote?plan=growth&cycle=monthly
@@ -21,18 +21,10 @@ export async function GET(req: NextRequest) {
             }
         }
 
-        const plan = req.nextUrl.searchParams.get("plan") as PlanId | null;
-        const cycle = req.nextUrl.searchParams.get("cycle") as
-            | "monthly"
-            | "annually"
-            | null;
+        const plan = req.nextUrl.searchParams.get("plan") ?? "";
+        const cycle = req.nextUrl.searchParams.get("cycle");
 
-        if (
-            !plan ||
-            !["starter", "growth", "pro"].includes(plan) ||
-            !cycle ||
-            !["monthly", "annually"].includes(cycle)
-        ) {
+        if (!isValidPlanId(plan) || !isBillingCycle(cycle)) {
             return NextResponse.json(
                 { error: "Invalid plan or cycle" },
                 { status: 400 },

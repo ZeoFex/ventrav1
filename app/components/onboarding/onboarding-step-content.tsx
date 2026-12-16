@@ -16,7 +16,7 @@ import { ReceiptThermalPreview } from "./receipt-thermal-preview";
 import { StoreSetupPreviewImage } from "./store-setup-preview-image";
 import { UploadButton } from "@/app/utils/uploadthing";
 import { PaymentFlow } from "@/app/components/billing/payment-flow";
-import { PLANS } from "@/config/plans";
+import { CYCLE_LABELS, PLANS, getPlanPrice } from "@/config/plans";
 import { PLAN_LIMITS } from "@/config/plan-feature-access";
 
 type SetData = React.Dispatch<React.SetStateAction<OnboardingData>>;
@@ -701,8 +701,7 @@ export function OnboardingStepContent({
     case "structure": {
       const maxBranches = PLAN_LIMITS[data.plan].maxBranches;
       const multiBranchLocked = maxBranches <= 1;
-      const planLabel =
-        data.plan === "pro" ? "Pro" : data.plan === "growth" ? "Growth" : "Starter";
+      const planLabel = PLANS.find((p) => p.id === data.plan)?.name ?? "Starter";
 
       return (
         <div className="space-y-6">
@@ -788,10 +787,7 @@ export function OnboardingStepContent({
 
     case "billing": {
       const planDetails = PLANS.find((p) => p.id === data.plan);
-      const amount =
-        data.cycle === "monthly"
-          ? planDetails?.priceMonthly ?? 0
-          : planDetails?.priceAnnually ?? 0;
+      const amount = planDetails ? getPlanPrice(planDetails, data.cycle) : 0;
 
       return (
         <div className="mx-auto max-w-lg space-y-6">
@@ -805,13 +801,13 @@ export function OnboardingStepContent({
               Complete your subscription
             </h2>
             <p className="mt-2 text-base text-muted-foreground">
-              You selected the {data.plan} plan ({data.cycle}). Please complete
+              You selected the {planDetails?.name ?? data.plan} plan ({CYCLE_LABELS[data.cycle]?.short ?? data.cycle}). Please complete
               your payment to unlock these features.
             </p>
           </div>
 
           <PaymentFlow
-            plan={data.plan as any}
+            plan={data.plan}
             cycle={data.cycle}
             amountGHS={amount}
             onSuccess={() => {

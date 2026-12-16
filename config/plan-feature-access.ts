@@ -4,13 +4,15 @@
  * SINGLE SOURCE OF TRUTH for sidebar gating, API guards, and upgrade prompts.
  */
 
-export type PlanId = "starter" | "growth" | "pro";
+import type { PlanId } from "./plans";
+export type { PlanId };
 
 /** Feature id for Zuri in-dashboard assistant (`copilot` key; Growth and Pro). */
 export const COPILOT_FEATURE_ID = "copilot" as const;
 
 export const PLAN_LIMITS = {
   starter: { maxBranches: 1, maxStaff: 2, maxProducts: 500, maxTerminals: 1 },
+  shop: { maxBranches: 1, maxStaff: 5, maxProducts: -1, maxTerminals: 1 },
   growth: { maxBranches: 5, maxStaff: -1, maxProducts: -1, maxTerminals: -1 },
   pro: { maxBranches: 5, maxStaff: -1, maxProducts: -1, maxTerminals: -1 },
 } as const;
@@ -47,6 +49,47 @@ export const PLAN_FEATURE_ACCESS: Record<PlanId, Record<string, boolean>> = {
     "reports-inventory-valuation": false, "reports-taxes": false,
     "reports-z-report": false, "reports-branch-profitability": false,
     "marketing": false, "marketing-discounts": false,
+    "ecommerce-orders": true,
+    "settings": true, "settings-profile": true, "settings-receipt": true,
+    "settings-notifications": true, "settings-account": true,
+    "settings-security": true, "settings-billing": true,
+    "settings-referrals": true,
+    "support": true,
+    "audit-logs": false, "approval-workflows": false,
+    "restricted-discounts": false, "cash-reconciliation": false,
+    "copilot": false,
+  },
+
+  // ── SHOP — One branch, up to 5 staff: reports, barcodes, customers, suppliers, expenses.
+  //    Branches, register controls, approvals, audit logs and Zuri stay on Growth.
+  shop: {
+    "home": true,
+    "pos": true, "new-sale": true, "held-sales": true, "customer-orders": true,
+    "open-register": false, "pos-scan": true,
+    "reprint-receipts": true,
+    "sales": true, "sales-overview": true, "sales-transactions": true,
+    "sales-revenue": true, "sales-profit": true,
+    "sales-average-order-value": true, "sales-refunds": true,
+    "products": true, "product-list": true, "categories": true,
+    "tags": true, "barcodes": true, "stock": true, "stock-take": true,
+    "expiring-stock": true,
+    "stock-transfers": false, "expiry-batch-tracking": true,
+    "customers": true, "customer-list": true, "customer-add": true,
+    "suppliers-list": true, "supplier-add": true,
+    "staff": true, "staff-list": true, "add-staff": true,
+    "staff-advanced-roles": false, "staff-performance": false,
+    "finance": true, "finance-overview": true, "finance-pnl": true,
+    "finance-expenses": true,
+    "finance-expense-schedules": true,
+    "finance-expense-reports": true,
+    "finance-reminders": true,
+    "finance-profit-trends": true,
+    "branches": false, "branches-all": false,
+    "reports": true, "reports-sales-summary": true,
+    "reports-product-report": true,
+    "reports-inventory-valuation": true, "reports-taxes": true,
+    "reports-z-report": false, "reports-branch-profitability": false,
+    "marketing": true, "marketing-discounts": true,
     "ecommerce-orders": true,
     "settings": true, "settings-profile": true, "settings-receipt": true,
     "settings-notifications": true, "settings-account": true,
@@ -173,6 +216,7 @@ export function getGatedFeatures(plan: PlanId): string[] {
 /** Get the minimum plan required for a given feature. */
 export function getMinimumPlan(featureId: string): PlanId {
   if (PLAN_FEATURE_ACCESS.starter[featureId]) return "starter";
+  if (PLAN_FEATURE_ACCESS.shop[featureId]) return "shop";
   if (PLAN_FEATURE_ACCESS.growth[featureId]) return "growth";
   return "pro";
 }
@@ -180,7 +224,7 @@ export function getMinimumPlan(featureId: string): PlanId {
 /** Get features a plan unlocks above the previous tier. */
 export function getUpgradeFeatures(plan: PlanId): string[] {
   if (plan === "starter") return [];
-  const prev: PlanId = plan === "growth" ? "starter" : "growth";
+  const prev: PlanId = plan === "shop" ? "starter" : plan === "growth" ? "shop" : "growth";
   return Object.entries(PLAN_FEATURE_ACCESS[plan])
     .filter(([id, v]) => v && !PLAN_FEATURE_ACCESS[prev][id])
     .map(([id]) => id);

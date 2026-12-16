@@ -15,7 +15,7 @@ const patchBody = z
     .object({
         name: z.string().min(1).optional(),
         status: z.enum(["active", "suspended", "deactivated"]).optional(),
-        plan: z.enum(["starter", "growth", "pro"]).optional(),
+        plan: z.enum(["starter", "shop", "growth", "pro"]).optional(),
         subscriptionStatus: z.enum(["active", "past_due", "canceled"]).optional(),
         currentPeriodEnd: z.string().datetime().optional().nullable(),
         extendSubscriptionDays: z.number().int().min(1).max(3650).optional(),

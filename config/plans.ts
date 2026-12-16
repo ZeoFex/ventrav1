@@ -1,8 +1,46 @@
-export type PlanId = "starter" | "growth" | "pro";
+export const PLAN_IDS = ["starter", "shop", "growth", "pro"] as const;
+export type PlanId = (typeof PLAN_IDS)[number];
+
+/**
+ * How long one payment covers. Prices are VAT-inclusive: the shop pays exactly what it sees.
+ * semiannual = 6 months at 10% off; annually = 12 months for the price of 10 (2 months free).
+ */
+export const BILLING_CYCLES = ["monthly", "semiannual", "annually"] as const;
+export type BillingCycle = (typeof BILLING_CYCLES)[number];
+
+export function isBillingCycle(value: unknown): value is BillingCycle {
+  return typeof value === "string" && (BILLING_CYCLES as readonly string[]).includes(value);
+}
+
+export const CYCLE_MONTHS: Record<BillingCycle, number> = {
+  monthly: 1,
+  semiannual: 6,
+  annually: 12,
+};
+
+/** Codes used inside Paystack references: vpn_{bid}_{ts}_{plan}_{cycle}. */
+export const PLAN_REF_CODES: Record<PlanId, string> = {
+  starter: "sta",
+  shop: "sho",
+  growth: "gro",
+  pro: "pro",
+};
+export const CYCLE_REF_CODES: Record<BillingCycle, string> = {
+  monthly: "mon",
+  semiannual: "six",
+  annually: "ann",
+};
+
+export const CYCLE_LABELS: Record<BillingCycle, { short: string; per: string; deal?: string }> = {
+  monthly: { short: "Monthly", per: "/ month" },
+  semiannual: { short: "6 months", per: "/ 6 months", deal: "10% off" },
+  annually: { short: "12 months", per: "/ year", deal: "2 months free" },
+};
 
 /** Max active branches per subscription tier (enforced on branch create). */
 export const MAX_BRANCHES_BY_PLAN: Record<PlanId, number> = {
   starter: 1,
+  shop: 1,
   growth: 5,
   pro: 5,
 };
@@ -19,13 +57,13 @@ export function getEffectiveMaxBranches(
 
 export function getBranchAddonPriceGhs(
   paidExtraBranches: number,
-  cycle: "monthly" | "annually",
+  cycle: BillingCycle,
 ): number {
   const monthly = BRANCH_ADDON_PRICE_MONTHLY_GHS * Math.max(0, paidExtraBranches);
-  return cycle === "monthly" ? monthly : monthly * 12;
+  return monthly * CYCLE_MONTHS[cycle];
 }
 
-/** Free trial length for Growth and Pro signups (days). */
+/** Free trial length for Shop and Growth signups (days). */
 export const PREMIUM_TRIAL_DAYS = 14;
 
 /** @deprecated Starter is free forever — no trial period. Kept for legacy session fallbacks. */
@@ -37,7 +75,11 @@ export interface Plan {
   badge?: string;
   description: string;
   bestFor: string;
+  /** GHS, VAT included. */
   priceMonthly: number;
+  /** GHS for 6 months, VAT included (10% off six monthly payments). */
+  priceSemiannual: number;
+  /** GHS for 12 months, VAT included (2 months free). */
   priceAnnually: number;
   highlighted: boolean;
   trialDays: number;
@@ -55,6 +97,7 @@ export const PLANS: Plan[] = [
       "Digital POS for small shops — free, no monthly fee.",
     bestFor: "Small businesses moving from manual records to digital operations.",
     priceMonthly: 0,
+    priceSemiannual: 0,
     priceAnnually: 0,
     highlighted: false,
     trialDays: 0,
@@ -69,17 +112,18 @@ export const PLANS: Plan[] = [
     ],
   },
   {
-    id: "growth",
-    name: "Growth",
-    badge: "Most Popular",
-    description: "The full VentraPOS toolkit for growing shops, including register controls and approvals.",
-    bestFor: "Growing SMEs that need the complete shop system, reporting, and branch management.",
-    priceMonthly: 249,
-    priceAnnually: 2490,
-    highlighted: true,
+    id: "shop",
+    name: "Shop",
+    description: "Everything one busy shop needs to sell, track stock and see its profit.",
+    bestFor: "A single shop that wants reports, barcodes, customers and expenses in one place.",
+    priceMonthly: 119,
+    priceSemiannual: 643,
+    priceAnnually: 1190,
+    highlighted: false,
     trialDays: PREMIUM_TRIAL_DAYS,
     features: [
       "Everything in Starter",
+      "Up to 5 staff accounts",
       "Customer management",
       "Supplier management",
       "Expense tracking",
@@ -89,6 +133,22 @@ export const PLANS: Plan[] = [
       "Barcode support",
       "Expiry and batch tracking",
       "Refunds and returns",
+    ],
+  },
+  {
+    id: "growth",
+    name: "Growth",
+    badge: "Most Popular",
+    description: "The full VentraPOS toolkit for growing shops, including branches, register controls and approvals.",
+    bestFor: "Growing SMEs that need the complete shop system, reporting, and branch management.",
+    priceMonthly: 210,
+    priceSemiannual: 1134,
+    priceAnnually: 2100,
+    highlighted: true,
+    trialDays: PREMIUM_TRIAL_DAYS,
+    features: [
+      "Everything in Shop",
+      "Unlimited staff accounts",
       "Up to 5 branches",
       "Stock transfers between branches",
       "Advanced staff roles and permissions",
@@ -112,6 +172,7 @@ export const PLANS: Plan[] = [
       "Hire VentraPOS to run the system with you, or let us build a custom one for your business.",
     bestFor: "Shops that want a team on the ground, or a system built around how they work.",
     priceMonthly: 0,
+    priceSemiannual: 0,
     priceAnnually: 0,
     highlighted: false,
     trialDays: 0,
@@ -124,7 +185,19 @@ export const PLANS: Plan[] = [
 ];
 
 export function isValidPlanId(value: string): value is PlanId {
-  return value === "starter" || value === "growth" || value === "pro";
+  return (PLAN_IDS as readonly string[]).includes(value);
+}
+
+/** Price in GHS (VAT included) for one payment of this plan and cycle. */
+export function getPlanPrice(plan: Pick<Plan, "priceMonthly" | "priceSemiannual" | "priceAnnually">, cycle: BillingCycle): number {
+  if (cycle === "semiannual") return plan.priceSemiannual;
+  if (cycle === "annually") return plan.priceAnnually;
+  return plan.priceMonthly;
+}
+
+/** What the shop saves on a longer cycle compared with paying monthly (GHS). */
+export function getCycleSaving(plan: Pick<Plan, "priceMonthly" | "priceSemiannual" | "priceAnnually">, cycle: BillingCycle): number {
+  return Math.max(0, plan.priceMonthly * CYCLE_MONTHS[cycle] - getPlanPrice(plan, cycle));
 }
 
 export function getPlanById(id: PlanId): Plan {
@@ -142,10 +215,16 @@ export function getPlanSignupLabel(planId: PlanId): string {
 
 export function getPlanCtaLabel(planId: PlanId): string {
   if (planId === "starter") return "Get Started Free";
+  if (planId === "shop") return "Start Shop Trial";
   if (planId === "growth") return "Start Growth Trial";
   return "Talk to us";
 }
 
+/** Paid self-serve plans that start with a free trial. */
+export function isPaidSelfServePlan(planId: string): planId is "shop" | "growth" {
+  return planId === "shop" || planId === "growth";
+}
+
 export function planHasTrialCountdown(planId: PlanId): boolean {
-  return planId === "growth";
+  return isPaidSelfServePlan(planId);
 }

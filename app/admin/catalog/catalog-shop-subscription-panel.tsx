@@ -288,6 +288,7 @@ export function CatalogShopSubscriptionPanel({ token, shop, onUpdated, onDeleted
                                 className="rounded-lg border border-input bg-background px-3 py-2 text-foreground"
                             >
                                 <option value="starter">Starter</option>
+                                <option value="shop">Shop</option>
                                 <option value="growth">Growth</option>
                                 <option value="pro">Pro</option>
                             </select>

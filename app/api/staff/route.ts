@@ -4,7 +4,7 @@ import {
     requireOwner,
     requireUserAuth,
 } from "@/server/auth/api-request-auth";
-import { createStaff, getStaffByBusiness } from "@/server/staff/staff-service";
+import { createStaff, getStaffAllowance, getStaffByBusiness } from "@/server/staff/staff-service";
 import { logShopActivity } from "@/server/platform/shop-activity-log";
 import { createPasswordSchema } from "@/lib/password-requirements";
 import { z } from "zod";
@@ -41,6 +41,18 @@ export async function POST(req: NextRequest) {
         }
         const body = await req.json();
         const parsed = createStaffSchema.parse(body);
+
+        const allowance = await getStaffAllowance(payload.bid);
+        if (!allowance.canAdd) {
+            return NextResponse.json(
+                {
+                    error: `Your plan allows ${allowance.limit} staff accounts. Upgrade to add more staff.`,
+                    code: "STAFF_LIMIT",
+                    limit: allowance.limit,
+                },
+                { status: 403 },
+            );
+        }
 
         const result = await createStaff({
             businessId: payload.bid,

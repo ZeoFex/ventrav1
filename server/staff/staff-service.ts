@@ -2,6 +2,8 @@ import { db } from "@/server/db";
 import { users } from "@/server/db/schema/users";
 import { roles, permissions, rolePermissions, userRoles } from "@/server/db/schema/roles";
 import { branches } from "@/server/db/schema/branches";
+import { businesses } from "@/server/db/schema/businesses";
+import { PLAN_LIMITS, getEffectivePlan, type PlanId } from "@/config/plan-feature-access";
 import { eq, and, sql, inArray, ne } from "drizzle-orm";
 import { hashPassword } from "@/server/auth/password-service";
 import {
@@ -110,6 +112,43 @@ export async function saveBusinessRole(payload: {
 
         return role;
     });
+}
+
+/**
+ * Staff accounts the business may still add on its current plan.
+ * Counts every non-owner account that is not deactivated. null = no limit.
+ */
+export async function getStaffAllowance(businessId: string): Promise<{
+    plan: PlanId;
+    limit: number | null;
+    used: number;
+    canAdd: boolean;
+}> {
+    const [biz] = await db
+        .select({
+            plan: businesses.plan,
+            subscriptionStatus: businesses.subscriptionStatus,
+            currentPeriodEnd: businesses.currentPeriodEnd,
+        })
+        .from(businesses)
+        .where(eq(businesses.id, businessId))
+        .limit(1);
+    const plan = getEffectivePlan(
+        (biz?.plan ?? "starter") as PlanId,
+        biz?.subscriptionStatus,
+        biz?.currentPeriodEnd,
+    );
+    const max = PLAN_LIMITS[plan].maxStaff;
+    if (max < 0) return { plan, limit: null, used: 0, canAdd: true };
+
+    const [row] = await db
+        .select({ n: sql<number>`count(distinct ${users.id})::int` })
+        .from(users)
+        .innerJoin(userRoles, eq(users.id, userRoles.userId))
+        .innerJoin(roles, eq(userRoles.roleId, roles.id))
+        .where(and(eq(users.businessId, businessId), ne(roles.name, "owner"), ne(users.status, "deactivated")));
+    const used = row?.n ?? 0;
+    return { plan, limit: max, used, canAdd: used < max };
 }
 
 export async function getStaffByBusiness(businessId: string, branchId?: string) {

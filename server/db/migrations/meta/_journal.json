@@ -211,6 +211,13 @@
       "when": 1781000000000,
       "tag": "0029_subscription_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1781100000000,
+      "tag": "0030_shop_plan",
+      "breakpoints": true
     }
   ]
 }

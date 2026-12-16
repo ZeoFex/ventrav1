@@ -10,7 +10,7 @@ export function HeaderSubscriptionProgress() {
     const [daysLeft, setDaysLeft] = useState<number | null>(null);
 
     useEffect(() => {
-        if (user?.currentPeriodEnd && planHasTrialCountdown(user.plan as "starter" | "growth" | "pro")) {
+        if (user?.currentPeriodEnd && planHasTrialCountdown(user.plan as "starter" | "shop" | "growth" | "pro")) {
             const end = new Date(user.currentPeriodEnd).getTime();
             const now = Date.now();
             const diff = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
@@ -24,7 +24,7 @@ export function HeaderSubscriptionProgress() {
         !user ||
         daysLeft === null ||
         user.subscriptionStatus !== "active" ||
-        !planHasTrialCountdown(user.plan as "starter" | "growth" | "pro")
+        !planHasTrialCountdown(user.plan as "starter" | "shop" | "growth" | "pro")
     ) {
         return null;
     }

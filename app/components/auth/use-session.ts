@@ -11,7 +11,7 @@ export type SessionUser = {
     email: string;
     avatarUrl?: string | null;
     permissions: string[];
-    plan: "starter" | "growth" | "pro";
+    plan: "starter" | "shop" | "growth" | "pro";
     subscriptionStatus: "active" | "past_due" | "canceled";
     currentPeriodEnd: string | null;
     businessType?: string | null;

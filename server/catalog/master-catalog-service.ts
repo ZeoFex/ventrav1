@@ -82,7 +82,7 @@ export type CatalogShopDto = {
     productCount: number;
     branchCount: number;
     paidExtraBranches: number;
-    plan: "starter" | "growth" | "pro";
+    plan: "starter" | "shop" | "growth" | "pro";
     status: "active" | "suspended" | "deactivated";
     subscriptionStatus: "active" | "past_due" | "canceled";
     currentPeriodEnd: string | null;
@@ -956,7 +956,7 @@ export async function syncTenantProductsBulk(
 
 export type CatalogShopListParams = {
     q?: string;
-    plan?: "starter" | "growth" | "pro";
+    plan?: "starter" | "shop" | "growth" | "pro";
     status?: "active" | "suspended" | "deactivated";
     subscriptionStatus?: "active" | "past_due" | "canceled";
     sort?: "name" | "created" | "period_end";
@@ -975,7 +975,7 @@ function mapCatalogShopRow(
         region: string | null;
         phone: string | null;
         contactEmail: string | null;
-        plan: "starter" | "growth" | "pro";
+        plan: "starter" | "shop" | "growth" | "pro";
         status: "active" | "suspended" | "deactivated";
         subscriptionStatus: "active" | "past_due" | "canceled";
         currentPeriodEnd: Date | null;
