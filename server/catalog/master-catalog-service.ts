@@ -90,6 +90,7 @@ export type CatalogShopDto = {
     updatedAt: string;
     onboardingCompleted: boolean;
     broughtByName: string | null;
+    broughtByCode: string | null;
 };
 
 /** Product from a specific shop's inventory (read-only, for catalog admin). */
@@ -984,6 +985,7 @@ function mapCatalogShopRow(
         paidExtraBranches: number;
         productCount: number;
         broughtByName: string | null;
+        broughtByCode: string | null;
     },
     registeredEmails: string[],
     branchCount: number
@@ -1011,6 +1013,7 @@ function mapCatalogShopRow(
         updatedAt: toIso(r.updatedAt),
         onboardingCompleted: r.onboardingCompleted ?? false,
         broughtByName: r.broughtByName?.trim() || null,
+        broughtByCode: r.broughtByCode ?? null,
     };
 }
 
@@ -1074,6 +1077,7 @@ export async function listCatalogShops(params: CatalogShopListParams) {
             onboardingCompleted: businesses.onboardingCompleted,
             paidExtraBranches: businesses.paidExtraBranches,
             broughtByName: businesses.broughtByName,
+            broughtByCode: businesses.broughtByCode,
             productCount: sql<number>`count(${products.id})::int`,
         })
         .from(businesses)
@@ -1095,7 +1099,8 @@ export async function listCatalogShops(params: CatalogShopListParams) {
             businesses.updatedAt,
             businesses.onboardingCompleted,
             businesses.paidExtraBranches,
-            businesses.broughtByName
+            businesses.broughtByName,
+            businesses.broughtByCode
         )
         .orderBy(orderFn(sortCol))
         .limit(params.limit)
@@ -1181,6 +1186,7 @@ export async function getCatalogShopById(
             onboardingCompleted: businesses.onboardingCompleted,
             paidExtraBranches: businesses.paidExtraBranches,
             broughtByName: businesses.broughtByName,
+            broughtByCode: businesses.broughtByCode,
         })
         .from(businesses)
         .where(eq(businesses.id, businessId))

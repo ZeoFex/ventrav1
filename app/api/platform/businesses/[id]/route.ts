@@ -31,6 +31,11 @@ const patchBody = z
             .union([z.string().trim().max(120), z.literal("")])
             .optional()
             .nullable(),
+        /** ZeoFex staff referral code, e.g. ZF-AMA-7Q2. Empty clears it. */
+        broughtByCode: z
+            .union([z.string().trim().regex(/^ZF-[A-Za-z]{1,4}-[2-9A-Za-z]{3}$/), z.literal("")])
+            .optional()
+            .nullable(),
     })
     .refine(
         (o) =>
@@ -149,6 +154,9 @@ export async function PATCH(
             : {}),
         ...(p.phone !== undefined
             ? { phone: p.phone === "" || p.phone === null ? null : p.phone }
+            : {}),
+        ...(p.broughtByCode !== undefined
+            ? { broughtByCode: p.broughtByCode ? p.broughtByCode.toUpperCase() : null }
             : {}),
         ...(p.broughtByName !== undefined
             ? {

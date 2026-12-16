@@ -95,6 +95,8 @@ export type CatalogShop = {
     updatedAt: string;
     onboardingCompleted: boolean;
     broughtByName: string | null;
+    /** ZeoFex Workspace staff code of the worker who brought the shop (earns commission). */
+    broughtByCode: string | null;
 };
 
 export type ShopProduct = {
