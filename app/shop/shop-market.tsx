@@ -181,6 +181,7 @@ export function ShopMarket() {
   const [pickNote, setPickNote] = useState("");
   const [addedFlash, setAddedFlash] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("browse");
+  const [confirmClear, setConfirmClear] = useState(false);
   const [shopper, setShopper] = useState<Shopper | null>(null);
   const [payment, setPayment] = useState<"momo" | "delivery">("delivery");
   const [busy, setBusy] = useState(false);
@@ -446,6 +447,7 @@ export function ShopMarket() {
   function goToStep(next: Step) {
     setPicking(null);
     setFiltersOpen(false);
+    setConfirmClear(false);
     setStep(next);
     window.scrollTo({ top: 0 });
   }
@@ -965,10 +967,50 @@ export function ShopMarket() {
             <CheckoutSteps step="cart" signedIn={signedIn} />
             <div className="flex items-baseline justify-between">
               <h1 className="font-[family-name:var(--font-display)] text-[24px] font-bold">Cart</h1>
-              <span className="text-sm text-[#6f7c76]">
-                {itemCount} {itemCount === 1 ? "item" : "items"}
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-[#6f7c76]">
+                  {itemCount} {itemCount === 1 ? "item" : "items"}
+                </span>
+                {cart.length > 0 && !confirmClear ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(true)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-500/10"
+                  >
+                    <Trash2 className="size-4" />
+                    Clear cart
+                  </button>
+                ) : null}
+              </div>
             </div>
+            {cart.length > 0 && confirmClear ? (
+              <div
+                role="alertdialog"
+                aria-label="Clear cart"
+                className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl bg-red-50 px-4 py-3 text-[14px] text-red-900 dark:bg-red-500/10 dark:text-red-100"
+              >
+                <span className="min-w-0 flex-1">
+                  {itemCount === 1 ? "Remove this item from your cart?" : `Remove all ${itemCount} items from your cart?`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="h-9 rounded-full px-4 text-[13px] font-semibold hover:bg-black/5 dark:hover:bg-white/10"
+                >
+                  Keep items
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCart([]);
+                    setConfirmClear(false);
+                  }}
+                  className="h-9 rounded-full bg-red-600 px-4 text-[13px] font-semibold text-white hover:bg-red-700"
+                >
+                  Yes, clear cart
+                </button>
+              </div>
+            ) : null}
             {cart.length === 0 ? (
               <div className="mt-6 rounded-3xl bg-[#f4f6f5] px-6 py-16 text-center dark:bg-white/5">
                 <span className="mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-[#fff] dark:bg-white/10">
