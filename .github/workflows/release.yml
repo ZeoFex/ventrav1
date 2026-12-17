@@ -1,8 +1,10 @@
 name: Release
 
+# Run by hand from the Actions tab ("Run workflow") when you want a release.
+# It used to run on every push to main, but a YAML error meant it never ran
+# and showed a failed check on every push instead.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -11,9 +13,8 @@ jobs:
   release:
     name: Create Release
     runs-on: ubuntu-latest
-    # Skip the commit this job creates. startsWith avoids a startup failure when
-    # the push message is a multiline merge commit.
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore: release') }}
+    # Releases are cut from main only.
+    if: github.ref == 'refs/heads/main'
 
     steps:
       - uses: actions/checkout@v4
