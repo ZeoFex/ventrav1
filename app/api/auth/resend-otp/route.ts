@@ -13,6 +13,7 @@ import { rateLimitKey } from "@/server/lib/rate-limit";
 const resendSchema = z.object({
     email: z.string().trim().email().max(320),
     channel: z.enum(["email", "sms"]).optional().default("email"),
+    /** Ignored: SMS codes go to the number saved on the account. Kept so older clients still parse. */
     phone: z.string().trim().max(20).optional(),
 });
 
@@ -41,8 +42,8 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const { email, channel, phone } = parsed.data;
-        await resendOtp(email, channel, phone);
+        const { email, channel } = parsed.data;
+        await resendOtp(email, channel);
 
         return NextResponse.json({
             message:

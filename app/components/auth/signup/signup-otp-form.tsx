@@ -17,6 +17,9 @@ type SignupOtpFormProps = {
   onResend: () => void;
   onSwitchChannel: (channel: "email" | "sms") => void;
   onBack: () => void;
+  /** Allow "Send via SMS" even when no phone is typed here (the server uses the number on the account). */
+  smsAvailable?: boolean;
+  backLabel?: string;
 };
 
 function maskPhone(phone: string): string {
@@ -43,9 +46,11 @@ export function SignupOtpForm({
   onResend,
   onSwitchChannel,
   onBack,
+  smsAvailable,
+  backLabel = "← Back to account details",
 }: SignupOtpFormProps) {
   const isSms = otpChannel === "sms";
-  const hasPhone = !!phone?.trim();
+  const hasPhone = smsAvailable ?? !!phone?.trim();
 
   return (
     <div className="flex flex-1 flex-col justify-center bg-background px-6 pb-12 pt-8 sm:px-10 lg:justify-start lg:px-16 lg:pb-16 lg:pt-14 xl:px-24">
@@ -64,7 +69,7 @@ export function SignupOtpForm({
             <>
               We sent a 6-digit code via SMS to{" "}
               <span className="font-medium text-foreground">
-                {phone ? maskPhone(phone) : "your phone"}
+                {phone ? maskPhone(phone) : "the phone number on your account"}
               </span>
               .
             </>
@@ -187,7 +192,7 @@ export function SignupOtpForm({
           onClick={onBack}
           className="mt-8 w-full text-center text-[14px] text-muted-foreground transition-colors hover:text-foreground"
         >
-          ← Back to account details
+          {backLabel}
         </button>
       </div>
     </div>

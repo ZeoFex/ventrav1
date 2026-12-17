@@ -21,6 +21,7 @@ export {
 } from "./superadmins";
 export { superadminAuditLogs } from "./superadmin-audit-logs";
 export { passwordResets } from "./password-resets";
+export { passwordResetCodes } from "./password-reset-codes";
 export {
     products,
     categories,

@@ -88,6 +88,25 @@ describe("POST /api/auth/signup endpoint", () => {
         expect(data.email).toBe(validPayload.email);
     });
 
+    it("should refuse SMS verification when no phone number is given", async () => {
+        const res = await POST(createReq({ ...validPayload, otpChannel: "sms" }));
+        expect(res.status).toBe(400);
+        expect(signup).not.toHaveBeenCalled();
+    });
+
+    it("should pass the SMS choice to signup when a phone number is given", async () => {
+        vi.mocked(signup).mockResolvedValue({
+            userId: "u",
+            businessId: "b",
+            email: validPayload.email,
+            otpCode: "123456",
+        });
+        const res = await POST(createReq({ ...validPayload, phone: "0244123456", otpChannel: "sms" }));
+        expect(res.status).toBe(201);
+        expect(signup).toHaveBeenCalledWith(expect.objectContaining({ otpChannel: "sms", phone: "0244123456" }));
+        expect((await res.json()).message).toMatch(/phone/);
+    });
+
     it("should map DUPLICATE_EMAIL error to 409 status code", async () => {
         vi.mocked(signup).mockRejectedValue(
             new AuthError("DUPLICATE_EMAIL", "Email exists")

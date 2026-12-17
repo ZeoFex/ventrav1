@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/app/components/theme-toggle";
 import { AuthSplitVisual } from "@/app/components/auth/auth-split-visual";
 import { LoginForm, type CustomerAccountMode, type LoginType } from "./login-form";
 import { StaffLoginOtpForm } from "./staff-login-otp-form";
+import { SignupOtpForm } from "@/app/components/auth/signup/signup-otp-form";
 import { toast } from "sonner";
 
 const SPLIT_IMAGE_LIGHT = "/landing/order-light.png";
@@ -30,6 +31,9 @@ export function LoginView({
   const [region, setRegion] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [staffStep, setStaffStep] = useState<StaffStep>("credentials");
+  /** Owner signed in before verifying their account: finish verification here. */
+  const [ownerVerifying, setOwnerVerifying] = useState(false);
+  const [ownerOtpChannel, setOwnerOtpChannel] = useState<"email" | "sms">("email");
 
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -57,6 +61,7 @@ export function LoginView({
 
   function handleLoginTypeChange(type: LoginType) {
     setLoginType(type);
+    setOwnerVerifying(false);
     setAccountMode("signin");
     setStaffStep("credentials");
     setApiError(null);
@@ -163,7 +168,8 @@ export function LoginView({
 
       if (!res.ok) {
         if (data.code === "ACCOUNT_NOT_VERIFIED") {
-          setApiError("Your account is not verified. Check your email for the OTP.");
+          // Password was right but the account was never verified: send a fresh code and verify here.
+          await startOwnerVerification("email");
           return;
         }
         if (data.code === "USE_STAFF_LOGIN") {
@@ -187,6 +193,61 @@ export function LoginView({
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  async function sendOwnerCode(channel: "email" | "sms") {
+    await fetch("/api/auth/resend-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), channel }),
+    }).catch(() => undefined);
+  }
+
+  async function startOwnerVerification(channel: "email" | "sms") {
+    setOwnerOtpChannel(channel);
+    setOwnerVerifying(true);
+    setApiError(null);
+    setOtp(Array(6).fill(""));
+    setResendSeconds(30);
+    await sendOwnerCode(channel);
+    setTimeout(() => otpRefs.current[0]?.focus(), 100);
+  }
+
+  async function handleOwnerVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    if (!otpComplete || isSubmitting) return;
+
+    setIsSubmitting(true);
+    setApiError(null);
+    try {
+      const res = await fetch("/api/auth/verify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), code: otpCode }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setApiError(data.error || "Invalid code. Please try again.");
+        setOtp(Array(6).fill(""));
+        otpRefs.current[0]?.focus();
+        return;
+      }
+      toast.success("Account verified", { description: "You are now signed in" });
+      router.push(data?.user?.onboardingCompleted ? "/dashboard" : "/onboarding");
+    } catch {
+      setApiError("Network error. Please check your connection.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleOwnerResend() {
+    if (resendSeconds > 0 || isSubmitting) return;
+    setResendSeconds(30);
+    setOtp(Array(6).fill(""));
+    setApiError(null);
+    otpRefs.current[0]?.focus();
+    await sendOwnerCode(ownerOtpChannel);
   }
 
   async function handleStaffCredentialsSubmit(e: React.FormEvent) {
@@ -337,7 +398,29 @@ export function LoginView({
           subtitle="Retail POS that keeps up with your day."
         />
 
-        {showStaffOtp ? (
+        {loginType === "owner" && ownerVerifying ? (
+          <SignupOtpForm
+            email={email}
+            otpChannel={ownerOtpChannel}
+            otp={otp}
+            otpRefs={otpRefs}
+            resendSeconds={resendSeconds}
+            otpComplete={otpComplete}
+            isSubmitting={isSubmitting}
+            apiError={apiError}
+            onOtpDigit={handleOtpDigit}
+            onOtpPaste={handleOtpPaste}
+            onVerify={handleOwnerVerifyOtp}
+            onResend={handleOwnerResend}
+            onSwitchChannel={(channel) => void startOwnerVerification(channel)}
+            onBack={() => {
+              setOwnerVerifying(false);
+              setApiError(null);
+            }}
+            smsAvailable
+            backLabel="← Back to sign in"
+          />
+        ) : showStaffOtp ? (
           <StaffLoginOtpForm
             phone={phone}
             smsSent={staffSmsSent}

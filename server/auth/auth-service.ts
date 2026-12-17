@@ -2,7 +2,7 @@
  * Auth service — orchestrates signup, verification, and related flows.
  * This is the core business logic layer; route handlers are thin wrappers.
  */
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "../db";
 import { businesses } from "../db/schema/businesses";
 import { branches } from "../db/schema/branches";
@@ -18,6 +18,7 @@ import { hashPassword, verifyPassword } from "./password-service";
 import { generateOtp, verifyOtp } from "./otp-service";
 import { sendOtpEmail, sendPasswordResetEmail } from "./email-service";
 import { sendOtpSms } from "./sms-service";
+import { normalizeGhanaPhone, phoneNormalizedKey } from "./phone-utils";
 import { OTP_TTL, OTP_MAX_ATTEMPTS, RESET_TOKEN_TTL } from "../config/auth-config";
 import { PREMIUM_TRIAL_DAYS, type PlanId, isPaidSelfServePlan, isValidPlanId } from "@/config/plans";
 import { cycleDays } from "@/server/billing/payment-math";
@@ -42,6 +43,8 @@ export interface SignupInput {
     referralCode?: string;
     /** ZeoFex staff referral code (?staff= link) of the worker who brought this shop. */
     staffCode?: string;
+    /** Where the owner wants the verification code: email (default) or SMS to `phone`. */
+    otpChannel?: "email" | "sms";
 }
 
 export interface SignupResult {
@@ -160,6 +163,7 @@ export async function signup(input: SignupInput): Promise<SignupResult> {
                 firstName,
                 lastName,
                 phone: input.phone?.trim() || null,
+                phoneNormalized: ownerPhoneKey(input.phone),
                 status: "pending_verification",
             })
             .returning({ id: users.id });
@@ -203,20 +207,28 @@ export async function signup(input: SignupInput): Promise<SignupResult> {
         expiresAt: new Date(Date.now() + OTP_TTL * 1000),
     });
 
-    console.log(`[Signup API] OTP email queued for ${emailNormalized}`);
+    const signupPhone = input.phone?.trim();
+    if (input.otpChannel === "sms" && signupPhone) {
+        console.log(`[Signup API] OTP SMS queued for ${emailNormalized}`);
+        sendOtpSms({ to: normalizeGhanaPhone(signupPhone), code }).catch((err) =>
+            console.error("[Signup API] Failed to send SMS OTP:", err),
+        );
+    } else {
+        console.log(`[Signup API] OTP email queued for ${emailNormalized}`);
 
-    const verificationLink = buildVerificationLink(
-        resolveEmailLinkBaseUrl(),
-        linkRawToken,
-    );
+        const verificationLink = buildVerificationLink(
+            resolveEmailLinkBaseUrl(),
+            linkRawToken,
+        );
 
-    // Fire and forget email delivery via Resend
-    sendOtpEmail({
-        to: emailNormalized,
-        firstName,
-        code,
-        verificationLink,
-    }).catch((err) => console.error("[Signup API] Failed to trigger sendOtpEmail:", err));
+        // Fire and forget email delivery via Resend
+        sendOtpEmail({
+            to: emailNormalized,
+            firstName,
+            code,
+            verificationLink,
+        }).catch((err) => console.error("[Signup API] Failed to trigger sendOtpEmail:", err));
+    }
 
     // 7. Audit log
     await db.insert(auditLogs).values({
@@ -327,6 +339,7 @@ export async function provisionClientAccount(
                 firstName,
                 lastName,
                 phone: input.phone?.trim() || null,
+                phoneNormalized: ownerPhoneKey(input.phone),
                 emailVerified: true,
                 status: "active",
             })
@@ -425,7 +438,8 @@ export async function verifyEmail(
         .select()
         .from(emailVerifications)
         .where(eq(emailVerifications.userId, user.id))
-        .orderBy(emailVerifications.createdAt)
+        // Newest code: after "Resend code" only the latest one should work.
+        .orderBy(desc(emailVerifications.createdAt))
         .limit(1);
 
     if (!otpRecord || otpRecord.isUsed || new Date() > otpRecord.expiresAt) {
@@ -658,12 +672,16 @@ async function buildVerifyEmailResult(
 export async function resendOtp(
     email: string,
     channel: "email" | "sms" = "email",
-    phone?: string
 ): Promise<{ otpCode: string } | null> {
     const emailNormalized = email.trim().toLowerCase();
 
     const [user] = await db
-        .select({ id: users.id, status: users.status, firstName: users.firstName })
+        .select({
+            id: users.id,
+            status: users.status,
+            firstName: users.firstName,
+            phone: users.phone,
+        })
         .from(users)
         .where(eq(users.emailNormalized, emailNormalized))
         .limit(1);
@@ -686,8 +704,10 @@ export async function resendOtp(
 
     console.log(`[Resend OTP API] Resending OTP to ${emailNormalized} via ${channel}`);
 
-    if (channel === "sms" && phone) {
-        sendOtpSms({ to: phone, code }).catch((err) =>
+    // SMS goes only to the number saved at sign-up, never to a number sent with this request:
+    // otherwise anyone could verify an email address they do not own.
+    if (channel === "sms" && user.phone) {
+        sendOtpSms({ to: normalizeGhanaPhone(user.phone), code }).catch((err) =>
             console.error("[Resend OTP API] Failed to send SMS OTP:", err)
         );
     } else {
@@ -938,6 +958,14 @@ export async function resetPassword(input: ResetPasswordInput): Promise<void> {
 }
 
 // ─── Helpers ────────────────────────────────────────────────────
+
+/** Lookup key for an owner's phone (used by "forgot password by phone"). */
+function ownerPhoneKey(phone?: string | null): string | null {
+    const trimmed = phone?.trim();
+    if (!trimmed) return null;
+    const key = phoneNormalizedKey(trimmed);
+    return key.length >= 9 ? key : null;
+}
 
 
 function generateSlug(name: string): string {
