@@ -43,8 +43,8 @@ export function StaffLoginOtpForm({
   onBack,
 }: StaffLoginOtpFormProps) {
   return (
-    <div className="flex flex-1 flex-col justify-center bg-background px-6 pb-12 pt-8 sm:px-10 lg:justify-start lg:px-16 lg:pb-16 lg:pt-14 xl:px-24">
-      <div className="mx-auto w-full max-w-[420px]">
+    <div className="relative flex flex-1 flex-col justify-center px-6 pb-12 pt-8 sm:px-10 lg:justify-start lg:px-16 lg:pb-16 lg:pt-14 xl:px-24">
+      <div className="mx-auto w-full max-w-[460px] rounded-[28px] border border-[#bfc9c3]/40 bg-white/75 p-6 shadow-[0_30px_80px_-30px_rgba(0,53,39,0.35)] backdrop-blur-xl sm:p-9 dark:border-white/[0.08] dark:bg-[#0f1412]/80 dark:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
         <AuthBrand linked={false} />
 
         <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-muted-foreground">

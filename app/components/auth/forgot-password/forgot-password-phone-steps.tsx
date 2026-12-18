@@ -7,7 +7,7 @@ import { isPasswordValid } from "@/lib/password-requirements";
 import { AuthBrand } from "@/app/components/brand-mark";
 
 const panelClass =
-  "flex flex-1 flex-col justify-center bg-background px-6 pb-12 pt-8 sm:px-10 lg:justify-start lg:px-16 lg:pb-16 lg:pt-14 xl:px-24";
+  "relative flex flex-1 flex-col justify-center px-6 pb-12 pt-8 sm:px-10 lg:justify-start lg:px-16 lg:pb-16 lg:pt-14 xl:px-24";
 const primaryButton =
   "w-full flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#003527] to-[#064e3b] py-3.5 text-[15px] font-semibold text-white shadow-[0_16px_40px_-12px_rgba(0,53,39,0.35)] transition-[filter] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60 dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.6)]";
 
@@ -70,7 +70,7 @@ export function ForgotPasswordCodeStep({
 
   return (
     <div className={panelClass}>
-      <div className="mx-auto w-full max-w-[420px]">
+      <div className="mx-auto w-full max-w-[460px] rounded-[28px] border border-[#bfc9c3]/40 bg-white/75 p-6 shadow-[0_30px_80px_-30px_rgba(0,53,39,0.35)] backdrop-blur-xl sm:p-9 dark:border-white/[0.08] dark:bg-[#0f1412]/80 dark:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
         <AuthBrand linked={false} />
 
         <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
@@ -186,7 +186,7 @@ export function ForgotPasswordNewPasswordStep({
 
   return (
     <div className={panelClass}>
-      <div className="mx-auto w-full max-w-[420px]">
+      <div className="mx-auto w-full max-w-[460px] rounded-[28px] border border-[#bfc9c3]/40 bg-white/75 p-6 shadow-[0_30px_80px_-30px_rgba(0,53,39,0.35)] backdrop-blur-xl sm:p-9 dark:border-white/[0.08] dark:bg-[#0f1412]/80 dark:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
         <AuthBrand linked={false} />
 
         <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
@@ -279,7 +279,7 @@ export function ForgotPasswordNewPasswordStep({
 export function ForgotPasswordDoneStep({ signInHref }: { signInHref: string }) {
   return (
     <div className={panelClass}>
-      <div className="mx-auto w-full max-w-[420px]">
+      <div className="mx-auto w-full max-w-[460px] rounded-[28px] border border-[#bfc9c3]/40 bg-white/75 p-6 shadow-[0_30px_80px_-30px_rgba(0,53,39,0.35)] backdrop-blur-xl sm:p-9 dark:border-white/[0.08] dark:bg-[#0f1412]/80 dark:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
         <AuthBrand linked={false} />
         <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
           All set
