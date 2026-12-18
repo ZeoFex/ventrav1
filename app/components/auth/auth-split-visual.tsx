@@ -1,15 +1,13 @@
-import Image from "next/image";
+import { AuthRetailIllustration } from "./auth-retail-illustration";
 import { BrandLockup } from "@/app/components/brand-mark";
 
 export function AuthSplitVisual({
-  lightSrc,
-  darkSrc,
-  alt,
   subtitle,
 }: {
-  lightSrc: string;
-  darkSrc: string;
-  alt: string;
+  /** Kept so existing pages compile; the panel now draws its own picture. */
+  lightSrc?: string;
+  darkSrc?: string;
+  alt?: string;
   subtitle: string;
 }) {
   return (
@@ -36,34 +34,7 @@ export function AuthSplitVisual({
         </p>
 
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center py-10 lg:py-16">
-          <div className="relative mx-auto w-full max-w-[17rem] lg:max-w-[22rem]">
-            <Image
-              src={lightSrc}
-              alt={alt}
-              width={900}
-              height={700}
-              priority
-              sizes="(max-width: 640px) 60vw, (max-width: 1024px) 240px, 296px"
-              className="h-auto w-full select-none object-contain dark:hidden"
-              style={{
-                filter:
-                  "drop-shadow(0 28px 56px rgba(0,0,0,0.12)) drop-shadow(0 12px 24px rgba(0,0,0,0.06))",
-              }}
-            />
-            <Image
-              src={darkSrc}
-              alt={alt}
-              width={900}
-              height={700}
-              priority
-              sizes="(max-width: 640px) 60vw, (max-width: 1024px) 240px, 296px"
-              className="hidden h-auto w-full select-none object-contain dark:block"
-              style={{
-                filter:
-                  "drop-shadow(0 32px 64px rgba(0,0,0,0.45)) drop-shadow(0 16px 32px rgba(0,0,0,0.25))",
-              }}
-            />
-          </div>
+          <AuthRetailIllustration />
         </div>
 
         <ul className="grid grid-cols-3 gap-3 text-[12px] leading-snug text-white/75">
