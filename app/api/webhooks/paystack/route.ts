@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { recordSuccessfulSubscriptionPayment } from "@/server/billing/apply-successful-subscription-payment";
 import { extractDetailsFromReference } from "@/server/billing/billing-reference";
+import { errorReport, reportIncident } from "@/server/monitoring/zeofex-monitor";
 
 const secret = process.env.PAYSTACK_SECRET_KEY || "";
 
@@ -41,6 +42,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true }, { status: 200 });
   } catch (error) {
     console.error("[Paystack Webhook Error]", error);
+    // A paid customer may not have been upgraded: tell engineering and Finance at once.
+    await reportIncident(errorReport(error, { category: "PAYMENT", severity: "HIGH", url: "/api/webhooks/paystack", data: { stage: "webhook" } }));
     return NextResponse.json({ error: "Webhook Error" }, { status: 500 });
   }
 }

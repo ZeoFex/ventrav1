@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { DashboardShell } from "@/app/components/dashboard/dashboard-shell";
+import { ReportProblemButton } from "@/app/components/monitoring/report-problem-button";
 import { SubscriptionGuard } from "@/app/components/dashboard/subscription-guard";
 import { verifyAccessToken } from "@/server/auth/token-service";
 import { COOKIE_NAMES } from "@/server/config/auth-config";
@@ -59,6 +60,7 @@ export default async function DashboardLayout({
   return (
     <DashboardShell>
       <SubscriptionGuard>{children}</SubscriptionGuard>
+      <ReportProblemButton />
     </DashboardShell>
   );
 }

@@ -8,6 +8,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { PwaInstallBanner } from "./components/pwa-install-banner";
 import { Toaster } from "sonner";
+import { BrowserErrorReporter } from "@/app/components/monitoring/browser-error-reporter";
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -163,6 +164,7 @@ export default function RootLayout({
         />
         <ThemeProvider>{children}</ThemeProvider>
         <PwaInstallBanner />
+        <BrowserErrorReporter />
         <Analytics />
         <SpeedInsights />
         <Toaster position="top-center" richColors />

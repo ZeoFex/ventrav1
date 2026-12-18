@@ -106,6 +106,12 @@ const envSchema = z.object({
     /** Shared secret (32+ chars) for signing payment events sent to the Workspace. */
     MONEY_EVENTS_SECRET: z.string().optional().default(""),
 
+    /** ZeoFex Workspace address for error reports (Incidents), e.g. https://workspace.zeofex.com. Empty = off. */
+    ZEOFEX_MONITOR_URL: z.string().optional().default(""),
+    /** Key id and secret from Workspace → Incidents → Products and keys. */
+    ZEOFEX_MONITOR_SOURCE: z.string().optional().default(""),
+    ZEOFEX_MONITOR_SECRET: z.string().optional().default(""),
+
     VENTRA_PLATFORM_API_KEYS: z.string().optional().default(""),
 
     /**
