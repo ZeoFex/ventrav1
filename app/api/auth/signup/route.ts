@@ -34,6 +34,11 @@ const signupSchema = z.object({
     ),
     referralCode: z.string().trim().max(32).optional(),
     staffCode: z.string().trim().max(32).optional(),
+    /** Where to send the verification code. SMS needs a phone number. */
+    otpChannel: z.enum(["email", "sms"]).optional().default("email"),
+}).refine((v) => v.otpChannel !== "sms" || (v.phone && v.phone.replace(/\D/g, "").length >= 9), {
+    message: "Add your phone number to get the code by SMS",
+    path: ["phone"],
 });
 
 export async function POST(request: NextRequest) {
@@ -57,7 +62,10 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json(
             {
-                message: "Account created. Please check your email for a verification code.",
+                message:
+                    parsed.data.otpChannel === "sms"
+                        ? "Account created. Please check your phone for a verification code."
+                        : "Account created. Please check your email for a verification code.",
                 email: result.email,
             },
             { status: 201 }

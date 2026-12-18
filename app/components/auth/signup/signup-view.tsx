@@ -161,6 +161,7 @@ function SignupViewContent() {
           plan: selectedPlan,
           referralCode: searchParams.get("ref")?.trim() || undefined,
           staffCode: searchParams.get("staff")?.trim() || readCookie(STAFF_COOKIE) || undefined,
+          otpChannel,
         }),
       });
 
@@ -241,7 +242,6 @@ function SignupViewContent() {
         body: JSON.stringify({
           email: email.trim(),
           channel: otpChannel,
-          phone: otpChannel === "sms" ? phone.trim() : undefined,
         }),
       });
     } catch {
@@ -264,7 +264,6 @@ function SignupViewContent() {
         body: JSON.stringify({
           email: email.trim(),
           channel: newChannel,
-          phone: newChannel === "sms" ? phone.trim() : undefined,
         }),
       });
     } catch {
@@ -275,7 +274,6 @@ function SignupViewContent() {
   function handleBackToSignup() {
     setStep("signup");
     setOtp(Array(6).fill(""));
-    setOtpChannel("email");
   }
 
   if (!selectedPlan) {
@@ -326,6 +324,8 @@ function SignupViewContent() {
             onSubmit={handleSignupSubmit}
             isPaid={isPaid}
             selectedPlan={selectedPlan}
+            otpChannel={otpChannel}
+            setOtpChannel={setOtpChannel}
           />
         </section>
 

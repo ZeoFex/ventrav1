@@ -4,6 +4,7 @@ import { db } from "@/server/db";
 import { users } from "@/server/db/schema/users";
 import { eq } from "drizzle-orm";
 import { requireUserAuth } from "@/server/auth/api-request-auth";
+import { phoneNormalizedKey } from "@/server/auth/phone-utils";
 
 const profileSchema = z.object({
   firstName: z.string().min(1, "First name is required").max(100),
@@ -64,6 +65,13 @@ export async function PATCH(req: NextRequest) {
         firstName: parsed.data.firstName,
         lastName: parsed.data.lastName,
         phone: parsed.data.phone,
+        ...(parsed.data.phone === undefined
+          ? {}
+          : {
+              phoneNormalized: parsed.data.phone?.trim()
+                ? phoneNormalizedKey(parsed.data.phone)
+                : null,
+            }),
         city: parsed.data.city,
         updatedAt: new Date(),
       })

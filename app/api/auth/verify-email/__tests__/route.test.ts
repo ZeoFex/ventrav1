@@ -80,14 +80,17 @@ describe("POST /api/auth/verify-email endpoint", () => {
         });
 
         expect(verifyEmail).toHaveBeenCalledWith(validPayload);
-        expect(signAccessToken).toHaveBeenCalledWith(mockUserCtx);
+        // The token carries who the user is; onboardingCompleted is returned in the body only.
+        const { onboardingCompleted: _onboarding, ...tokenClaims } = mockUserCtx;
+        void _onboarding;
+        expect(signAccessToken).toHaveBeenCalledWith(tokenClaims);
 
         // Verify Set-Cookie header contains standard security flags
         const cookieHeader = res.headers.get("Set-Cookie");
         expect(cookieHeader).toContain(COOKIE_NAMES.ACCESS);
         expect(cookieHeader).toContain("mock.jwt.string");
         expect(cookieHeader).toContain("HttpOnly");
-        expect(cookieHeader).toContain("SameSite=Lax");
+        expect(cookieHeader?.toLowerCase()).toContain("samesite=lax");
     });
 
     it("should return 400 when OTP is invalid (INVALID_OTP)", async () => {

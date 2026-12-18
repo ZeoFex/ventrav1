@@ -19,7 +19,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
   return (
     <LoginView
-      initialType={params.as === "customer" ? "customer" : "owner"}
+      initialType={
+        params.as === "customer" || params.as === "staff" ? params.as : "owner"
+      }
       startCreating={params.as === "customer" && params.create === "1"}
       nextPath={params.next === "/shop" ? "/shop" : ""}
     />

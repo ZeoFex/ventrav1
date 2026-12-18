@@ -219,19 +219,23 @@ export function LoginForm({
                 />
               </div>
             ) : null}
-            {isOwner && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <label className="flex cursor-pointer items-center gap-2 text-[14px] text-muted-foreground">
-                  <input
-                    type="checkbox"
-                    checked={rememberDevice}
-                    onChange={(e) => setRememberDevice(e.target.checked)}
-                    className="size-4 shrink-0 rounded border-[#bfc9c3]/50 text-[#003527] focus:ring-[#95d3ba] dark:border-white/20"
-                  />
-                  Remember this device
-                </label>
+            {!isCreating && (
+              <div
+                className={`mt-3 flex flex-wrap items-center gap-2 ${isOwner ? "justify-between" : "justify-end"}`}
+              >
+                {isOwner && (
+                  <label className="flex cursor-pointer items-center gap-2 text-[14px] text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={rememberDevice}
+                      onChange={(e) => setRememberDevice(e.target.checked)}
+                      className="size-4 shrink-0 rounded border-[#bfc9c3]/50 text-[#003527] focus:ring-[#95d3ba] dark:border-white/20"
+                    />
+                    Remember this device
+                  </label>
+                )}
                 <Link
-                  href="/forgot-password"
+                  href={isOwner ? "/forgot-password" : `/forgot-password?as=${loginType}`}
                   className="text-[14px] font-medium text-[#006c49] underline-offset-2 hover:underline dark:text-[#6ffbbe]"
                 >
                   Forgot password?

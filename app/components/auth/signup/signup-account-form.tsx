@@ -41,6 +41,8 @@ type SignupAccountFormProps = {
   onSubmit: (e: React.FormEvent) => void;
   isPaid?: boolean;
   selectedPlan?: string;
+  otpChannel: "email" | "sms";
+  setOtpChannel: (v: "email" | "sms") => void;
 };
 
 export function SignupAccountForm({
@@ -70,7 +72,10 @@ export function SignupAccountForm({
   onSubmit,
   isPaid,
   selectedPlan,
+  otpChannel,
+  setOtpChannel,
 }: SignupAccountFormProps) {
+  const hasPhone = phone.replace(/\D/g, "").length >= 9;
   return (
     <div className="flex flex-1 flex-col justify-center bg-background px-6 pb-12 pt-8 sm:px-10 lg:justify-start lg:px-16 lg:pb-16 lg:pt-14 xl:px-24">
       <div className="mx-auto w-full max-w-[420px]">
@@ -175,10 +180,43 @@ export function SignupAccountForm({
               autoComplete="tel"
               placeholder="Phone number (optional)"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                if (e.target.value.replace(/\D/g, "").length < 9) setOtpChannel("email");
+              }}
               className={inputBase}
             />
           </div>
+
+          <fieldset>
+            <legend className="mb-2 block text-[13px] font-medium text-muted-foreground">
+              Send my verification code by
+            </legend>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup">
+              {(["email", "sms"] as const).map((channel) => {
+                const selected = otpChannel === channel;
+                const disabled = channel === "sms" && !hasPhone;
+                return (
+                  <button
+                    key={channel}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    disabled={disabled}
+                    onClick={() => setOtpChannel(channel)}
+                    title={disabled ? "Add your phone number to get the code by SMS" : undefined}
+                    className={`rounded-xl border px-3 py-2.5 text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                      selected
+                        ? "border-[#006c49] bg-[#006c49]/10 text-[#003527] dark:border-[#6ffbbe] dark:bg-[#6ffbbe]/10 dark:text-[#6ffbbe]"
+                        : "border-[#bfc9c3]/35 bg-surface-card text-muted-foreground hover:text-foreground dark:border-white/[0.12] dark:bg-[#171717]"
+                    }`}
+                  >
+                    {channel === "email" ? "Email" : "SMS to my phone"}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
           <div>
             <div className="relative">
