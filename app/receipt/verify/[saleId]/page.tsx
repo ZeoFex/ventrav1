@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicReceiptVerification } from "@/server/receipt/public-receipt-verify";
+import { PrintReceiptButton } from "./print-button";
 
 function formatMoney(n: number, sym = "GHS") {
     return `${sym} ${n.toFixed(2)}`;
@@ -115,12 +116,16 @@ export default async function ReceiptVerifyPage({
                     </div>
                 </div>
 
-                <p className="mt-6 text-center text-sm leading-relaxed text-[#71717a]">
+                <div className="mt-5 flex justify-center">
+                    <PrintReceiptButton />
+                </div>
+
+                <p className="mt-6 text-center text-sm leading-relaxed text-[#71717a] print:hidden">
                     This page confirms the sale exists in VentraPOS for the store shown above. If amounts or items
                     do not match a paper receipt, contact the merchant.
                 </p>
 
-                <p className="mt-4 text-center">
+                <p className="mt-4 text-center print:hidden">
                     <Link href="/" className="text-sm font-semibold text-emerald-800 underline-offset-4 hover:underline">
                         Back to home
                     </Link>

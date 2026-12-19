@@ -13,14 +13,22 @@ import {
     shopperPhoneKey,
     signShopperToken,
 } from "@/server/shop/shopper-auth";
+import { renameShopperEverywhere } from "@/server/shop/shopper-name";
 
 const regionSchema = z.string().refine(
     (value) => (GHANA_REGIONS as readonly string[]).includes(value),
     "Select a region",
 );
 
+const nameSchema = z
+    .string()
+    .trim()
+    .min(2, "Enter your name")
+    .max(80, "Use a shorter name");
+
 const createSchema = z
     .object({
+        name: nameSchema,
         password: createPasswordSchema(),
         confirmPassword: z.string(),
         phone: z.string().trim().min(10, "Enter a phone number").max(20),
@@ -33,6 +41,7 @@ const createSchema = z
 
 const updateSchema = z
     .object({
+        name: nameSchema.optional(),
         phone: z.string().trim().min(10, "Enter a phone number").max(20),
         region: regionSchema,
         currentPassword: z.string().min(1, "Enter your current password"),
@@ -89,12 +98,14 @@ export async function POST(request: Request) {
         .insert(shoppers)
         .values({
             passwordHash,
+            name: parsed.data.name,
             phone: parsed.data.phone,
             phoneNormalized: phoneKey,
             region: parsed.data.region,
         })
         .returning({
             id: shoppers.id,
+            name: shoppers.name,
             email: shoppers.email,
             phone: shoppers.phone,
             region: shoppers.region,
@@ -157,6 +168,7 @@ export async function PATCH(request: Request) {
     const [updated] = await db
         .update(shoppers)
         .set({
+            ...(parsed.data.name ? { name: parsed.data.name } : {}),
             phone: parsed.data.phone,
             phoneNormalized: phoneKey,
             region: parsed.data.region,
@@ -166,10 +178,15 @@ export async function PATCH(request: Request) {
         .where(eq(shoppers.id, session.id))
         .returning({
             id: shoppers.id,
+            name: shoppers.name,
             email: shoppers.email,
             phone: shoppers.phone,
             region: shoppers.region,
         });
+
+    if (parsed.data.name) {
+        await renameShopperEverywhere(session.id, parsed.data.name);
+    }
 
     const token = await signShopperToken(updated);
     const response = NextResponse.json({ shopper: updated });

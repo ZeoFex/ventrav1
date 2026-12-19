@@ -11,6 +11,8 @@ const AUDIENCE = "ventrapos:shop";
 
 export type ShopperProfile = {
     id: string;
+    /** Name the customer chose; null on accounts made before names existed. */
+    name?: string | null;
     email: string | null;
     phone: string;
     region: string;
@@ -34,6 +36,7 @@ function secret(): Uint8Array {
 export async function signShopperToken(profile: ShopperProfile): Promise<string> {
     return new SignJWT({
         email: profile.email ?? "",
+        name: profile.name ?? "",
         phone: profile.phone,
         region: profile.region,
         role: "shopper",
@@ -68,6 +71,7 @@ export async function readShopperToken(token: string): Promise<ShopperProfile | 
         if (typeof payload.region !== "string") return null;
         return {
             id: payload.sub,
+            name: typeof payload.name === "string" && payload.name ? payload.name : null,
             email: payload.email || null,
             phone: payload.phone,
             region: payload.region,
@@ -88,6 +92,7 @@ export async function loadShopper(id: string): Promise<ShopperProfile | null> {
     const [row] = await db
         .select({
             id: shoppers.id,
+            name: shoppers.name,
             email: shoppers.email,
             phone: shoppers.phone,
             region: shoppers.region,

@@ -29,6 +29,8 @@ type LoginFormProps = {
   onAccountModeChange: (mode: CustomerAccountMode) => void;
   region: string;
   setRegion: (v: string) => void;
+  accountName: string;
+  setAccountName: (v: string) => void;
   confirmPassword: string;
   setConfirmPassword: (v: string) => void;
   isSubmitting?: boolean;
@@ -53,6 +55,8 @@ export function LoginForm({
   onAccountModeChange,
   region,
   setRegion,
+  accountName,
+  setAccountName,
   confirmPassword,
   setConfirmPassword,
   isSubmitting,
@@ -78,7 +82,7 @@ export function LoginForm({
           {isOwner
             ? "Sign in as the business owner with your email and password."
             : isCreating
-              ? "Create a customer account with your phone number, region, and password."
+              ? "Create a customer account with your name, phone number, region, and password."
               : isCustomer
                 ? "Sign in as a customer with your phone number and password."
                 : "Sign in as staff with the phone number and password your manager set up."}
@@ -106,6 +110,27 @@ export function LoginForm({
               {apiError}
             </div>
           )}
+
+          {isCreating ? (
+            <div>
+              <label htmlFor="customer-name" className="sr-only">
+                Your name
+              </label>
+              <input
+                id="customer-name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                placeholder="Your name (printed on your receipts)"
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value)}
+                maxLength={80}
+                className={inputBase}
+                required
+                data-no-emoji
+              />
+            </div>
+          ) : null}
 
           {isOwner ? (
             <div className="relative">

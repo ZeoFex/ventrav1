@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { useEcommerceUnread } from "../ecommerce/use-ecommerce-unread";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -151,6 +152,10 @@ export function SidebarNav({
     });
   }, []);
 
+  const showsEcommerce = filteredNavItems.some((item) => item.id === "ecommerce-orders");
+  const ecommerceUnread = useEcommerceUnread(showsEcommerce);
+  const ecommerceCount = ecommerceUnread?.chats ?? 0;
+
   return (
     <nav className="flex flex-col gap-0.5 px-1" aria-label="Dashboard">
       {filteredNavItems.map((item) => {
@@ -233,11 +238,25 @@ export function SidebarNav({
                     aria-disabled={!hasAccess}
                   >
                     <span
-                      className={`${rowActive ? accent : "text-muted-foreground"} ${isCollapsed ? "mx-auto" : ""}`}
+                      className={`relative ${rowActive ? accent : "text-muted-foreground"} ${isCollapsed ? "mx-auto" : ""}`}
                     >
                       <SidebarNavIcon id={item.icon} />
+                      {item.id === "ecommerce-orders" && ecommerceCount > 0 && isCollapsed ? (
+                        <span className="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e5484d] px-1 text-[10px] font-bold leading-none tabular-nums text-white">
+                          {ecommerceCount > 9 ? "9+" : ecommerceCount}
+                        </span>
+                      ) : null}
                     </span>
                     {!isCollapsed && <span className="truncate transition-all animate-in fade-in slide-in-from-left-2 duration-300">{item.label}</span>}
+                    {!isCollapsed && item.id === "ecommerce-orders" && ecommerceCount > 0 ? (
+                      <span
+                        className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#e5484d] px-1.5 text-[11px] font-bold tabular-nums text-white"
+                        title={`${ecommerceCount} ${ecommerceCount === 1 ? "order chat needs" : "order chats need"} a look`}
+                        aria-label={`${ecommerceCount} unread`}
+                      >
+                        {ecommerceCount > 99 ? "99+" : ecommerceCount}
+                      </span>
+                    ) : null}
                   </Link>
                 );
 

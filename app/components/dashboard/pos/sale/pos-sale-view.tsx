@@ -225,6 +225,78 @@ function PosSaleResumeBridge({
   return null;
 }
 
+
+type OnlineOrderPayload = {
+  orderId: string;
+  invoiceId: string;
+  status: string;
+  customer: CustomerRow | null;
+  lines: {
+    productId: string | null;
+    variationId: string | null;
+    productName: string;
+    quantity: number;
+  }[];
+};
+
+/** Which online order the cart came from, so checkout can close it. */
+export type OnlineOrderTag = { orderId: string; invoiceId: string; customerId: string | null };
+const ONLINE_ORDER_TAG_KEY = "ventrapos-online-order";
+
+function readOnlineOrderTag(): OnlineOrderTag | null {
+  try {
+    const raw = window.sessionStorage.getItem(ONLINE_ORDER_TAG_KEY);
+    return raw ? (JSON.parse(raw) as OnlineOrderTag) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeOnlineOrderTag(tag: OnlineOrderTag | null) {
+  try {
+    if (tag) window.sessionStorage.setItem(ONLINE_ORDER_TAG_KEY, JSON.stringify(tag));
+    else window.sessionStorage.removeItem(ONLINE_ORDER_TAG_KEY);
+  } catch {
+    /* private mode */
+  }
+}
+
+/** `/dashboard/pos/sale?online=<chat id>` fills the cart from that online order. */
+function PosSaleOnlineOrderBridge({
+  ready,
+  onOrder,
+}: {
+  ready: boolean;
+  onOrder: (order: OnlineOrderPayload) => void;
+}) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const handled = useRef<string | null>(null);
+
+  useEffect(() => {
+    const id = searchParams.get("online");
+    if (!id || !ready || handled.current === id) return;
+    handled.current = id;
+    void (async () => {
+      try {
+        const res = await fetch(`/api/dashboard/ecommerce/${encodeURIComponent(id)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.order) {
+          toast.error(typeof data.error === "string" ? data.error : "Could not load that order");
+        } else {
+          onOrder(data.order as OnlineOrderPayload);
+        }
+      } catch {
+        toast.error("Could not load that order");
+      } finally {
+        router.replace("/dashboard/pos/sale", { scroll: false });
+      }
+    })();
+  }, [searchParams, ready, onOrder, router]);
+
+  return null;
+}
+
 function PosSaleViewInner() {
   const router = useRouter();
   const { user } = useSession();
@@ -540,6 +612,54 @@ function PosSaleViewInner() {
     setCartOpen(false);
   }, [resetActiveCustomerCart]);
 
+  const [onlineOrderTag, setOnlineOrderTag] = useState<OnlineOrderTag | null>(null);
+  useEffect(() => {
+    setOnlineOrderTag(readOnlineOrderTag());
+  }, []);
+
+  const hydrateFromOnlineOrder = useCallback(
+    (order: OnlineOrderPayload) => {
+      if (order.status !== "open") {
+        toast.message(`Order ${order.invoiceId} is already ${order.status.replace(/_/g, " ")}.`);
+        return;
+      }
+      const next: CartLine[] = [];
+      const missing: string[] = [];
+      for (const line of order.lines) {
+        const product = line.productId ? productById.get(line.productId) : undefined;
+        if (!product || line.quantity <= 0) {
+          missing.push(line.productName);
+          continue;
+        }
+        const variationId =
+          line.variationId && product.variations?.some((v) => v.id === line.variationId)
+            ? line.variationId
+            : undefined;
+        next.push({ productId: product.id, qty: line.quantity, variationId });
+      }
+      if (next.length === 0) {
+        toast.error("None of the items in this order are in your products any more.");
+        return;
+      }
+      const { nextLineCount } = selectCustomer(order.customer, next);
+      skipEmptyCartCloseRef.current = nextLineCount === 0;
+      setCartOpen(true);
+      const tag = {
+        orderId: order.orderId,
+        invoiceId: order.invoiceId,
+        customerId: order.customer?.id ?? null,
+      };
+      writeOnlineOrderTag(tag);
+      setOnlineOrderTag(tag);
+      toast.success(
+        missing.length
+          ? `Order ${order.invoiceId} is in the cart. Not found: ${missing.join(", ")}.`
+          : `Order ${order.invoiceId} is in the cart${order.customer ? ` for ${order.customer.name}` : ""}.`,
+      );
+    },
+    [productById, selectCustomer],
+  );
+
   const hydrateFromHeldSale = useCallback((next: CartLine[]) => {
     setLines(next.map((l) => ({ ...l })));
     if (next.length > 0) setCartOpen(true);
@@ -598,6 +718,10 @@ function PosSaleViewInner() {
           paymentLines.length > 1 ? "split" : paymentLines[0]!.paymentMethod,
         paymentLines,
         customerId: selectedCustomer?.id ?? null,
+        onlineOrderId:
+          onlineOrderTag && onlineOrderTag.customerId === (selectedCustomer?.id ?? null)
+            ? onlineOrderTag.orderId
+            : undefined,
         lines: lines.map((l) => {
           const p = productById.get(l.productId)!;
           let price = Number(p.priceGhs);
@@ -633,6 +757,10 @@ function PosSaleViewInner() {
             throw new Error(typeof data.error === "string" ? data.error : "Checkout failed");
           }
           setReceiptSaleId(typeof data.saleId === "string" ? data.saleId : null);
+          if (checkoutPayload.onlineOrderId) {
+            writeOnlineOrderTag(null);
+            setOnlineOrderTag(null);
+          }
         } else {
           setReceiptSaleId(null);
           const { addToSyncQueue, updateCachedProductStock } = await import("@/app/lib/offline/offline-db");
@@ -667,7 +795,7 @@ function PosSaleViewInner() {
         setIsCheckingOut(false);
       }
     },
-    [lines, mutateProducts, productById, totals, selectedCustomer, setLines],
+    [lines, mutateProducts, productById, totals, selectedCustomer, setLines, onlineOrderTag],
   );
 
   const handleCustomerOrderComplete = useCallback(
@@ -897,6 +1025,10 @@ function PosSaleViewInner() {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <PosSaleResumeBridge onLines={hydrateFromHeldSale} />
+      <PosSaleOnlineOrderBridge
+        ready={!isProductsLoading && customerCartsReady && products.length > 0}
+        onOrder={hydrateFromOnlineOrder}
+      />
       {flow === "payment" ? (
         <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#F8F9FA] pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:bg-[#0a0a0a] lg:overflow-y-auto lg:overscroll-contain lg:pb-0">
           <PosPaymentStep

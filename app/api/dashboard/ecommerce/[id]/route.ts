@@ -4,7 +4,12 @@ import { and, eq } from "drizzle-orm";
 import { requireUserAuthFromContext } from "@/server/auth/api-request-auth";
 import { db } from "@/server/db";
 import { shopConversations } from "@/server/db/schema/shop-conversations";
-import { listMessages, sendShopMessage } from "@/server/shop/shop-messages";
+import {
+    listMessages,
+    markConversationReadByShop,
+    sendShopMessage,
+} from "@/server/shop/shop-messages";
+import { getOnlineOrderForCart } from "@/server/shop/online-order-cart";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -23,8 +28,12 @@ export async function GET(_request: Request, context: RouteContext) {
     const { id } = await context.params;
     const conversation = await ownedConversation(auth.payload.bid, id);
     if (!conversation) return NextResponse.json({ error: "Order not found" }, { status: 404 });
-    const messages = await listMessages(id);
-    return NextResponse.json({ conversation, messages });
+    const [messages, order] = await Promise.all([
+        listMessages(id),
+        getOnlineOrderForCart(auth.payload.bid, conversation.customerOrderId),
+        markConversationReadByShop(id),
+    ]);
+    return NextResponse.json({ conversation, messages, order });
 }
 
 const bodySchema = z.object({

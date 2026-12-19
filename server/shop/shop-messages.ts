@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/server/db";
 import { notifications } from "@/server/db/schema/notifications";
 import { shopConversations, shopMessages } from "@/server/db/schema/shop-conversations";
@@ -10,7 +10,58 @@ export async function listBusinessConversations(businessId: string) {
         .from(shopConversations)
         .where(eq(shopConversations.businessId, businessId))
         .orderBy(desc(shopConversations.createdAt));
-    return attachPreviews(conversations);
+    const withPreviews = await attachPreviews(conversations);
+    const unread = await unreadByConversation(businessId);
+    return withPreviews.map((row) => ({ ...row, unreadCount: unread.get(row.id) ?? 0 }));
+}
+
+/** Customer messages the shop has not opened yet, per conversation. */
+async function unreadByConversation(businessId: string): Promise<Map<string, number>> {
+    const rows = await db
+        .select({
+            conversationId: shopMessages.conversationId,
+            count: sql<number>`count(*)::int`,
+        })
+        .from(shopMessages)
+        .innerJoin(shopConversations, eq(shopConversations.id, shopMessages.conversationId))
+        .where(
+            and(
+                eq(shopConversations.businessId, businessId),
+                eq(shopMessages.sender, "customer"),
+                or(
+                    isNull(shopConversations.shopReadAt),
+                    gt(shopMessages.createdAt, shopConversations.shopReadAt),
+                ),
+            ),
+        )
+        .groupBy(shopMessages.conversationId);
+    return new Map(rows.map((row) => [row.conversationId, Number(row.count)]));
+}
+
+/**
+ * For the sidebar badge: chats with something new from customers.
+ * `orders` counts chats the shop has never opened (a new order).
+ */
+export async function countBusinessUnread(businessId: string): Promise<{
+    chats: number;
+    messages: number;
+    orders: number;
+}> {
+    const unread = await unreadByConversation(businessId);
+    let messages = 0;
+    for (const count of unread.values()) messages += count;
+    const [neverOpened] = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(shopConversations)
+        .where(and(eq(shopConversations.businessId, businessId), isNull(shopConversations.shopReadAt)));
+    return { chats: unread.size, messages, orders: Number(neverOpened?.count ?? 0) };
+}
+
+export async function markConversationReadByShop(conversationId: string) {
+    await db
+        .update(shopConversations)
+        .set({ shopReadAt: new Date() })
+        .where(eq(shopConversations.id, conversationId));
 }
 
 export async function listShopperConversations(shopperId: string) {
@@ -112,4 +163,32 @@ export async function sendShopMessage(input: {
     }
 
     return message;
+}
+
+/** Tell the customer in their order chat that the shop has sold the order. */
+export async function notifyOnlineOrderSold(input: {
+    businessId: string;
+    customerOrderId: string;
+    saleInvoiceId: string;
+    senderName: string;
+}) {
+    const [conversation] = await db
+        .select({ id: shopConversations.id, invoiceId: shopConversations.invoiceId })
+        .from(shopConversations)
+        .where(
+            and(
+                eq(shopConversations.businessId, input.businessId),
+                eq(shopConversations.customerOrderId, input.customerOrderId),
+            ),
+        )
+        .limit(1);
+    if (!conversation) return;
+    await sendShopMessage({
+        conversationId: conversation.id,
+        businessId: input.businessId,
+        sender: "shop",
+        senderName: input.senderName,
+        body: `Order ${conversation.invoiceId} is complete. Your receipt is ${input.saleInvoiceId}, saved under Receipts in your account. Thank you!`,
+    });
+    await markConversationReadByShop(conversation.id);
 }

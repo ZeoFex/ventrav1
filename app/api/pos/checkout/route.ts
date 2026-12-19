@@ -3,6 +3,8 @@ import { requireUserAuth } from "@/server/auth/api-request-auth";
 import { getActiveBranchIdFromContext } from "@/server/auth/get-branch-id";
 import { completeCheckout, type CheckoutInput } from "@/server/pos/pos-service";
 import { logShopActivity } from "@/server/platform/shop-activity-log";
+import { closeOnlineOrderWithSale } from "@/server/shop/online-order-cart";
+import { notifyOnlineOrderSold } from "@/server/shop/shop-messages";
 
 /**
  * POST /api/pos/checkout
@@ -15,13 +17,35 @@ export async function POST(req: Request) {
         if (auth instanceof NextResponse) return auth;
         const { payload } = auth;
         const branchId = await getActiveBranchIdFromContext();
-        const body = await req.json() as CheckoutInput;
+        const body = await req.json() as CheckoutInput & { onlineOrderId?: unknown };
 
         if (!body.lines || !Array.isArray(body.lines) || body.lines.length === 0) {
             return NextResponse.json({ error: "Empty or invalid cart" }, { status: 400 });
         }
 
         const result = await completeCheckout(payload.bid, body, branchId, payload.sub);
+
+        // Cart was filled from an online order: close that order against this sale.
+        if (typeof body.onlineOrderId === "string" && body.onlineOrderId) {
+            try {
+                const closed = await closeOnlineOrderWithSale(
+                    payload.bid,
+                    body.onlineOrderId,
+                    result.saleId,
+                );
+                if (closed) {
+                    await notifyOnlineOrderSold({
+                        businessId: payload.bid,
+                        customerOrderId: body.onlineOrderId,
+                        saleInvoiceId: body.invoiceId,
+                        senderName: payload.name || "Shop",
+                    });
+                }
+            } catch (err) {
+                // The sale is recorded; a failed order update must not fail checkout.
+                console.error("Closing online order after checkout failed:", err);
+            }
+        }
 
         void logShopActivity({
             req,
