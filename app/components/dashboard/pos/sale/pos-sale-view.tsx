@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, Store } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useBranchContext } from "../../branch-context";
 import { useSession } from "../../../auth/use-session";
@@ -59,6 +59,7 @@ import { type CustomerRow } from "../../customers/customers-mock-data";
 import { applySoldToCatalog, catalogStockIsOnParent, onHandForLine } from "@/app/lib/apply-sold-stock";
 import { usePosConfig } from "./pos-config-hooks";
 import { useBranches } from "../../branches/branches-data-hooks";
+import { BranchPickerPanel } from "../../branch-picker";
 
 type Flow = "browse" | "payment" | "receipt";
 
@@ -1008,16 +1009,11 @@ function PosSaleViewInner() {
 
   if (branchId === "all") {
     return (
-      <div className="flex h-full min-h-0 flex-col items-center justify-center bg-[#F8F9FA] px-4 py-20 text-center dark:bg-[#0a0a0a]">
-        <div className="mb-6 flex size-20 items-center justify-center rounded-full bg-amber-500/10 dark:bg-amber-500/20">
-          <Store className="size-10 text-amber-600 dark:text-amber-500" strokeWidth={2} />
-        </div>
-        <h2 className="mb-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl font-[family-name:var(--font-display)]">
-          Select a Branch to Continue
-        </h2>
-        <p className="mx-auto max-w-md text-[15px] leading-relaxed text-muted-foreground">
-          You are currently in the Global View. To open the register and process a sale, please select a specific operating branch from the dropdown menu in the header.
-        </p>
+      <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-[#F8F9FA] px-4 py-6 dark:bg-[#0a0a0a] lg:px-8 lg:py-10">
+        <BranchPickerPanel
+          title="Which branch is selling?"
+          description="Each sale takes stock from one branch. Pick the branch to open its register."
+        />
       </div>
     );
   }

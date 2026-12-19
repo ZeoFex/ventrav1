@@ -8,6 +8,7 @@ import { useBranchContext } from "../branch-context";
 import { useProducts } from "../products/products-data-hooks";
 import type { Product } from "@/app/lib/offline/offline-db";
 import { toast } from "sonner";
+import { BranchPickerPanel } from "../branch-picker";
 
 const fetcher = (u: string) =>
     fetch(u).then((r) => {
@@ -153,9 +154,7 @@ export function StockTakeView() {
                 description="Physical count session for this branch."
                 actions={null}
             >
-                <p className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">
-                    Select a specific branch in the header to run a stock take.
-                </p>
+                <BranchPickerPanel description="A stock take counts one branch's shelves. Pick the branch you are counting." />
             </ProductsPageShell>
         );
     }

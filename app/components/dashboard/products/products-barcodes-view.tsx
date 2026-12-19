@@ -28,6 +28,7 @@ import { CatalogProductImage } from "./catalog-product-image";
 import { generateBarcodeNumber } from "./product-catalog-codes";
 import { useBranchContext } from "../branch-context";
 import { useUploadThing } from "@/app/lib/uploadthing";
+import { BranchPickerPanel } from "../branch-picker";
 
 export type BarcodeLabelRow = {
   id: string;
@@ -564,13 +565,7 @@ export function ProductsBarcodesView() {
 
       {activeTab === "generate" ? (
         !branchSelected ? (
-          <div className="rounded-2xl border border-dashed border-border p-12 text-center dark:border-white/10">
-            <Printer className="mx-auto mb-4 size-10 text-muted-foreground" />
-            <h3 className="text-lg font-semibold">Select a branch</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Choose a branch from the header to generate labels for that location.
-            </p>
-          </div>
+          <BranchPickerPanel description="Labels are made for one branch's stock. Pick the branch to print labels for." />
         ) : (
           <form onSubmit={(e) => void handleGenerate(e, { openPrint: false })} className="grid gap-8 lg:grid-cols-2">
             <div className="space-y-5">
@@ -805,13 +800,7 @@ export function ProductsBarcodesView() {
         )
       ) : activeTab === "history" ? (
         !branchSelected ? (
-          <div className="rounded-2xl border border-dashed border-border p-12 text-center dark:border-white/10">
-            <History className="mx-auto mb-4 size-10 text-muted-foreground" />
-            <h3 className="text-lg font-semibold">Select a branch</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              History shows labels generated for the selected branch.
-            </p>
-          </div>
+          <BranchPickerPanel description="Label history is kept per branch. Pick a branch to see its labels, or open All barcodes." />
         ) : (
           <div className="space-y-4">
             {historyLoading ? (
