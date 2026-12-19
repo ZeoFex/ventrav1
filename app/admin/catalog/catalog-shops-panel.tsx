@@ -109,8 +109,14 @@ export function CatalogShopsPanel({
     const apiGet = useCallback(
         async <T,>(path: string): Promise<T> => {
             const res = await fetch(path, { headers: authHeaders(token) });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+            // A crashed route answers with an empty body; say so instead of "Unexpected end of JSON input".
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                throw new Error(
+                    data.error ??
+                        `The server could not load this (error ${res.status}). If you just deployed, check that the database schema is up to date (pnpm db:push).`
+                );
+            }
             return data as T;
         },
         [token]
