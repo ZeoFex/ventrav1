@@ -180,11 +180,13 @@ export function PosPaymentStep({
   );
 
   return (
+    // Sizes follow the space this step is given (full page, drawer or sheet), not the screen width.
+    <div className={cn("@container w-full", fillHeight && "max-lg:h-full")}>
     <div
       className={cn(
         "mx-auto flex min-h-0 w-full max-w-4xl flex-col px-2 py-2",
         fillHeight && "max-lg:h-full",
-        "lg:h-auto lg:px-6 lg:py-7",
+        "lg:h-auto @xl:px-6 @xl:py-7",
         className,
       )}
     >
@@ -192,43 +194,43 @@ export function PosPaymentStep({
         type="button"
         onClick={onBack}
         disabled={isProcessing}
-        className="mb-2 inline-flex h-8 w-fit items-center gap-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50 lg:mb-4 lg:h-10 lg:text-[13px]"
+        className="mb-2 inline-flex h-8 w-fit items-center gap-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50 @xl:mb-4 @xl:h-10 @xl:text-[13px]"
       >
-        <ArrowLeft className="size-3.5 lg:size-4" strokeWidth={2} />
-        <span className="lg:hidden">Back</span>
-        <span className="hidden lg:inline">Back to sale</span>
+        <ArrowLeft className="size-3.5 @xl:size-4" strokeWidth={2} />
+        <span className="@xl:hidden">Back</span>
+        <span className="hidden @xl:inline">Back to sale</span>
       </button>
 
       <div
         className={cn(
           "flex min-h-0 flex-col overflow-hidden rounded-xl border border-[#e5e7eb] bg-white dark:border-white/[0.08] dark:bg-[#111]",
           fillHeight && "max-lg:flex-1",
-          "lg:flex-none lg:rounded-[1.5rem] lg:shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:lg:shadow-none",
+          "lg:flex-none @xl:rounded-[1.5rem] @xl:shadow-[0_1px_3px_rgba(15,23,42,0.04)] dark:@xl:shadow-none",
         )}
       >
         {/* Header */}
-        <div className="shrink-0 border-b border-[#eef0f2] px-3 py-2.5 dark:border-white/[0.06] lg:px-7 lg:py-6">
-          <div className="flex items-center justify-between gap-3 lg:items-end">
+        <div className="shrink-0 border-b border-[#eef0f2] px-3 py-2.5 dark:border-white/[0.06] @xl:px-7 @xl:py-6">
+          <div className="flex items-center justify-between gap-3 @xl:items-end">
             <div className="min-w-0">
-              <p className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-[#006c49] lg:block dark:text-[#6ffbbe]">
+              <p className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-[#006c49] @xl:block dark:text-[#6ffbbe]">
                 Checkout
               </p>
-              <h2 className="font-[family-name:var(--font-display)] text-base font-semibold tracking-tight text-foreground lg:mt-1 lg:text-[1.75rem]">
+              <h2 className="font-[family-name:var(--font-display)] text-base font-semibold tracking-tight text-foreground @xl:mt-1 @xl:text-[1.75rem]">
                 Payment
               </h2>
-              <p className="mt-1 hidden max-w-xl text-[13px] leading-relaxed text-muted-foreground lg:block">
+              <p className="mt-1 hidden max-w-xl text-[13px] leading-relaxed text-muted-foreground @xl:block">
                 {layawayMode
                   ? "Pay in full, split tender, collect a partial amount, or reserve stock for later."
                   : "Choose how the customer is paying — one method, a split, or a deposit with balance on account."}
               </p>
             </div>
 
-            <div className="shrink-0 rounded-xl border border-[#e5e7eb] bg-[#f8faf9] px-3 py-1.5 dark:border-white/[0.1] dark:bg-[#0c0c0c] lg:min-w-[12.5rem] lg:rounded-2xl lg:px-5 lg:py-4">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground lg:text-[11px]">
-                <span className="lg:hidden">Total</span>
-                <span className="hidden lg:inline">Invoice total</span>
+            <div className="shrink-0 rounded-xl border border-[#e5e7eb] bg-[#f8faf9] px-3 py-1.5 dark:border-white/[0.1] dark:bg-[#0c0c0c] @xl:min-w-[12.5rem] @xl:rounded-2xl @xl:px-5 @xl:py-4">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground @xl:text-[11px]">
+                <span className="@xl:hidden">Total</span>
+                <span className="hidden @xl:inline">Invoice total</span>
               </p>
-              <p className="font-[family-name:var(--font-display)] text-base font-semibold tabular-nums leading-none text-foreground lg:mt-1 lg:text-[1.75rem]">
+              <p className="font-[family-name:var(--font-display)] text-base font-semibold tabular-nums leading-none text-foreground @xl:mt-1 @xl:text-[1.75rem]">
                 {formatGhs(total)}
               </p>
             </div>
@@ -236,7 +238,7 @@ export function PosPaymentStep({
 
           {/* Mode segmented control */}
           <div
-            className="mt-2.5 inline-flex max-w-full flex-wrap gap-0.5 rounded-full border border-[#e5e7eb] bg-[#f4f5f6] p-0.5 dark:border-white/[0.1] dark:bg-[#1a1a1a] lg:mt-5 lg:gap-1 lg:p-1"
+            className="mt-2.5 inline-flex max-w-full flex-wrap gap-0.5 rounded-full border border-[#e5e7eb] bg-[#f4f5f6] p-0.5 dark:border-white/[0.1] dark:bg-[#1a1a1a] @xl:mt-5 @xl:gap-1 @xl:p-1"
             role="tablist"
             aria-label="Payment mode"
           >
@@ -259,7 +261,7 @@ export function PosPaymentStep({
                       ? "Select a customer on the cart first"
                       : undefined
                   }
-                  className={`h-8 rounded-full px-2.5 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 lg:h-auto lg:min-h-0 lg:px-4 lg:py-2 lg:text-[13px] ${
+                  className={`h-8 rounded-full px-2.5 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 @xl:h-auto @xl:min-h-0 @xl:px-4 @xl:py-2 @xl:text-[13px] ${
                     active
                       ? "bg-white text-foreground shadow-sm dark:bg-[#262626] dark:text-white"
                       : "text-muted-foreground hover:text-foreground"
@@ -272,7 +274,7 @@ export function PosPaymentStep({
           </div>
 
           {mode === "deposit" && !allowCreditDeposit ? (
-            <p className="mt-2 rounded-lg border border-amber-200/80 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-950 lg:mt-4 lg:rounded-xl lg:px-3.5 lg:py-2.5 lg:text-[12px] dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
+            <p className="mt-2 rounded-lg border border-amber-200/80 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-950 @xl:mt-4 @xl:rounded-xl @xl:px-3.5 @xl:py-2.5 @xl:text-[12px] dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
               Choose a <strong>customer</strong> in the cart first —{" "}
               {layawayMode
                 ? "required for customer orders and partial payments."
@@ -280,7 +282,7 @@ export function PosPaymentStep({
             </p>
           ) : null}
           {mode === "reserve_only" && !allowCreditDeposit ? (
-            <p className="mt-2 rounded-lg border border-amber-200/80 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-950 lg:mt-4 lg:rounded-xl lg:px-3.5 lg:py-2.5 lg:text-[12px] dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
+            <p className="mt-2 rounded-lg border border-amber-200/80 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-950 @xl:mt-4 @xl:rounded-xl @xl:px-3.5 @xl:py-2.5 @xl:text-[12px] dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
               Select a <strong>customer</strong> on the cart to reserve stock against their name.
             </p>
           ) : null}
@@ -291,7 +293,7 @@ export function PosPaymentStep({
           className={cn(
             "min-h-0 px-3 py-3",
             fillHeight && "max-lg:flex-1 max-lg:overflow-y-auto max-lg:overscroll-contain",
-            "lg:overflow-visible lg:px-7 lg:py-6",
+            "lg:overflow-visible @xl:px-7 @xl:py-6",
           )}
         >
           {mode === "reserve_only" ? (
@@ -303,12 +305,12 @@ export function PosPaymentStep({
               </p>
             </div>
           ) : mode === "single" ? (
-            <div className="grid gap-3 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
+            <div className="grid gap-3 @3xl:grid-cols-[1.15fr_0.85fr] @xl:gap-8">
               <fieldset disabled={isProcessing} className="min-w-0">
-                <legend className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground lg:mb-3 lg:text-[11px]">
+                <legend className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground @xl:mb-3 @xl:text-[11px]">
                   Payment method
                 </legend>
-                <div className="grid grid-cols-2 gap-1.5 lg:gap-2.5">
+                <div className="grid grid-cols-2 gap-1.5 @xl:gap-2.5">
                   {GHANA_PAYMENT_METHODS.map((m) => {
                     const selected = methodId === m.id;
                     const Icon = m.icon;
@@ -324,14 +326,14 @@ export function PosPaymentStep({
                             );
                           }
                         }}
-                        className={`group flex min-h-[48px] items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-colors lg:min-h-[64px] lg:gap-3 lg:rounded-2xl lg:px-3.5 lg:py-3 ${
+                        className={`group flex min-h-[48px] items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-colors @xl:min-h-[64px] @xl:gap-3 @xl:rounded-2xl @xl:px-3.5 @xl:py-3 ${
                           selected
                             ? "border-[#006c49] bg-[#006c49]/[0.07] dark:border-[#6ffbbe] dark:bg-[#6ffbbe]/[0.08]"
                             : "border-[#e5e7eb] bg-white hover:border-[#cfd4d9] hover:bg-[#fafafa] dark:border-white/[0.1] dark:bg-[#141414] dark:hover:border-white/[0.16] dark:hover:bg-[#1a1a1a]"
                         }`}
                       >
                         <span
-                          className={`flex size-8 shrink-0 items-center justify-center rounded-lg lg:size-10 lg:rounded-xl ${
+                          className={`flex size-8 shrink-0 items-center justify-center rounded-lg @xl:size-10 @xl:rounded-xl ${
                             selected
                               ? "bg-[#003527] text-white dark:bg-[#6ffbbe] dark:text-[#003527]"
                               : "bg-[#f0f2f4] text-muted-foreground dark:bg-[#262626]"
@@ -340,10 +342,10 @@ export function PosPaymentStep({
                           <Icon className="size-[18px]" strokeWidth={1.75} />
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[12px] font-semibold text-foreground lg:text-[14px]">
+                          <span className="block text-[12px] font-semibold text-foreground @xl:text-[14px]">
                             {m.label}
                           </span>
-                          <span className="mt-0.5 hidden truncate text-[12px] text-muted-foreground lg:block">
+                          <span className="mt-0.5 hidden truncate text-[12px] text-muted-foreground @xl:block">
                             {m.hint}
                           </span>
                         </span>
@@ -355,15 +357,15 @@ export function PosPaymentStep({
 
               <div className="min-w-0">
                 {usesCash ? (
-                  <div className="flex h-full flex-col rounded-xl border border-[#e5e7eb] bg-[#f8faf9] p-2.5 dark:border-white/[0.1] dark:bg-[#0c0c0c] lg:rounded-2xl lg:p-5">
+                  <div className="flex h-full flex-col rounded-xl border border-[#e5e7eb] bg-[#f8faf9] p-2.5 dark:border-white/[0.1] dark:bg-[#0c0c0c] @xl:rounded-2xl @xl:p-5">
                     <label
                       htmlFor="amount-tendered"
                       className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
                     >
                       Amount received
                     </label>
-                    <div className="relative mt-2 lg:mt-3">
-                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-muted-foreground lg:left-4 lg:text-[14px]">
+                    <div className="relative mt-2 @xl:mt-3">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-muted-foreground @xl:left-4 @xl:text-[14px]">
                         GHS
                       </span>
                       <AmountInput
@@ -372,16 +374,16 @@ export function PosPaymentStep({
                         value={tenderInput}
                         onChange={setTenderInput}
                         placeholder="0.00"
-                        className="h-10 w-full rounded-xl border border-[#d7dce0] bg-white pl-12 pr-3 text-[18px] font-semibold tabular-nums text-foreground outline-none focus:border-[#006c49] dark:border-white/[0.12] dark:bg-[#141414] lg:h-14 lg:min-h-[56px] lg:pl-14 lg:pr-4 lg:text-[22px] lg:focus:ring-4 lg:focus:ring-[#006c49]/12"
+                        className="h-10 w-full rounded-xl border border-[#d7dce0] bg-white pl-12 pr-3 text-[18px] font-semibold tabular-nums text-foreground outline-none focus:border-[#006c49] dark:border-white/[0.12] dark:bg-[#141414] @xl:h-14 @xl:min-h-[56px] @xl:pl-14 @xl:pr-4 @xl:text-[22px] @xl:focus:ring-4 @xl:focus:ring-[#006c49]/12"
                       />
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between rounded-lg bg-white px-3 py-2 dark:bg-[#141414] lg:mt-4 lg:rounded-xl lg:px-4 lg:py-3">
-                      <span className="text-[12px] font-medium text-muted-foreground lg:text-[13px]">
-                        <span className="lg:hidden">Change</span>
-                        <span className="hidden lg:inline">Change to give</span>
+                    <div className="mt-2 flex items-center justify-between rounded-lg bg-white px-3 py-2 dark:bg-[#141414] @xl:mt-4 @xl:rounded-xl @xl:px-4 @xl:py-3">
+                      <span className="text-[12px] font-medium text-muted-foreground @xl:text-[13px]">
+                        <span className="@xl:hidden">Change</span>
+                        <span className="hidden @xl:inline">Change to give</span>
                       </span>
-                      <span className="font-[family-name:var(--font-display)] text-[15px] font-semibold tabular-nums text-foreground lg:text-lg">
+                      <span className="font-[family-name:var(--font-display)] text-[15px] font-semibold tabular-nums text-foreground @xl:text-lg">
                         {formatGhs(changeGhs)}
                       </span>
                     </div>
@@ -391,20 +393,20 @@ export function PosPaymentStep({
                         Amount received must be at least {formatGhs(total)}.
                       </p>
                     ) : (
-                      <p className="mt-2 hidden text-[12px] leading-relaxed text-muted-foreground lg:mt-3 lg:block">
+                      <p className="mt-2 hidden text-[12px] leading-relaxed text-muted-foreground @xl:mt-3 @xl:block">
                         Exact total is pre-filled. Adjust if the customer pays with more cash.
                       </p>
                     )}
                   </div>
                 ) : (
-                  <div className="flex h-full flex-col justify-center rounded-xl border border-[#e5e7eb] bg-[#f8faf9] p-3 dark:border-white/[0.1] dark:bg-[#0c0c0c] lg:rounded-2xl lg:p-5">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground lg:text-[11px]">
+                  <div className="flex h-full flex-col justify-center rounded-xl border border-[#e5e7eb] bg-[#f8faf9] p-3 dark:border-white/[0.1] dark:bg-[#0c0c0c] @xl:rounded-2xl @xl:p-5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground @xl:text-[11px]">
                       Amount due
                     </p>
-                    <p className="mt-1 font-[family-name:var(--font-display)] text-xl font-semibold tabular-nums text-foreground lg:mt-2 lg:text-3xl">
+                    <p className="mt-1 font-[family-name:var(--font-display)] text-xl font-semibold tabular-nums text-foreground @xl:mt-2 @xl:text-3xl">
                       {formatGhs(total)}
                     </p>
-                    <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground lg:mt-3 lg:text-[13px]">
+                    <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground @xl:mt-3 @xl:text-[13px]">
                       Confirm when the customer has paid via{" "}
                       <span className="font-semibold text-foreground">{method?.label}</span>.
                     </p>
@@ -447,7 +449,7 @@ export function PosPaymentStep({
                           methodId: e.target.value as GhanaPaymentMethodId,
                         })
                       }
-                    className="min-h-9 flex-1 rounded-xl border border-[#e5e7eb] bg-white px-2.5 text-[14px] dark:border-white/12 dark:bg-[#111] lg:min-h-[44px] lg:px-3"
+                    className="min-h-9 flex-1 rounded-xl border border-[#e5e7eb] bg-white px-2.5 text-[14px] dark:border-white/12 dark:bg-[#111] @xl:min-h-[44px] @xl:px-3"
                     >
                       {GHANA_PAYMENT_METHODS.map((m) => (
                         <option key={m.id} value={m.id}>
@@ -523,12 +525,12 @@ export function PosPaymentStep({
         </div>
 
         {/* Footer CTA */}
-        <div className="shrink-0 border-t border-[#eef0f2] bg-[#fafafa] px-3 py-2.5 dark:border-white/[0.06] dark:bg-[#0c0c0c] lg:px-7 lg:py-4">
+        <div className="shrink-0 border-t border-[#eef0f2] bg-[#fafafa] px-3 py-2.5 dark:border-white/[0.06] dark:bg-[#0c0c0c] @xl:px-7 @xl:py-4">
           <button
             type="button"
             disabled={!canPay || isProcessing}
             onClick={handlePay}
-            className="flex h-11 w-full items-center justify-center rounded-xl bg-gradient-to-br from-[#003527] to-[#064e3b] text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45 lg:min-h-[56px] lg:rounded-2xl lg:py-3.5 lg:text-[15px] lg:shadow-[0_8px_24px_-8px_rgba(0,53,39,0.45)] lg:hover:brightness-105"
+            className="flex h-11 w-full items-center justify-center rounded-xl bg-gradient-to-br from-[#003527] to-[#064e3b] text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45 @xl:min-h-[56px] @xl:rounded-2xl @xl:py-3.5 @xl:text-[15px] @xl:shadow-[0_8px_24px_-8px_rgba(0,53,39,0.45)] @xl:hover:brightness-105"
           >
             {isProcessing ? (
               <Loader2 className="size-5 animate-spin" />
@@ -542,6 +544,7 @@ export function PosPaymentStep({
           </button>
         </div>
       </div>
+    </div>
     </div>
   );
 }
