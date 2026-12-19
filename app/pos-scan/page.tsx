@@ -51,7 +51,7 @@ function RemoteScanContent() {
                     return;
                 }
                 setStatus("ok");
-                setLastMsg("Sent to register");
+                setLastMsg("Sent to your computer");
                 window.setTimeout(() => setStatus("idle"), 1200);
             } catch {
                 setStatus("err");
@@ -68,7 +68,7 @@ function RemoteScanContent() {
                     Missing pairing link
                 </p>
                 <p className="text-[13px] text-white/65">
-                    Open VentraPOS on desktop, tap Scan, and scan the QR from this phone.
+                    Open VentraPOS on your computer, tap Scan, and scan the QR code with this phone.
                 </p>
                 <Link
                     href="/dashboard/pos/sale"
@@ -91,7 +91,7 @@ function RemoteScanContent() {
                         Remote scanner
                     </h1>
                     <p className="text-[12px] text-white/65">
-                        Scans add to your desktop sale
+                        Scans go to your computer
                     </p>
                 </div>
                 <button
@@ -130,7 +130,7 @@ function RemoteScanContent() {
                             <p className="text-[13px] text-red-300">{lastMsg}</p>
                         ) : (
                             <p className="text-[13px] text-white/85">
-                                Point at a barcode — scans go to your desktop register
+                                Point at a barcode from any angle. It goes straight to your computer.
                             </p>
                         )}
                     </div>

@@ -10,7 +10,7 @@ import {
     Search,
     X,
 } from "lucide-react";
-import { PosBarcodeCamera } from "@/app/components/dashboard/pos/sale/pos-barcode-camera";
+import { BarcodeCameraOrPhone } from "@/app/components/dashboard/pos/sale/barcode-camera-or-phone";
 import { CatalogProductThumb } from "./catalog-product-display";
 import { parseAmountInput } from "@/app/lib/parse-amount";
 import { AmountInput } from "@/app/components/dashboard/ui/amount-input";
@@ -557,7 +557,7 @@ export function CatalogAddProductModal({
                             </button>
                         </div>
                         <div className="h-[50vh] min-h-[280px]">
-                            <PosBarcodeCamera
+                            <BarcodeCameraOrPhone
                                 active={scanOpen}
                                 onScan={handleScan}
                                 className="h-full w-full"
