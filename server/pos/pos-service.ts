@@ -662,10 +662,68 @@ export async function getDashboardHomeData(businessId: string, branchId?: string
         })),
         quickSaleProducts,
         readyForPickupCount,
+        branchSummaries: branchId ? [] : await getBranchSummaries(businessId, todayStart),
     };
 
     await redis.setex(cacheKey, 30, JSON.stringify(homeData));
     return homeData;
+}
+
+export type BranchSummary = {
+    branchId: string;
+    todaySalesGhs: number;
+    todayTransactions: number;
+    productCount: number;
+    lowStockCount: number;
+};
+
+/** Per-branch figures for the "All branches" home view. */
+async function getBranchSummaries(businessId: string, todayStart: Date): Promise<BranchSummary[]> {
+    const [salesRows, productRows] = await Promise.all([
+        db.select({
+            branchId: sales.branchId,
+            total: sql<string>`COALESCE(SUM(${sales.totalGhs}::numeric), 0)`,
+            count: sql<number>`COUNT(*)::int`,
+        })
+            .from(sales)
+            .where(and(
+                eq(sales.businessId, businessId),
+                gte(sales.createdAt, todayStart),
+                inArray(sales.status, REVENUE_SALE_STATUSES),
+            ))
+            .groupBy(sales.branchId),
+        db.select({
+            branchId: products.branchId,
+            productCount: sql<number>`COUNT(*)::int`,
+            lowStockCount: sql<number>`COUNT(*) FILTER (WHERE ${products.stock} <= COALESCE(${products.reorderAt}, 5))::int`,
+        })
+            .from(products)
+            .where(and(eq(products.businessId, businessId), sql`${products.status} <> 'archived'`))
+            .groupBy(products.branchId),
+    ]);
+
+    const byBranch = new Map<string, BranchSummary>();
+    const entry = (id: string) => {
+        let row = byBranch.get(id);
+        if (!row) {
+            row = { branchId: id, todaySalesGhs: 0, todayTransactions: 0, productCount: 0, lowStockCount: 0 };
+            byBranch.set(id, row);
+        }
+        return row;
+    };
+    for (const r of salesRows) {
+        if (!r.branchId) continue;
+        const row = entry(r.branchId);
+        row.todaySalesGhs = Number(r.total);
+        row.todayTransactions = Number(r.count);
+    }
+    for (const r of productRows) {
+        if (!r.branchId) continue;
+        const row = entry(r.branchId);
+        row.productCount = Number(r.productCount);
+        row.lowStockCount = Number(r.lowStockCount);
+    }
+    return [...byBranch.values()];
 }
 
 /**

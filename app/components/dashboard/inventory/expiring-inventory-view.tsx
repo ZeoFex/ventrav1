@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
-import { AlertTriangle, Calendar, Loader2, Package } from "lucide-react";
+import { Calendar, Loader2, Package } from "lucide-react";
 import { ProductsPageShell } from "../products/products-page-shell";
 import { useBranchContext } from "../branch-context";
+import { BranchPickerPanel } from "../branch-picker";
 
 type ExpiringLine = {
   lineId: string;
@@ -107,13 +108,7 @@ export function ExpiringInventoryView() {
         title="Expiring stock"
         description="Supply lines nearing their expiry date."
       >
-        <div className="rounded-2xl border border-dashed border-border p-12 text-center dark:border-white/10">
-          <AlertTriangle className="mx-auto mb-4 size-10 text-muted-foreground" />
-          <h3 className="text-lg font-semibold">Select a branch</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Choose a specific branch to see which products are expiring soon.
-          </p>
-        </div>
+        <BranchPickerPanel description="Expiry dates are tracked per branch. Pick a branch to see what is expiring soon." />
       </ProductsPageShell>
     );
   }

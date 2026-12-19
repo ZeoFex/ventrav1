@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import useSWR from "swr";
 import {
   BarChart3,
@@ -9,7 +10,6 @@ import {
   PackagePlus,
   ShoppingBag,
   ShoppingCart,
-  Store,
   TrendingDown,
   TrendingUp,
   Users,
@@ -21,6 +21,7 @@ import { HomeOwnerAlerts } from "./home-owner-alerts";
 import { HomeGreeting } from "./home-greeting";
 import { HomeVariationModal, useHomeAddToCart } from "./home-cart-shared";
 import { Skeleton } from "../ui/skeleton";
+import { BranchCardGrid, type BranchStats } from "../branch-picker";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
@@ -115,17 +116,14 @@ export function HomeMobileStorefront() {
   const { handleAdd, variationProduct, setVariationProduct } = useHomeAddToCart();
   const firstName = user?.name?.trim().split(/\s+/)[0];
 
-  if (branchId === "all") {
-    return (
-      <div className="flex h-full min-h-0 flex-col items-center justify-center px-6 text-center">
-        <Store className="mb-3 size-8 text-muted-foreground/50" />
-        <p className="text-[15px] font-semibold text-foreground">Select a branch</p>
-        <p className="mt-1 max-w-xs text-[13px] leading-relaxed text-muted-foreground">
-          Choose a branch in the header to see today&apos;s sales and start selling.
-        </p>
-      </div>
-    );
-  }
+  const allBranches = branchId === "all";
+  const branchStats = useMemo(() => {
+    const map = new Map<string, BranchStats>();
+    for (const row of (data?.branchSummaries ?? []) as Array<BranchStats & { branchId: string }>) {
+      map.set(row.branchId, row);
+    }
+    return map;
+  }, [data?.branchSummaries]);
 
   const todaySalesGhs = data?.todaySalesGhs ?? 0;
   const transactionCount = data?.transactionCount ?? 0;
@@ -149,6 +147,31 @@ export function HomeMobileStorefront() {
           </div>
           <HomeOwnerAlerts />
 
+          {allBranches ? (
+            <section aria-labelledby="home-branches-heading">
+              <div className="mb-2 flex items-end justify-between gap-3">
+                <div>
+                  <h2
+                    id="home-branches-heading"
+                    className="text-[13px] font-semibold text-[#14261e] dark:text-white lg:text-sm"
+                  >
+                    Your branches
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-[#7a8c84]">
+                    Figures below add up every branch. Open one to sell or manage its stock.
+                  </p>
+                </div>
+                <Link
+                  href="/dashboard/branches"
+                  className="shrink-0 text-[12px] font-semibold text-[#006c49] dark:text-[#6ffbbe]"
+                >
+                  Manage
+                </Link>
+              </div>
+              <BranchCardGrid stats={branchStats} />
+            </section>
+          ) : null}
+
           <div className="space-y-3.5 lg:grid lg:grid-cols-4 lg:gap-4 lg:space-y-0">
           {isLoading && !data ? (
             <Skeleton className="h-[8.5rem] rounded-2xl lg:col-span-2 lg:h-[10rem]" />
@@ -164,7 +187,7 @@ export function HomeMobileStorefront() {
                   Today&apos;s sales
                 </p>
                 <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/90">
-                  Today
+                  {allBranches ? "All branches" : "Today"}
                 </span>
               </div>
               <p className="mt-2 font-[family-name:var(--font-display)] text-[2rem] font-semibold leading-none tabular-nums tracking-tight lg:text-[2.75rem]">
@@ -217,7 +240,9 @@ export function HomeMobileStorefront() {
                 What people are buying
               </h2>
               <p className="mt-0.5 text-[11px] text-[#7a8c84]">
-                From sales in the last 30 days
+                {allBranches
+                  ? "From sales in the last 30 days, all branches"
+                  : "From sales in the last 30 days"}
               </p>
             </div>
             {isLoading && !data ? (
@@ -236,8 +261,9 @@ export function HomeMobileStorefront() {
                   <li key={product.id} className="bg-white dark:bg-[#111]">
                     <button
                       type="button"
+                      disabled={allBranches}
                       onClick={() => handleAdd(product)}
-                      className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left active:bg-[#f6f8f7] hover:bg-[#f6f8f7] dark:active:bg-white/[0.04] dark:hover:bg-white/[0.04] lg:px-4 lg:py-3"
+                      className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left enabled:active:bg-[#f6f8f7] enabled:hover:bg-[#f6f8f7] disabled:cursor-default dark:enabled:active:bg-white/[0.04] dark:enabled:hover:bg-white/[0.04] lg:px-4 lg:py-3"
                     >
                       {product.imageSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -282,7 +308,7 @@ export function HomeMobileStorefront() {
                   key={href}
                   href={href}
                   className={`flex items-center gap-2.5 rounded-2xl border border-[#d7e0db] bg-white p-3 active:bg-[#f3f6f4] hover:bg-[#f6f8f7] dark:border-white/[0.08] dark:bg-[#111] dark:hover:bg-white/[0.04] dark:active:bg-white/[0.04] lg:p-3.5 ${
-                    wide ? "col-span-2" : ""
+                    wide ? "col-span-2 lg:col-span-1" : ""
                   }`}
                 >
                   <span
@@ -367,7 +393,9 @@ export function HomeMobileStorefront() {
             </div>
             {recentSales.length === 0 ? (
               <p className="px-3.5 pb-4 text-[13px] text-[#7a8c84]">
-                No sales yet today. Tap New sale to start.
+                {allBranches
+                  ? "No sales yet in any branch."
+                  : "No sales yet today. Tap New sale to start."}
               </p>
             ) : (
               <ul className="divide-y divide-[#edf1ef] dark:divide-white/[0.06]">

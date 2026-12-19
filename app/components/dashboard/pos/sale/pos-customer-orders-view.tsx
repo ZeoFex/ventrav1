@@ -23,6 +23,7 @@ import { DeleteConfirmModal } from "@/app/components/dashboard/ui/delete-confirm
 import { useSession } from "../../../auth/use-session";
 import type { CustomerRow } from "../../customers/customers-mock-data";
 import type { PosPaymentCompletion } from "./pos-payment-completion";
+import { BranchPickerPanel } from "../../branch-picker";
 
 const fetcher = (url: string) =>
     fetch(url).then((r) => {
@@ -282,7 +283,7 @@ export function PosCustomerOrdersView() {
                     </Link>
                 }
             >
-                <p className="text-muted-foreground">Select a branch to manage customer orders.</p>
+                <BranchPickerPanel description="Pay-and-hold orders belong to the branch holding the stock. Pick a branch to manage its orders." />
             </ProductsPageShell>
         );
     }
