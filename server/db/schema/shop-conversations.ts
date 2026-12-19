@@ -24,6 +24,8 @@ export const shopConversations = pgTable(
         customerPhone: varchar("customer_phone", { length: 30 }).notNull(),
         customerRegion: varchar("customer_region", { length: 100 }).notNull(),
         totalGhs: varchar("total_ghs", { length: 20 }).notNull(),
+        /** When someone at the shop last opened this chat; newer customer messages are unread. */
+        shopReadAt: timestamp("shop_read_at", { withTimezone: true }),
         createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     },
     (t) => [

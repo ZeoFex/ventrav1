@@ -146,7 +146,7 @@ async function reserveLinesInTxn(tx: any, businessId: string, lines: CustomerOrd
     }
 }
 
-async function releaseReservationForLines(
+export async function releaseReservationForLines(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     tx: any,
     businessId: string,

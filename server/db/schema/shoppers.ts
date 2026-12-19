@@ -5,6 +5,8 @@ export const shoppers = pgTable(
     "shoppers",
     {
         id: uuid("id").primaryKey().defaultRandom(),
+        /** Name the customer chose for the account; printed on receipts. */
+        name: varchar("name", { length: 120 }),
         email: varchar("email", { length: 320 }).unique(),
         emailNormalized: varchar("email_normalized", { length: 320 }).unique(),
         passwordHash: text("password_hash").notNull(),

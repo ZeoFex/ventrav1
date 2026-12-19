@@ -41,7 +41,11 @@ type GlobalCartContextType = {
   remove: (productId: string, variationId?: string) => void;
   resetCart: () => void;
   selectedCustomer: CustomerRow | null;
-  selectCustomer: (customer: CustomerRow | null) => CustomerCartSwitchResult;
+  /** Switch to a customer's cart. With `replaceLines`, that cart is replaced (e.g. an online order). */
+  selectCustomer: (
+    customer: CustomerRow | null,
+    replaceLines?: CartLine[],
+  ) => CustomerCartSwitchResult;
   finishActiveCustomerCart: () => CustomerCartSwitchResult;
   manualDiscountId: string | null;
   setManualDiscountId: React.Dispatch<React.SetStateAction<string | null>>;
@@ -194,9 +198,15 @@ export function GlobalCartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const selectCustomer = useCallback(
-    (next: CustomerRow | null): CustomerCartSwitchResult => {
+    (next: CustomerRow | null, replaceLines?: CartLine[]): CustomerCartSwitchResult => {
       const nextKey = customerCartKey(next?.id);
       const prevKey = activeCartKeyRef.current;
+      if (prevKey === nextKey && replaceLines) {
+        selectedCustomerRef.current = next;
+        setSelectedCustomer(next);
+        setLines(cloneCartLines(replaceLines));
+        return { nextLineCount: replaceLines.reduce((s, l) => s + l.qty, 0) };
+      }
       if (prevKey === nextKey) {
         selectedCustomerRef.current = next;
         setSelectedCustomer(next);
@@ -206,10 +216,11 @@ export function GlobalCartProvider({ children }: { children: ReactNode }) {
 
       snapshotActiveCart();
 
-      const saved = cartsByCustomerRef.current[nextKey] ?? emptyCartBucket();
-      if (!cartsByCustomerRef.current[nextKey]) {
-        cartsByCustomerRef.current[nextKey] = emptyCartBucket();
-      }
+      const stored = cartsByCustomerRef.current[nextKey] ?? emptyCartBucket();
+      const saved = replaceLines
+        ? { lines: cloneCartLines(replaceLines), discountId: null }
+        : stored;
+      cartsByCustomerRef.current[nextKey] = saved;
 
       activeCartKeyRef.current = nextKey;
       selectedCustomerRef.current = next;

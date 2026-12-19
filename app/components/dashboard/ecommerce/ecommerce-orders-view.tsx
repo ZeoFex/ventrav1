@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, MessageSquare } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, CheckCircle2, MessageSquare, ShoppingCart } from "lucide-react";
 import { OrderChat, type ChatMessage } from "@/app/components/shop/order-chat";
 
 type Conversation = {
@@ -13,6 +14,14 @@ type Conversation = {
   shopName: string;
   totalGhs: string;
   lastMessage: string;
+  unreadCount?: number;
+};
+
+type OrderSummary = {
+  orderId: string;
+  invoiceId: string;
+  status: string;
+  lines: { productName: string; quantity: number }[];
 };
 
 function formatGhs(value: string) {
@@ -26,6 +35,7 @@ export function EcommerceOrdersView() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [order, setOrder] = useState<OrderSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -48,6 +58,12 @@ export function EcommerceOrdersView() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Could not load the chat");
     setMessages(Array.isArray(data.messages) ? data.messages : []);
+    setOrder(data.order ?? null);
+    // Opening a chat marks it read: clear its badge here and in the sidebar.
+    setConversations((rows) =>
+      rows.map((row) => (row.id === id ? { ...row, unreadCount: 0 } : row)),
+    );
+    window.dispatchEvent(new Event("ventra:ecommerce-read"));
   }, []);
 
   useEffect(() => {
@@ -74,6 +90,7 @@ export function EcommerceOrdersView() {
   }, [loadList]);
 
   useEffect(() => {
+    setOrder(null);
     if (!selectedId) return;
     let cancelled = false;
     const pull = () => {
@@ -149,7 +166,17 @@ export function EcommerceOrdersView() {
                     }`}
                   >
                     <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-semibold">{item.customerName}</span>
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="truncate text-sm font-semibold">{item.customerName}</span>
+                        {item.unreadCount && item.id !== selectedId ? (
+                          <span
+                            className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#e5484d] px-1.5 text-[11px] font-bold tabular-nums text-white"
+                            aria-label={`${item.unreadCount} unread`}
+                          >
+                            {item.unreadCount > 9 ? "9+" : item.unreadCount}
+                          </span>
+                        ) : null}
+                      </span>
                       <span className="shrink-0 text-xs tabular-nums text-[#006c49] dark:text-[#6ffbbe]">
                         {formatGhs(item.totalGhs)}
                       </span>
@@ -178,12 +205,28 @@ export function EcommerceOrdersView() {
                 >
                   <ArrowLeft className="size-4" />
                 </button>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{selected.customerName}</p>
                   <p className="truncate text-xs text-[#8a8478]">
                     {selected.customerPhone} · {selected.customerRegion} · {selected.invoiceId}
                   </p>
                 </div>
+                {order && order.status === "open" ? (
+                  <Link
+                    href={`/dashboard/pos/sale?online=${encodeURIComponent(selected.id)}`}
+                    className="flex shrink-0 items-center gap-2 rounded-full bg-[#003527] px-3.5 py-2 text-[13px] font-semibold text-white shadow-sm hover:brightness-110 dark:bg-[#6ffbbe] dark:text-[#003527]"
+                    title={order.lines.map((l) => `${l.quantity}× ${l.productName}`).join(", ")}
+                  >
+                    <ShoppingCart className="size-4" aria-hidden />
+                    <span className="hidden sm:inline">Add order to cart</span>
+                    <span className="sm:hidden">To cart</span>
+                  </Link>
+                ) : order && order.status === "completed" ? (
+                  <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#006c49]/10 px-3 py-1.5 text-[12px] font-semibold text-[#006c49] dark:bg-[#6ffbbe]/10 dark:text-[#6ffbbe]">
+                    <CheckCircle2 className="size-4" aria-hidden />
+                    Sold
+                  </span>
+                ) : null}
               </div>
               <OrderChat messages={messages} mine="shop" onSend={send} busy={busy} />
             </>

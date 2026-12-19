@@ -225,6 +225,13 @@
       "when": 1781200000000,
       "tag": "0031_password_reset_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1781300000000,
+      "tag": "0032_shop_names_unread",
+      "breakpoints": true
     }
   ]
 }

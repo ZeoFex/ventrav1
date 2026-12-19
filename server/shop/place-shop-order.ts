@@ -8,6 +8,8 @@ import { shopConversations, shopMessages } from "@/server/db/schema/shop-convers
 import { shopperNotifications } from "@/server/db/schema/shopper-notifications";
 import { createCustomerOrder } from "@/server/customer-orders/customer-order-service";
 import type { ShopperProfile } from "./shopper-auth";
+import { shopperDisplayName } from "./shopper-name";
+import { shoppers } from "@/server/db/schema/shoppers";
 
 export type ShopCheckoutLine = {
     productId: string;
@@ -23,10 +25,6 @@ const PAYMENT_LABEL: Record<ShopPaymentChoice, string> = {
     delivery: "Pay on delivery",
 };
 
-function customerName(phone: string): string {
-    const digits = phone.replace(/\D/g, "");
-    return digits ? `Customer ${digits.slice(-4)}` : "Customer";
-}
 
 function roundMoney(n: number): number {
     return Math.round(n * 100) / 100;
@@ -109,7 +107,13 @@ export async function placeShopOrder(
         groups.set(line.businessId, bucket);
     }
 
-    const name = customerName(shopper.phone);
+    // Use the freshest account name (the session token can be older).
+    const [account] = await db
+        .select({ name: shoppers.name })
+        .from(shoppers)
+        .where(eq(shoppers.id, shopper.id))
+        .limit(1);
+    const name = shopperDisplayName({ name: account?.name ?? shopper.name, phone: shopper.phone });
     const placed: {
         shopName: string;
         invoiceId: string;
@@ -119,12 +123,15 @@ export async function placeShopOrder(
 
     for (const [businessId, group] of groups) {
         const [existing] = await db
-            .select({ id: customers.id })
+            .select({ id: customers.id, name: customers.name })
             .from(customers)
             .where(and(eq(customers.businessId, businessId), eq(customers.phone, shopper.phone)))
             .limit(1);
 
         let customerId = existing?.id;
+        if (existing && existing.name !== name && /^Customer \d{0,4}$/.test(existing.name)) {
+            await db.update(customers).set({ name }).where(eq(customers.id, existing.id));
+        }
         if (!customerId) {
             const [created] = await db
                 .insert(customers)

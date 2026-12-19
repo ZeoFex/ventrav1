@@ -3,15 +3,25 @@
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bell, MessageSquare, Package, Settings } from "lucide-react";
+import { Bell, MessageSquare, Package, ReceiptText, Settings } from "lucide-react";
 import { OrderChat, type ChatMessage } from "@/app/components/shop/order-chat";
 import { MarketNav } from "@/app/components/shop/market-nav";
 import { CustomerLiveAlerts } from "@/app/components/shop/customer-live-alerts";
 import { GHANA_REGIONS } from "@/app/components/onboarding/constants";
 
-type Tab = "orders" | "messages" | "notifications" | "settings";
+type Tab = "orders" | "receipts" | "messages" | "notifications" | "settings";
 
-type Shopper = { id: string; phone: string; region: string };
+type Shopper = { id: string; name?: string | null; phone: string; region: string };
+
+type ReceiptRow = {
+  saleId: string;
+  invoiceId: string;
+  orderInvoiceId: string;
+  shopName: string;
+  totalGhs: string;
+  itemCount: number;
+  createdAt: string;
+};
 
 type OrderRow = {
   id: string;
@@ -41,6 +51,7 @@ type InboxRow = {
 
 const TABS: { id: Tab; label: string; icon: typeof Package }[] = [
   { id: "orders", label: "Orders", icon: Package },
+  { id: "receipts", label: "Receipts", icon: ReceiptText },
   { id: "messages", label: "Messages", icon: MessageSquare },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "settings", label: "Settings", icon: Settings },
@@ -68,7 +79,10 @@ export function CustomerHome() {
   const searchParams = useSearchParams();
   const requested = searchParams.get("tab");
   const tab: Tab =
-    requested === "messages" || requested === "notifications" || requested === "settings"
+    requested === "messages" ||
+    requested === "notifications" ||
+    requested === "settings" ||
+    requested === "receipts"
       ? requested
       : "orders";
 
@@ -81,6 +95,8 @@ export function CustomerHome() {
   const [inbox, setInbox] = useState<InboxRow[]>([]);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [receipts, setReceipts] = useState<ReceiptRow[] | null>(null);
+  const [accountName, setAccountName] = useState("");
   const [phone, setPhone] = useState("");
   const [region, setRegion] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -114,6 +130,7 @@ export function CustomerHome() {
         }
         setShopper(data.shopper);
         setPhone(data.shopper?.phone ?? "");
+        setAccountName(data.shopper?.name ?? "");
         setRegion(data.shopper?.region ?? "");
         setItemsBeingOrdered(Number(data.itemsBeingOrdered) || 0);
         setOpenOrders(Number(data.openOrders) || 0);
@@ -130,6 +147,22 @@ export function CustomerHome() {
       cancelled = true;
     };
   }, [router]);
+
+  useEffect(() => {
+    if (tab !== "receipts") return;
+    let cancelled = false;
+    fetch("/api/shop/receipts")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled) setReceipts(Array.isArray(data.receipts) ? data.receipts : []);
+      })
+      .catch(() => {
+        if (!cancelled) setReceipts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab]);
 
   useEffect(() => {
     if (tab !== "messages") return;
@@ -222,6 +255,7 @@ export function CustomerHome() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          name: accountName.trim() || undefined,
           phone,
           region,
           currentPassword,
@@ -253,7 +287,9 @@ export function CustomerHome() {
       <MarketNav current="account" signedIn onSignOut={() => void signOut()} />
       <CustomerLiveAlerts onNew={(count) => setUnread((current) => current + count)} />
       <p className="mb-4 text-sm text-[#8a8478]">
-        {shopper ? `${shopper.phone} · ${shopper.region}` : "Orders, messages, and settings"}
+        {shopper
+          ? [shopper.name, shopper.phone, shopper.region].filter(Boolean).join(" · ")
+          : "Orders, receipts, messages, and settings"}
       </p>
 
       {error ? (
@@ -357,6 +393,41 @@ export function CustomerHome() {
         </section>
       ) : null}
 
+      {tab === "receipts" ? (
+        <section className="rounded-2xl border border-[#e7e0d4] bg-white dark:border-white/10 dark:bg-[#141414]">
+          {receipts === null ? (
+            <p className="px-4 py-10 text-center text-sm text-[#8a8478]">Loading receipts…</p>
+          ) : receipts.length === 0 ? (
+            <p className="px-4 py-10 text-center text-sm text-[#8a8478]">
+              No receipts yet. When a shop completes one of your orders, its receipt is saved here.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[#efe8dc] dark:divide-white/10">
+              {receipts.map((receipt) => (
+                <li key={receipt.saleId} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{receipt.shopName}</p>
+                    <p className="text-xs text-[#8a8478]">
+                      {receipt.invoiceId} · order {receipt.orderInvoiceId} ·{" "}
+                      {new Date(receipt.createdAt).toLocaleDateString("en-GH", { dateStyle: "medium" })}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 sm:justify-end">
+                    <p className="text-sm font-semibold tabular-nums">{formatGhs(receipt.totalGhs)}</p>
+                    <Link
+                      href={`/receipt/verify/${receipt.saleId}`}
+                      className="text-sm font-semibold text-[#006c49]"
+                    >
+                      View and print
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+
       {tab === "messages" ? (
         <section className="grid gap-4 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
           <div className={`${mobileThread ? "hidden lg:block" : ""} rounded-2xl border border-[#e7e0d4] bg-white p-3 dark:border-white/10 dark:bg-[#141414]`}>
@@ -426,6 +497,23 @@ export function CustomerHome() {
           className="max-w-md space-y-3 rounded-2xl border border-[#e7e0d4] bg-white p-4 dark:border-white/10 dark:bg-[#141414] sm:p-6"
         >
           <h2 className="text-lg font-semibold">Update your account</h2>
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium">Your name</span>
+            <input
+              required
+              type="text"
+              autoComplete="name"
+              maxLength={80}
+              value={accountName}
+              onChange={(event) => setAccountName(event.target.value)}
+              placeholder="Name to print on your receipts"
+              data-no-emoji
+              className="w-full rounded-xl border border-[#d7e0db] bg-transparent px-3 py-2.5 text-base outline-none dark:border-white/10 sm:text-sm"
+            />
+            <span className="mt-1 block text-[11px] text-[#8a8478]">
+              Shops see this name on your orders, and it prints on your receipts.
+            </span>
+          </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium">Phone number</span>
             <input
@@ -499,7 +587,7 @@ export function CustomerHome() {
         aria-label="Account sections"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e7e0d4] bg-white/95 px-2 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-[#141414]/95"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-4">
+        <div className="mx-auto grid max-w-lg grid-cols-5">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;

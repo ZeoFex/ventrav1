@@ -29,6 +29,7 @@ export function LoginView({
     startCreating ? "create" : "signin",
   );
   const [region, setRegion] = useState("");
+  const [accountName, setAccountName] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [staffStep, setStaffStep] = useState<StaffStep>("credentials");
   /** Owner signed in before verifying their account: finish verification here. */
@@ -101,7 +102,10 @@ export function LoginView({
 
   async function handleCustomerCreate(e: React.FormEvent) {
     e.preventDefault();
-    if (!phone.trim() || !password || !region || isSubmitting) return;
+    if (!accountName.trim() || !phone.trim() || !password || !region || isSubmitting) {
+      if (!accountName.trim()) setApiError("Enter your name");
+      return;
+    }
     if (password !== confirmPassword) {
       setApiError("Passwords do not match");
       return;
@@ -115,6 +119,7 @@ export function LoginView({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          name: accountName.trim(),
           phone: phone.trim(),
           region,
           password,
@@ -455,6 +460,8 @@ export function LoginView({
             onAccountModeChange={setAccountMode}
             region={region}
             setRegion={setRegion}
+            accountName={accountName}
+            setAccountName={setAccountName}
             confirmPassword={confirmPassword}
             setConfirmPassword={setConfirmPassword}
             isSubmitting={isSubmitting}
