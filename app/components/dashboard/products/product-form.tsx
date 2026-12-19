@@ -12,7 +12,7 @@ import {
 } from "react";
 import { ArrowLeft, ImageIcon, Loader2, RefreshCw, X, Camera } from "lucide-react";
 import { toast } from "sonner";
-import { PosBarcodeCamera } from "../pos/sale/pos-barcode-camera";
+import { BarcodeCameraOrPhone } from "../pos/sale/barcode-camera-or-phone";
 import { ProductItemPhotoCapture } from "./product-item-photo-capture";
 import { generateProductSku } from "./product-catalog-codes";
 import { ProductsPageShell } from "./products-page-shell";
@@ -964,7 +964,7 @@ export function ProductForm({
               </button>
             </div>
             <div className="relative h-[60vh] sm:h-[500px]">
-               <PosBarcodeCamera
+               <BarcodeCameraOrPhone
                   active={isScanningMode}
                   onScan={handleBarcodeScan}
                   className="h-full w-full"

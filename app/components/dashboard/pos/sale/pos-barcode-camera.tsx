@@ -23,36 +23,34 @@ type PosBarcodeCameraProps = {
   className?: string;
 };
 
-type BarcodeDetectionResult = {
-  codeResult?: {
-    code?: string;
-    format?: string;
-    decodedCodes?: { error?: number }[];
-  };
-};
-
 type CameraConstraintSet = MediaTrackConstraintSet & {
   torch?: boolean;
   zoom?: number;
 };
 
-type QuaggaModule = {
-  init: (
-    config: Record<string, unknown>,
-    callback: (error?: unknown) => void,
-  ) => void;
-  start: () => void;
-  stop: () => void;
-  onDetected: (callback: (result: BarcodeDetectionResult) => void) => void;
-  offDetected: (callback: (result: BarcodeDetectionResult) => void) => void;
-  CameraAccess: {
-    getActiveTrack: () => MediaStreamTrack | null;
-  };
-};
+/** Frames per second handed to the decoder. */
+const DECODE_INTERVAL_MS = 90;
+
+function cameraErrorMessage(err: unknown): string {
+  if (typeof window !== "undefined" && !window.isSecureContext) {
+    return "The camera only works on a secure (https) page.";
+  }
+  const name = err instanceof DOMException ? err.name : "";
+  if (name === "NotAllowedError" || name === "SecurityError") {
+    return "Camera permission is blocked. Allow the camera in your browser settings, or scan with your phone.";
+  }
+  if (name === "NotFoundError" || name === "OverconstrainedError") {
+    return "No camera found on this device. Scan with your phone or a barcode scanner instead.";
+  }
+  if (name === "NotReadableError") {
+    return "The camera is busy in another app. Close it and try again.";
+  }
+  return "Could not start the camera on this device.";
+}
 
 /**
- * High-performance 1D barcode camera using Quagga2.
- * Proven reliable for retail EAN/UPC/Code128 at distance; supports pause during lookup.
+ * Live barcode camera. Reads EAN, UPC, Code 128 and Code 39 at any angle,
+ * upside down included (see AnyAngleDecoder).
  */
 export function PosBarcodeCamera({
   active,
@@ -63,28 +61,20 @@ export function PosBarcodeCamera({
   const onScanRef = useRef(onScan);
   const scanEnabledRef = useRef(scanEnabled);
   const acceptStateRef = useRef<CameraAcceptState>(EMPTY_CAMERA_ACCEPT_STATE);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const quaggaRef = useRef<QuaggaModule | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const trackRef = useRef<MediaStreamTrack | null>(null);
 
   const [torchSupported, setTorchSupported] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
   const [zoomSupported, setZoomSupported] = useState(false);
   const [zoomValue, setZoomValue] = useState(1);
   const [zoomRange, setZoomRange] = useState({ min: 1, max: 1, step: 0.1 });
+  const [cameraError, setCameraError] = useState<string | null>(null);
 
   onScanRef.current = onScan;
   scanEnabledRef.current = scanEnabled;
 
-  const getCameraTrack = useCallback(() => {
-    const quagga = quaggaRef.current;
-    if (!quagga) return null;
-
-    try {
-      return quagga.CameraAccess.getActiveTrack();
-    } catch {
-      return null;
-    }
-  }, []);
+  const getCameraTrack = useCallback(() => trackRef.current, []);
 
   const toggleTorch = useCallback(async () => {
     const track = getCameraTrack();
@@ -124,175 +114,144 @@ export function PosBarcodeCamera({
     if (!active) return;
 
     let cancelled = false;
-    let handleDetected: ((result: BarcodeDetectionResult) => void) | null = null;
+    let stream: MediaStream | null = null;
+    let timer: number | null = null;
+    const video = videoRef.current;
+    setCameraError(null);
+    acceptStateRef.current = EMPTY_CAMERA_ACCEPT_STATE;
 
-    const startScanner = async () => {
-      const target = containerRef.current;
-      if (!target) return;
-
+    const openStream = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new DOMException("getUserMedia missing", "NotFoundError");
+      }
       try {
-        const { default: Quagga } = await import("@ericblade/quagga2");
-        if (cancelled || !containerRef.current) return;
-
-        const scanner = Quagga as unknown as QuaggaModule;
-        quaggaRef.current = scanner;
-        acceptStateRef.current = EMPTY_CAMERA_ACCEPT_STATE;
-
-        handleDetected = (result: BarcodeDetectionResult) => {
-          if (!scanEnabledRef.current) return;
-
-          const raw = result.codeResult?.code ?? "";
-          const decision = acceptCameraDecode({
-            code: raw,
-            format: result.codeResult?.format,
-            errors: (result.codeResult?.decodedCodes ?? []).map((c) => c.error),
-            now: Date.now(),
-            state: acceptStateRef.current,
-          });
-          acceptStateRef.current = decision.state;
-          if (!decision.emit) return;
-
-          onScanRef.current(decision.emit, {
-            text: decision.emit,
-            format: result.codeResult?.format,
-            confidence: 1,
-          });
-        };
-
-        const readers = [
-          "code_128_reader",
-          "ean_reader",
-          "ean_8_reader",
-          "upc_reader",
-          "upc_e_reader",
-        ];
-
-        const buildConfig = (constraints: MediaTrackConstraints) => ({
-          inputStream: {
-            type: "LiveStream",
-            target,
-            constraints,
-            area: { top: "25%", right: "0%", left: "0%", bottom: "25%" },
+        return await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
           },
-          locator: { patchSize: "medium", halfSample: true },
-          decoder: { readers, multiple: false },
-          locate: true,
-          // Workers break under the Next.js bundler; decode on the main thread.
-          numOfWorkers: 0,
-          frequency: 8,
         });
-
-        const initScanner = (constraints: MediaTrackConstraints) =>
-          new Promise<void>((resolve, reject) => {
-            scanner.init(buildConfig(constraints), (err) => {
-              if (err) reject(err);
-              else resolve();
-            });
-          });
-
-        const stopQuietly = () => {
-          try {
-            scanner.stop();
-          } catch {
-            // init can fail before the camera track exists
-          }
-        };
-
-        try {
-          try {
-            await initScanner({
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
-              facingMode: { ideal: "environment" },
-            });
-          } catch (firstErr) {
-            stopQuietly();
-            if (cancelled) return;
-            console.error("Primary camera constraints failed, retrying:", firstErr);
-            await initScanner({
-              width: { ideal: 1280 },
-              height: { ideal: 720 },
-            });
-          }
-
-          if (cancelled || !handleDetected) {
-            stopQuietly();
-            return;
-          }
-
-          scanner.start();
-          scanner.onDetected(handleDetected);
-
-          setTimeout(() => {
-            const track = getCameraTrack();
-            if (!track) return;
-
-            const caps = track.getCapabilities() as MediaTrackCapabilities & {
-              torch?: boolean;
-              zoom?: { min?: number; max?: number; step?: number } | number;
-            };
-
-            if (caps.torch) setTorchSupported(true);
-
-            if (caps.zoom) {
-              const zoomCapabilities =
-                typeof caps.zoom === "number"
-                  ? { min: caps.zoom, max: caps.zoom, step: 0.1 }
-                  : caps.zoom;
-
-              setZoomSupported(true);
-              setZoomRange({
-                min: zoomCapabilities.min || 1,
-                max: zoomCapabilities.max || 1,
-                step: zoomCapabilities.step || 0.1,
-              });
-              setZoomValue(zoomCapabilities.min || 1);
-            }
-          }, 800);
-        } catch (err) {
-          console.error("Quagga initialization failed:", err);
-          if (!cancelled) {
-            toast.error(
-              "Camera access denied or unsupported. Use HTTPS and allow camera permissions.",
-            );
-          }
-        }
       } catch (err) {
-        console.error("Failed to load barcode scanner:", err);
-        toast.error("Barcode scanner failed to load on this device.");
+        const name = err instanceof DOMException ? err.name : "";
+        if (name === "NotAllowedError" || name === "SecurityError") throw err;
+        return navigator.mediaDevices.getUserMedia({ audio: false, video: true });
       }
     };
 
-    void startScanner();
+    const start = async () => {
+      try {
+        const { AnyAngleDecoder } = await import(
+          "@/app/lib/pos/barcode-scanner/any-angle-decoder"
+        );
+        stream = await openStream();
+        if (cancelled) return;
+
+        if (!video) return;
+        video.srcObject = stream;
+        await video.play().catch(() => undefined);
+
+        const track = stream.getVideoTracks()[0] ?? null;
+        trackRef.current = track;
+        if (track && typeof track.getCapabilities === "function") {
+          const caps = track.getCapabilities() as MediaTrackCapabilities & {
+            torch?: boolean;
+            zoom?: { min?: number; max?: number; step?: number } | number;
+          };
+          if (caps.torch) setTorchSupported(true);
+          if (caps.zoom && typeof caps.zoom !== "number" && (caps.zoom.max ?? 1) > (caps.zoom.min ?? 1)) {
+            setZoomSupported(true);
+            setZoomRange({
+              min: caps.zoom.min || 1,
+              max: caps.zoom.max || 1,
+              step: caps.zoom.step || 0.1,
+            });
+            setZoomValue(caps.zoom.min || 1);
+          }
+        }
+
+        const decoder = await AnyAngleDecoder.create();
+        if (cancelled) return;
+
+        const tick = async () => {
+          if (cancelled) return;
+          const started = performance.now();
+          if (scanEnabledRef.current && video.readyState >= 2) {
+            const hit = await decoder.read(video);
+            if (hit && !cancelled && scanEnabledRef.current) {
+              const decision = acceptCameraDecode({
+                code: hit.text,
+                format: hit.format,
+                // Native and ZXing reads are already checksum-validated per symbol.
+                errors: [0],
+                now: Date.now(),
+                state: acceptStateRef.current,
+              });
+              acceptStateRef.current = decision.state;
+              if (decision.emit) {
+                onScanRef.current(decision.emit, {
+                  text: decision.emit,
+                  format: hit.format,
+                  confidence: 1,
+                });
+              }
+            }
+          }
+          if (cancelled) return;
+          const spent = performance.now() - started;
+          timer = window.setTimeout(tick, Math.max(16, DECODE_INTERVAL_MS - spent));
+        };
+        void tick();
+      } catch (err) {
+        console.error("Barcode camera failed to start:", err);
+        if (!cancelled) {
+          const message = cameraErrorMessage(err);
+          setCameraError(message);
+          toast.error(message);
+        }
+      }
+    };
+
+    void start();
 
     return () => {
       cancelled = true;
-      const scanner = quaggaRef.current;
-      try {
-        if (scanner && handleDetected) scanner.offDetected(handleDetected);
-        scanner?.stop();
-      } catch {
-        // camera may already be stopped
-      }
-      quaggaRef.current = null;
+      if (timer !== null) window.clearTimeout(timer);
+      stream?.getTracks().forEach((t) => t.stop());
+      if (video) video.srcObject = null;
+      trackRef.current = null;
       setTorchSupported(false);
       setTorchOn(false);
       setZoomSupported(false);
     };
-  }, [active, getCameraTrack]);
+  }, [active]);
 
   if (!active) return null;
 
   return (
     <div className={`relative overflow-hidden ${className ?? ""}`}>
-      <div
-        ref={containerRef}
-        className="h-full w-full bg-black [&_video]:h-full [&_video]:w-full [&_video]:object-cover [&_canvas]:hidden"
-        aria-label="Barcode camera preview"
-      />
+      <div className="absolute inset-0 bg-black">
+        <video
+          ref={videoRef}
+          className="h-full w-full object-cover"
+          muted
+          playsInline
+          autoPlay
+          aria-label="Barcode camera preview"
+        />
+      </div>
+
+      {cameraError ? (
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/80 px-6">
+          <p className="max-w-xs text-center text-[13px] leading-relaxed text-white/90">
+            {cameraError}
+          </p>
+        </div>
+      ) : null}
 
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4">
-        <div className="relative h-[40%] w-full max-h-[220px] max-w-[440px]">
+        <div className="relative aspect-[4/3] max-h-[70%] w-[78%] max-w-[360px]">
           <div className="absolute top-0 left-0 h-8 w-8 rounded-tl-2xl border-t-[3px] border-l-[3px] border-[#FFD60A] drop-shadow-[0_0_8px_rgba(255,214,10,0.45)]" />
           <div className="absolute top-0 right-0 h-8 w-8 rounded-tr-2xl border-t-[3px] border-r-[3px] border-[#FFD60A] drop-shadow-[0_0_8px_rgba(255,214,10,0.45)]" />
           <div className="absolute bottom-0 left-0 h-8 w-8 rounded-bl-2xl border-b-[3px] border-l-[3px] border-[#FFD60A] drop-shadow-[0_0_8px_rgba(255,214,10,0.45)]" />
@@ -303,7 +262,7 @@ export function PosBarcodeCamera({
 
       <div className="pointer-events-none absolute inset-x-0 bottom-[4.5rem] px-4 sm:bottom-[5rem]">
         <p className="text-center text-[12px] leading-snug text-white/80 drop-shadow-sm">
-          Hold the barcode in frame — EAN, UPC, and Code 128
+          Hold the barcode in frame, any way up
         </p>
       </div>
 

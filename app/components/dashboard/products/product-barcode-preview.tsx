@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { CatalogProductImage } from "./catalog-product-image";
 import { unitShort } from "@/app/lib/product-units";
-import { renderCode128Barcode } from "@/app/lib/barcode-render";
+import { renderLabelBarcode } from "@/app/lib/barcode-render";
 
 export type BarcodeItemProps = {
   sku: string;
@@ -12,8 +12,11 @@ export type BarcodeItemProps = {
   imageSrc?: string;
   priceGhs?: number | "";
   unit?: string;
+  /** @deprecated Labels now use fixed retail proportions; kept for callers. */
   width?: number;
+  /** @deprecated */
   height?: number;
+  /** @deprecated */
   fontSize?: number;
   className?: string;
 };
@@ -25,9 +28,6 @@ export function BarcodeItem({
   imageSrc,
   priceGhs,
   unit,
-  width = 1,
-  height = 26,
-  fontSize = 9,
   className,
 }: BarcodeItemProps) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -35,8 +35,8 @@ export function BarcodeItem({
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-    renderCode128Barcode(svg, sku, { width, height, fontSize, lineColor: "#000000" });
-  }, [sku, width, height, fontSize]);
+    renderLabelBarcode(svg, sku, { lineColor: "#000000" });
+  }, [sku]);
 
   const unitLabel = unit ? unitShort(unit) : null;
 
@@ -63,7 +63,7 @@ export function BarcodeItem({
       ) : null}
       <svg
         ref={svgRef}
-        className="barcode-svg mx-auto block h-auto max-h-[14mm] w-auto max-w-[32mm] bg-white"
+        className="barcode-svg mx-auto block h-auto w-full max-w-[44mm] bg-white"
       />
       {typeof priceGhs === "number" && (
         <div className="mt-1 text-center text-[11px] font-bold tabular-nums">

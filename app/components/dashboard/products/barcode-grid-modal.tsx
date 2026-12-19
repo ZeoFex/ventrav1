@@ -167,7 +167,7 @@ export function BarcodeGridModal({
                                 <div
                                     ref={gridRef}
                                     id="barcode-print-grid"
-                                    className="grid grid-cols-3 gap-y-8 gap-x-4 bg-white p-[10mm] min-h-[297mm] text-black"
+                                    className="grid grid-cols-3 content-start gap-y-8 gap-x-4 bg-white p-[10mm] min-h-[297mm] text-black"
                                     style={{ width: "210mm" }}
                                 >
                                     {flatList.map((p, i) => (
@@ -285,10 +285,10 @@ export function BarcodeGridModal({
   }
   #barcode-print-grid svg {
     background: #fff !important;
-    width: auto !important;
-    max-width: 32mm !important;
+    width: 100% !important;
+    max-width: 44mm !important;
     height: auto !important;
-    max-height: 14mm !important;
+    max-height: none !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

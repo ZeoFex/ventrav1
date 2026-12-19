@@ -7,7 +7,7 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PosBarcodeCamera } from "./pos-barcode-camera";
+import { BarcodeCameraOrPhone } from "./barcode-camera-or-phone";
 import { resolveProductFromScan } from "./pos-barcode-resolve";
 import { playPosScanSuccessFeedback } from "@/app/lib/pos/barcode-scanner/feedback";
 import { POS_BARCODE_SCANNER_CONFIG } from "@/app/lib/pos/barcode-scanner/config";
@@ -193,7 +193,7 @@ export function PosBarcodeScanner({
   return (
     <div className={`relative flex flex-col ${className ?? ""}`}>
       <div className="relative min-h-0 flex-1 bg-black">
-        <PosBarcodeCamera
+        <BarcodeCameraOrPhone
           active={active}
           scanEnabled={scanEnabled}
           onScan={(code) => void processBarcode(code)}
@@ -232,7 +232,7 @@ export function PosBarcodeScanner({
           <div className="flex items-start gap-3 px-4 py-3.5">
             <Keyboard className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
             <p className="text-[13px] leading-snug text-muted-foreground">
-              Hold the barcode in the frame — EAN-13, EAN-8, UPC, and Code 128.
+              Any direction works, even upside down. EAN-13, EAN-8, UPC and Code 128.
             </p>
           </div>
         ) : null}
