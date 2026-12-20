@@ -55,5 +55,34 @@ export async function reportIncident(r: IncidentReport): Promise<void> {
 /** A report from a caught error. */
 export function errorReport(err: unknown, extra: Omit<IncidentReport, "kind" | "title"> & { kind?: IncidentReport["kind"] } = {}): IncidentReport {
     const e = err instanceof Error ? err : new Error(String(err));
-    return { kind: "SERVER", title: `${e.name}: ${e.message}`.slice(0, 200), message: e.message, stack: e.stack, ...extra };
+    const cause = rootCause(e);
+    if (!cause) return { kind: "SERVER", title: `${e.name}: ${e.message}`.slice(0, 200), message: e.message, stack: e.stack, ...extra };
+    // Drizzle's "Failed query" hides the database's own reason in err.cause: lead with it so the Workspace can explain it.
+    const code = cause.code ? ` (${cause.code})` : "";
+    const data = { ...(extra.data && typeof extra.data === "object" ? (extra.data as Record<string, unknown>) : {}), cause: { message: cause.message, code: cause.code, hint: cause.hint, table: cause.table, column: cause.column, constraint: cause.constraint } };
+    return {
+        kind: "SERVER",
+        title: `${cause.message}${code}`.slice(0, 200),
+        message: `${cause.message}${code}\n\nWhile running: ${e.message}`,
+        stack: e.stack,
+        ...extra,
+        data,
+    };
+}
+
+type DbCause = { message: string; code?: string; hint?: string; table?: string; column?: string; constraint?: string };
+
+/** The deepest `cause` with a message (for example the Postgres error under a Drizzle error). Never includes `detail`, which can hold customer values. */
+function rootCause(e: Error): DbCause | null {
+    let c: unknown = e.cause;
+    let found: DbCause | null = null;
+    for (let i = 0; c && i < 5; i++) {
+        const o = c as Record<string, unknown>;
+        if (typeof o.message === "string" && o.message) {
+            const str = (k: string) => (typeof o[k] === "string" && o[k] ? (o[k] as string) : undefined);
+            found = { message: o.message, code: str("code"), hint: str("hint"), table: str("table") ?? str("table_name"), column: str("column") ?? str("column_name"), constraint: str("constraint") ?? str("constraint_name") };
+        }
+        c = o.cause;
+    }
+    return found;
 }
