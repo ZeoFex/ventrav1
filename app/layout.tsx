@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans, Geist } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "./components/theme-provider";
 import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
@@ -10,17 +10,41 @@ import { PwaInstallBanner } from "./components/pwa-install-banner";
 import { Toaster } from "sonner";
 import { BrowserErrorReporter } from "@/app/components/monitoring/browser-error-reporter";
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
-
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+// Local files avoid a Next 16.2.1 Turbopack crash when Google Fonts returns extensionless URLs.
+const geist = localFont({
+  src: "./fonts/geist-latin-wght-normal.woff2",
+  variable: "--font-sans",
+  display: "swap",
+  weight: "100 900",
 });
 
-const inter = Inter({
+const plusJakarta = localFont({
+  src: [
+    {
+      path: "./fonts/plus-jakarta-sans-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "./fonts/plus-jakarta-sans-latin-600-normal.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "./fonts/plus-jakarta-sans-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
   variable: "--font-body",
-  subsets: ["latin"],
+  display: "swap",
+  weight: "100 900",
 });
 
 const SITE_URL = "https://ventrapos.com";
