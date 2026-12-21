@@ -28,7 +28,7 @@ const comparisonFeatures = [
   {
     category: "Core POS & Inventory",
     items: [
-      { name: "Branches", starter: "1", shop: "1", growth: "Up to 5", pro: "Custom" },
+      { name: "Branches", starter: "1", shop: "Up to 2", growth: "Up to 5", pro: "Custom" },
       { name: "POS Checkout & Digital Receipts", starter: true, shop: true, growth: true, pro: true },
       { name: "Product Catalog", starter: true, shop: true, growth: true, pro: true },
       { name: "View Current Stock Levels", starter: true, shop: true, growth: true, pro: true },

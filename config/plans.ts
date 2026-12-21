@@ -40,7 +40,7 @@ export const CYCLE_LABELS: Record<BillingCycle, { short: string; per: string; de
 /** Max active branches per subscription tier (enforced on branch create). */
 export const MAX_BRANCHES_BY_PLAN: Record<PlanId, number> = {
   starter: 1,
-  shop: 1,
+  shop: 2,
   growth: 5,
   pro: 5,
 };
@@ -114,8 +114,8 @@ export const PLANS: Plan[] = [
   {
     id: "shop",
     name: "Shop",
-    description: "Everything one busy shop needs to sell, track stock and see its profit.",
-    bestFor: "A single shop that wants reports, barcodes, customers and expenses in one place.",
+    description: "Everything a busy shop needs to sell, track stock and see its profit, in up to two branches.",
+    bestFor: "A shop with one or two locations that wants reports, barcodes, customers and expenses in one place.",
     priceMonthly: 119,
     priceSemiannual: 643,
     priceAnnually: 1190,
@@ -123,6 +123,7 @@ export const PLANS: Plan[] = [
     trialDays: PREMIUM_TRIAL_DAYS,
     features: [
       "Everything in Starter",
+      "Up to 2 branches",
       "Up to 5 staff accounts",
       "Customer management",
       "Supplier management",
