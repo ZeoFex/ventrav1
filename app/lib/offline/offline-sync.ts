@@ -1,4 +1,5 @@
 "use client";
+import { markOnline } from "./offline-window";
 
 import {
   getSyncQueue,
@@ -151,7 +152,14 @@ async function syncAddExpense(payload: any): Promise<void> {
  * Initialize sync listeners. Call once from dashboard layout.
  */
 export function initOfflineSync(): () => void {
+  // Remember when this device was last online, for the offline time limit.
+  if (navigator.onLine) markOnline();
+  const heartbeat = setInterval(() => {
+    if (navigator.onLine) markOnline();
+  }, 60_000);
+
   const handleOnline = () => {
+    markOnline();
     // Small delay to let the connection stabilize
     setTimeout(() => {
       processSyncQueue();
@@ -167,5 +175,6 @@ export function initOfflineSync(): () => void {
 
   return () => {
     window.removeEventListener("online", handleOnline);
+    clearInterval(heartbeat);
   };
 }

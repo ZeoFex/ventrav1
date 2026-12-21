@@ -5,6 +5,8 @@
  * Stores: products, categories, customers, expenses, syncQueue
  */
 
+import { assertOfflineAllowed } from "./offline-window";
+
 import { toStockQty } from "@/server/stock/sellable-stock";
 
 const DB_NAME = "ventrapos-offline";
@@ -211,6 +213,8 @@ export async function cacheExpense(expense: any): Promise<void> {
 // ── Sync Queue ──
 
 export async function addToSyncQueue(item: Omit<SyncQueueItem, "id" | "createdAt" | "attempts">): Promise<string> {
+  // Offline saving is allowed for a limited time after the device was last online.
+  assertOfflineAllowed();
   const id = `sync-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const entry: SyncQueueItem = {
     ...item,

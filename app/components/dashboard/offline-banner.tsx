@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 import { WifiOff, RefreshCw, CheckCircle2 } from "lucide-react";
 import { useOnlineStatus } from "@/app/lib/offline/use-online-status";
 import { getSyncQueueCount } from "@/app/lib/offline/offline-db";
+import {
+  OFFLINE_LIMIT_DAYS,
+  formatRemaining,
+  getOfflineWindow,
+  type OfflineWindow,
+} from "@/app/lib/offline/offline-window";
 
 type SyncState = "idle" | "offline" | "syncing" | "synced";
 
@@ -11,6 +17,7 @@ export function OfflineBanner() {
   const { isOnline } = useOnlineStatus();
   const [syncState, setSyncState] = useState<SyncState>("idle");
   const [queueCount, setQueueCount] = useState(0);
+  const [offlineWindow, setOfflineWindow] = useState<OfflineWindow | null>(null);
 
   // Track offline/online transitions
   useEffect(() => {
@@ -55,18 +62,24 @@ export function OfflineBanner() {
   // Poll queue count when offline
   useEffect(() => {
     if (syncState !== "offline") return;
+    setOfflineWindow(getOfflineWindow());
     const interval = setInterval(() => {
       getSyncQueueCount().then(setQueueCount).catch(() => {});
+      setOfflineWindow(getOfflineWindow());
     }, 2000);
     return () => clearInterval(interval);
   }, [syncState]);
 
   if (syncState === "idle") return null;
 
+  const expired = syncState === "offline" && offlineWindow?.expired === true;
+
   return (
     <div
       className={`flex items-center justify-center gap-2.5 px-4 py-2 text-[13px] font-semibold transition-all duration-300 ${
-        syncState === "offline"
+        expired
+          ? "bg-red-500/10 text-red-700 dark:bg-red-500/20 dark:text-red-300"
+          : syncState === "offline"
           ? "bg-amber-500/10 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
           : syncState === "syncing"
             ? "bg-blue-500/10 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300"
@@ -77,7 +90,21 @@ export function OfflineBanner() {
         <>
           <WifiOff className="size-4" />
           <span>
-            You&apos;re offline. Changes will sync when you reconnect.
+            {expired ? (
+              <>
+                Offline for more than {OFFLINE_LIMIT_DAYS} days. Connect to the internet to sync and keep
+                working.
+              </>
+            ) : (
+              <>
+                You&apos;re offline. Changes will sync when you reconnect.
+                {offlineWindow && (
+                  <span className="ml-1 font-normal">
+                    {formatRemaining(offlineWindow.remainingMs)} left to work offline.
+                  </span>
+                )}
+              </>
+            )}
             {queueCount > 0 && (
               <span className="ml-1.5 rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold dark:bg-amber-500/30">
                 {queueCount} pending

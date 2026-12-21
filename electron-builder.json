@@ -5,40 +5,23 @@
   "directories": {
     "output": "release"
   },
-  "afterPack": "build-hooks/afterPack.js",
   "files": [
     "electron/**/*",
-    "public/**/*"
-  ],
-  "extraResources": [
-    {
-      "from": ".next/standalone",
-      "to": "app/.next/standalone",
-      "filter": [
-        "**/*",
-        ".next/standalone/node_modules/**/*"
-      ]
-    },
-    {
-      "from": ".next/static",
-      "to": "app/.next/standalone/.next/static",
-      "filter": ["**/*"]
-    },
-    {
-      "from": "public",
-      "to": "app/.next/standalone/public",
-      "filter": ["**/*"]
-    }
+    "package.json"
   ],
   "win": {
     "target": [
       {
         "target": "nsis",
-        "arch": ["x64"]
+        "arch": [
+          "x64"
+        ]
       },
       {
         "target": "portable",
-        "arch": ["x64"]
+        "arch": [
+          "x64"
+        ]
       }
     ],
     "icon": "electron/build/icon.ico"
@@ -48,6 +31,25 @@
     "perMachine": true,
     "allowToChangeInstallationDirectory": true,
     "installerIcon": "electron/build/icon.ico",
-    "uninstallerIcon": "electron/build/icon.ico"
-  }
+    "uninstallerIcon": "electron/build/icon.ico",
+    "artifactName": "VentraPOS-Setup-${version}.${ext}"
+  },
+  "portable": {
+    "artifactName": "VentraPOS-Portable-${version}.${ext}"
+  },
+  "publish": null,
+  "linux": {
+    "target": [
+      {
+        "target": "AppImage",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "electron/build/icon.png",
+    "category": "Office",
+    "artifactName": "VentraPOS-${version}.${ext}"
+  },
+  "npmRebuild": false
 }

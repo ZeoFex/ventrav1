@@ -11,11 +11,16 @@ export const metadata: Metadata = {
     "Download VentraPOS for Windows, macOS, or Linux — desktop app for your store.",
 };
 
+/**
+ * Installers are built by .github/workflows/desktop.yml and attached to the
+ * newest GitHub release under fixed names, so these links always give the
+ * latest version. A NEXT_PUBLIC_* variable still overrides a link if set.
+ */
+const LATEST_RELEASE = "https://github.com/ZeoFex/ventrav1/releases/latest/download";
+
 function buildDownloadMatrix(): DownloadMatrix {
   const winX64 =
-    process.env.NEXT_PUBLIC_DESKTOP_INSTALLER_URL?.trim() ||
-    process.env.NEXT_PUBLIC_WINDOWS_DESKTOP_DOWNLOAD_URL?.trim() ||
-    null;
+    process.env.NEXT_PUBLIC_DESKTOP_INSTALLER_URL?.trim() || `${LATEST_RELEASE}/VentraPOS-Setup.exe`;
   return {
     windows: {
       x64: winX64,
@@ -26,7 +31,8 @@ function buildDownloadMatrix(): DownloadMatrix {
       intel: process.env.NEXT_PUBLIC_MACOS_X64_DESKTOP_DOWNLOAD_URL?.trim() || null,
     },
     linux: {
-      x64: process.env.NEXT_PUBLIC_LINUX_DESKTOP_DOWNLOAD_URL?.trim() || null,
+      x64:
+        process.env.NEXT_PUBLIC_LINUX_DESKTOP_DOWNLOAD_URL?.trim() || `${LATEST_RELEASE}/VentraPOS.AppImage`,
     },
   };
 }

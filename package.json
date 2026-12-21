@@ -1,6 +1,6 @@
 {
   "name": "ventrapos",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Cloud POS for supermarkets, pharmacies, restaurants, and growing retailers.",
   "author": "VentraPOS",
   "private": true,
@@ -20,7 +20,8 @@
     "test:watch": "vitest",
     "electron:dev": "concurrently --kill-others \"pnpm dev\" \"wait-on http://localhost:3000 && electron .\"",
     "icons:prepare": "node electron/build/prepare-icons.js",
-    "electron:build": "pnpm icons:prepare && pnpm build && electron-builder --config electron-builder.json --win"
+    "electron:build": "node scripts/desktop-stage.mjs && cd desktop-build && electron-builder --projectDir . --win --publish never",
+    "electron:build:linux": "node scripts/desktop-stage.mjs && cd desktop-build && electron-builder --projectDir . --linux --publish never"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.64",

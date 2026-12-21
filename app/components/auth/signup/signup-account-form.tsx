@@ -11,7 +11,7 @@ import {
 import { inputBase, inputPassword } from "@/app/components/auth/auth-input-classes";
 import { PasswordRequirements } from "@/app/components/auth/password-requirements";
 import { getPlanSignupLabel, isValidPlanId, type PlanId } from "@/config/plans";
-import { Phone } from "lucide-react";
+import { Gift, Phone } from "lucide-react";
 import { AuthBrand } from "@/app/components/brand-mark";
 
 type SignupAccountFormProps = {
@@ -43,6 +43,8 @@ type SignupAccountFormProps = {
   selectedPlan?: string;
   otpChannel: "email" | "sms";
   setOtpChannel: (v: "email" | "sms") => void;
+  referral: string;
+  setReferral: (v: string) => void;
 };
 
 export function SignupAccountForm({
@@ -74,6 +76,8 @@ export function SignupAccountForm({
   selectedPlan,
   otpChannel,
   setOtpChannel,
+  referral,
+  setReferral,
 }: SignupAccountFormProps) {
   const hasPhone = phone.replace(/\D/g, "").length >= 9;
   return (
@@ -186,6 +190,34 @@ export function SignupAccountForm({
               }}
               className={inputBase}
             />
+          </div>
+
+          <div>
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
+                <Gift className="size-[1.125rem]" />
+              </span>
+              <label htmlFor="referral" className="sr-only">
+                Referral code or phone number (optional)
+              </label>
+              <input
+                id="referral"
+                name="referral"
+                type="text"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                maxLength={32}
+                placeholder="Referral code or phone number (optional)"
+                value={referral}
+                onChange={(e) => setReferral(e.target.value)}
+                className={inputBase}
+              />
+            </div>
+            <p className="mt-1.5 px-1 text-[12px] text-muted-foreground">
+              Got a code from a VentraPOS agent, or were you sent by another shop? Enter their code or the
+              shop&apos;s phone number.
+            </p>
           </div>
 
           <fieldset>

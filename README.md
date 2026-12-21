@@ -137,20 +137,27 @@ Runs the Next dev server and launches Electron against **http://localhost:3000**
 
 ### Release build (installer)
 
+The desktop app opens the live site (`https://www.ventrapos.com`, or `VENTRA_DESKTOP_URL`) in an
+Electron window, so it always runs the newest version and the installer holds no server settings or keys.
+Offline work is handled by the web app itself (service worker + IndexedDB queue, up to 3 days).
+
 ```bash
-pnpm build          # next build --webpack (standalone output)
-pnpm electron:build # electron-builder --win → NSIS + portable under release/
+pnpm electron:build        # Windows NSIS + portable under desktop-build/release/
+pnpm electron:build:linux  # Linux AppImage
 ```
 
-- **Artifacts:** `release/` contains the **NSIS setup** (`.exe` installer) and a **portable** `.exe`. Upload the installer to **[GitHub Releases](https://docs.github.com/repositories/releasing-projects-on-github/about-releases)** (or any HTTPS host) and link it from the site.
-- **Private GitHub repo:** release assets are not public; use a **separate public repo** only for release binaries, or host the file on object storage (S3, R2, etc.).
-- **Configuration:** For production, the build pipeline should write a project-root **`.env.local`** with `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `RESEND_API_KEY`, etc., **before** `electron:build`. An **`afterPack`** hook copies that file into the bundle and flattens **pnpm** `node_modules` so the standalone server runs correctly. Optional per-machine override: `%AppData%\VentraPOS\.env.local` (see `electron/main.js`).
-- **Icon:** Windows targets use **`electron/build/app-icon.png`** (at least **256×256**).
+`scripts/desktop-stage.mjs` copies only `electron/` and a small package.json into `desktop-build/`, so
+electron-builder does not package the web app's dependencies.
+
+**Releases:** run the **Desktop app** workflow (Actions tab) or push a `desktop-v<version>` tag. It builds
+Windows and Linux, and publishes a GitHub release with `VentraPOS-Setup.exe` and `VentraPOS.AppImage`.
+Add `docs/releases/desktop-v<version>.md` first; it becomes the release notes. Rebuild only when
+`electron/` changes.
 
 ### Marketing site
 
 - **Landing hero:** primary CTA **“Use Web”** (dashboard or signup); secondary **“Download Desktop App”** → `/download`.
-- **Download page (`/download`):** OS / architecture switcher (Windows, macOS, Linux — disabled until a URL is configured). Set public env vars so the primary button resolves:
+- **Download page (`/download`):** OS / architecture switcher. Windows and Linux link to the latest GitHub release by default; these public env vars override a link:
 
 | Variable | Purpose |
 |----------|---------|

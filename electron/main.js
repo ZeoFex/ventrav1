@@ -1,12 +1,10 @@
 const { app, BrowserWindow, ipcMain, Menu, shell } = require("electron");
 const path = require("path");
 const fs = require("fs");
-const { spawn } = require("child_process");
-const net = require("net");
 
 // ── Single-instance lock ───────────────────────────────────────────────
 // Must run before anything else. A second launch focuses the existing
-// window rather than racing to spawn another server on PORT 3456.
+// window rather than opening a second one.
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();
@@ -20,55 +18,23 @@ app.commandLine.appendSwitch("disable-background-timer-throttling");
 app.commandLine.appendSwitch("disable-renderer-backgrounding");
 app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
 
-// ── Paths ──────────────────────────────────────────────────────────────
+// ── Where the app comes from ───────────────────────────────────────────
+// The desktop app is a window onto the live VentraPOS site, so every
+// download always runs the newest version and the installer holds no
+// server passwords or keys. Offline work is handled by the site itself
+// (service worker + saved sales that sync later).
 const isDev = !app.isPackaged;
-const ROOT = isDev
-  ? path.resolve(__dirname, "..")
-  : path.join(process.resourcesPath, "app");
-
-const STANDALONE = path.join(ROOT, ".next", "standalone");
-const PORT = 3456; // Use a different port to avoid clashing with dev server
+const APP_URL = (
+  process.env.VENTRA_DESKTOP_URL ||
+  (isDev ? "http://localhost:3000" : "https://www.ventrapos.com")
+).replace(/\/+$/, "");
+const APP_ORIGIN = new URL(APP_URL).origin;
 
 const ICON_PATH = path.join(__dirname, "build", "icon.ico");
 const SPLASH_HTML = path.join(__dirname, "splash.html");
-
-// ── Env vars for standalone server ─────────────────────────────────────
-function parseDotEnvFile(filePath) {
-  if (!fs.existsSync(filePath)) return;
-  const text = fs.readFileSync(filePath, "utf8");
-  for (const line of text.split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eqIdx = trimmed.indexOf("=");
-    if (eqIdx === -1) continue;
-    const key = trimmed.slice(0, eqIdx).trim();
-    let val = trimmed.slice(eqIdx + 1).trim();
-    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-      val = val.slice(1, -1);
-    }
-    process.env[key] = val;
-  }
-}
-
-function loadEnv() {
-  if (isDev) {
-    return;
-  }
-
-  try {
-    // Production values baked in at build time (CI writes .env.local before packaging).
-    // Normal users never edit this.
-    parseDotEnvFile(path.join(ROOT, ".env.local"));
-    // Optional override for IT / debugging only (same keys as .env.local).
-    parseDotEnvFile(path.join(app.getPath("userData"), ".env.local"));
-  } catch {
-    /* env may be set entirely by the OS or parent process */
-  }
-}
+const OFFLINE_HTML = path.join(__dirname, "offline.html");
 
 // ── Logging ────────────────────────────────────────────────────────────
-// A single append-mode stream is massively cheaper than fs.writeFileSync
-// per log line — sync writes hurt cold-start latency on Windows.
 let logStream = null;
 function getLogStream() {
   if (logStream || isDev) return logStream;
@@ -85,93 +51,6 @@ function debugLog(msg) {
   console.log(msg);
   const stream = getLogStream();
   if (stream) stream.write(msg + "\n");
-}
-
-// ── Server management ──────────────────────────────────────────────────
-let serverProcess = null;
-
-function startNextServer() {
-  return new Promise((resolve, reject) => {
-    if (isDev) {
-      // In dev, assume `pnpm dev` is already running on port 3000
-      resolve(3000);
-      return;
-    }
-
-    const serverEntry = path.join(STANDALONE, "server.js");
-    const env = {
-      ...process.env,
-      PORT: String(PORT),
-      HOSTNAME: "localhost",
-      NODE_ENV: "production",
-      ELECTRON_RUN_AS_NODE: "1",
-    };
-
-    debugLog("--- RUN INFO ---");
-    const bundledEnv = path.join(ROOT, ".env.local");
-    const userEnv = path.join(app.getPath("userData"), ".env.local");
-    debugLog(`[debug] Bundled env (release): ${bundledEnv} exists=${fs.existsSync(bundledEnv)}`);
-    debugLog(`[debug] User override (optional): ${userEnv} exists=${fs.existsSync(userEnv)}`);
-    debugLog(`[debug] Server entry: ${serverEntry}`);
-    debugLog(`[debug] Exists server? ${fs.existsSync(serverEntry)}`);
-
-    serverProcess = spawn(process.execPath, [serverEntry], {
-      cwd: STANDALONE,
-      env,
-      stdio: "pipe",
-      // Suppresses a transient cmd.exe window flash on Windows.
-      windowsHide: true,
-    });
-
-    let settled = false;
-    const settleResolve = (port) => {
-      if (settled) return;
-      settled = true;
-      clearInterval(interval);
-      resolve(port);
-    };
-    const settleReject = (err) => {
-      if (settled) return;
-      settled = true;
-      clearInterval(interval);
-      reject(err);
-    };
-
-    serverProcess.stdout.on("data", (data) => {
-      const msg = data.toString();
-      debugLog("[next] " + msg);
-      if (msg.includes("Ready") || msg.includes("started") || msg.includes("localhost")) {
-        settleResolve(PORT);
-      }
-    });
-
-    serverProcess.stderr.on("data", (data) => {
-      debugLog("[next:err] " + data.toString());
-    });
-
-    serverProcess.on("error", (err) => {
-      debugLog(`[next:spawn-error] ${err.message}`);
-      settleReject(err);
-    });
-
-    serverProcess.on("exit", (code) => {
-      debugLog(`[next] server exited with code ${code}`);
-      if (code !== 0 && code !== null) {
-        settleReject(new Error(`Server exited with code ${code}`));
-      }
-    });
-
-    // Fallback: poll the port. 100ms keeps the median attach delay tight.
-    const interval = setInterval(() => {
-      const sock = new net.Socket();
-      sock
-        .connect(PORT, "localhost", () => {
-          sock.destroy();
-          settleResolve(PORT);
-        })
-        .on("error", () => sock.destroy());
-    }, 100);
-  });
 }
 
 // ── Splash window ──────────────────────────────────────────────────────
@@ -252,7 +131,7 @@ function buildMenu() {
         {
           label: "Settings",
           accelerator: "CmdOrCtrl+,",
-          click: () => mainWindow?.webContents.loadURL(mainWindow.webContents.getURL().replace(/\/[^/]*$/, "/settings")),
+          click: () => navigateTo("/dashboard/settings"),
         },
         { type: "separator" },
         { label: "Quit VentraPOS", accelerator: "CmdOrCtrl+Q", role: "quit" },
@@ -404,7 +283,7 @@ function navigateTo(route) {
   if (!mainWindow) return;
   const currentUrl = mainWindow.webContents.getURL();
   try {
-    const base = new URL(currentUrl).origin;
+    const base = isAppUrl(currentUrl) ? new URL(currentUrl).origin : APP_URL;
     mainWindow.webContents.loadURL(`${base}${route}`);
   } catch {
     // fallback
@@ -440,42 +319,47 @@ function createMainWindow() {
     mainWindow.focus();
   });
 
+  // Links to other sites open in the normal browser; VentraPOS pages stay here.
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (isAppUrl(url)) return { action: "allow" };
+    if (/^https?:/i.test(url)) shell.openExternal(url);
+    return { action: "deny" };
+  });
+
+  // No internet and nothing saved yet: show a friendly offline page that
+  // retries by itself, instead of a blank window.
+  mainWindow.webContents.on("did-fail-load", (_e, code, desc, url, isMainFrame) => {
+    if (!isMainFrame || code === -3 /* aborted by a redirect */) return;
+    debugLog(`[load] failed ${code} ${desc} ${url}`);
+    const target = isAppUrl(url) ? url : `${APP_URL}/dashboard`;
+    mainWindow?.loadFile(OFFLINE_HTML, { query: { to: target } }).catch(() => {});
+    closeSplashWindow();
+    mainWindow?.show();
+  });
+
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
 }
 
-async function boot() {
-  loadEnv();
-  createSplashWindow();
-  setSplashStatus("Loading settings…");
-
-  // Construct the heavy BrowserWindow in parallel with server startup.
-  // The window renders blank until we hand it a URL, but GPU/preload/IPC
-  // wiring all happen concurrently with the Next.js boot.
-  createMainWindow();
-
-  setSplashStatus("Starting local server…");
-
+function isAppUrl(url) {
   try {
-    const port = await startNextServer();
-    setSplashStatus("Almost ready…");
-    // Skip the landing page - go straight to dashboard.
-    // The proxy middleware redirects to /login if no auth cookie exists.
-    await mainWindow.loadURL(`http://localhost:${port}/dashboard`);
-  } catch (err) {
-    closeSplashWindow();
-    const { dialog } = require("electron");
-    dialog.showErrorBox(
-      "Failed to Start VentraPOS",
-      [
-        "The app could not start. Download the latest version from ventrapos.com, or contact support if this keeps happening.",
-        "",
-        `Details: ${err.message}`,
-      ].join("\n")
-    );
-    app.quit();
+    return new URL(url).origin === APP_ORIGIN;
+  } catch {
+    return false;
   }
+}
+
+async function boot() {
+  createSplashWindow();
+  setSplashStatus("Connecting to VentraPOS…");
+  createMainWindow();
+  debugLog(`[boot] v${app.getVersion()} -> ${APP_URL}`);
+  // Go straight to the dashboard; the site sends signed-out users to /login.
+  mainWindow.loadURL(`${APP_URL}/dashboard`).catch((err) => {
+    // did-fail-load shows the offline page; just log here.
+    debugLog(`[boot] loadURL: ${err.message}`);
+  });
 }
 
 // ── IPC handlers (window controls) ─────────────────────────────────────
@@ -501,10 +385,6 @@ app.on("second-instance", () => {
 app.whenReady().then(boot);
 
 app.on("window-all-closed", () => {
-  if (serverProcess) {
-    serverProcess.kill();
-    serverProcess = null;
-  }
   if (logStream) {
     logStream.end();
     logStream = null;

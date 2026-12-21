@@ -12,6 +12,7 @@ import { emailVerifications } from "../db/schema/email-verifications";
 import { pendingSubscriptions } from "../db/schema/pending-subscriptions";
 import { subscriptionPayments } from "../db/schema/subscription-payments";
 import { normalizeStaffCode } from "@/server/billing/staff-code";
+import { SignupCodeError, resolveSignupCodes } from "@/server/referrals/signup-code";
 import { passwordResets } from "../db/schema/password-resets";
 import { auditLogs } from "../db/schema/audit-logs";
 import { hashPassword, verifyPassword } from "./password-service";
@@ -24,10 +25,7 @@ import { PREMIUM_TRIAL_DAYS, type PlanId, isPaidSelfServePlan, isValidPlanId } f
 import { cycleDays } from "@/server/billing/payment-math";
 import crypto from "crypto";
 import { resolveEmailLinkBaseUrl } from "../lib/app-url";
-import {
-    resolveReferrerBusinessIdFromCode,
-    ensureReferralCodeForBusiness,
-} from "@/server/referrals/referral-service";
+import { ensureReferralCodeForBusiness } from "@/server/referrals/referral-service";
 import { notifyShopCreated } from "@/server/platform/platform-notification-service";
 
 // ─── Types ──────────────────────────────────────────────────────
@@ -39,7 +37,7 @@ export interface SignupInput {
     password: string;
     plan: PlanId;
     phone?: string;
-    /** Optional referral code from ?ref= (referrer business). */
+    /** Optional referral typed at sign-up or from ?ref=: a staff code, a shop's referral code or a shop's phone number. */
     referralCode?: string;
     /** ZeoFex staff referral code (?staff= link) of the worker who brought this shop. */
     staffCode?: string;
@@ -123,12 +121,18 @@ export async function signup(input: SignupInput): Promise<SignupResult> {
     // 4. Generate business slug
     const slug = generateSlug(input.businessName);
 
-    let referredByBusinessId: string | null = null;
-    const rawRef = input.referralCode?.trim();
-    if (rawRef) {
-        referredByBusinessId =
-            await resolveReferrerBusinessIdFromCode(rawRef);
+    // Staff code, referring shop (code or phone number), or the company's own code.
+    let codes: Awaited<ReturnType<typeof resolveSignupCodes>>;
+    try {
+        codes = await resolveSignupCodes({
+            referralCode: input.referralCode,
+            staffCode: input.staffCode,
+        });
+    } catch (err) {
+        if (err instanceof SignupCodeError) throw new AuthError("INVALID_REFERRAL", err.message);
+        throw err;
     }
+    const referredByBusinessId = codes.referredByBusinessId;
 
     // 5. Transaction: create everything atomically
     const plan: PlanId = input.plan;
@@ -149,7 +153,7 @@ export async function signup(input: SignupInput): Promise<SignupResult> {
                 subscriptionStatus: "active",
                 currentPeriodEnd: trialEnd,
                 referredByBusinessId,
-                broughtByCode: normalizeStaffCode(input.staffCode),
+                broughtByCode: codes.broughtByCode,
             })
             .returning({ id: businesses.id });
 
@@ -996,6 +1000,7 @@ export type AuthErrorCode =
     | "SUPERADMIN_AUTH_DISABLED"
     | "BOOTSTRAP_CLOSED"
     | "NOT_FOUND"
+    | "INVALID_REFERRAL"
     | "WEAK_PASSWORD"
     | "CANNOT_DELETE_SELF"
     | "LAST_ADMIN";
