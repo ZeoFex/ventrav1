@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { extractDetailsFromReference, makeBillingReference } from "@/server/billing/billing-reference";
 import { cycleDays } from "@/server/billing/payment-math";
-import { BILLING_CYCLES, PLANS, PLAN_IDS, getCycleSaving, getPlanById, getPlanPrice } from "@/config/plans";
+import { BILLING_CYCLES, MAX_BRANCHES_BY_PLAN, PLANS, PLAN_IDS, getCycleSaving, getPlanById, getPlanPrice } from "@/config/plans";
 import { PLAN_FEATURE_ACCESS, PLAN_LIMITS, getMinimumPlan, getUpgradeFeatures } from "@/config/plan-feature-access";
 
 const BID = "6f1c2a3b-1234-4cde-8f00-0123456789ab";
@@ -40,16 +40,19 @@ describe("billing reference for every plan and cycle", () => {
 });
 
 describe("Shop plan features", () => {
-    it("has one branch, five staff and one terminal", () => {
-        expect(PLAN_LIMITS.shop).toEqual({ maxBranches: 1, maxStaff: 5, maxProducts: -1, maxTerminals: 1 });
+    it("has two branches, five staff and one terminal", () => {
+        expect(PLAN_LIMITS.shop).toEqual({ maxBranches: 2, maxStaff: 5, maxProducts: -1, maxTerminals: 1 });
+        expect(MAX_BRANCHES_BY_PLAN.shop).toBe(2);
+        expect(PLAN_FEATURE_ACCESS.shop.branches).toBe(true);
+        expect(getMinimumPlan("branches")).toBe("shop");
     });
     it("unlocks reports, barcodes, customers, suppliers, expenses and refunds", () => {
         for (const f of ["reports", "barcodes", "customers", "suppliers-list", "finance-expenses", "sales-refunds", "expiry-batch-tracking"]) {
             expect(PLAN_FEATURE_ACCESS.shop[f]).toBe(true);
         }
     });
-    it("keeps branches, register controls, approvals, audit logs and Zuri on Growth", () => {
-        for (const f of ["branches", "stock-transfers", "open-register", "cash-reconciliation", "approval-workflows", "audit-logs", "reports-z-report", "copilot"]) {
+    it("keeps stock transfers, register controls, approvals, audit logs and Zuri on Growth", () => {
+        for (const f of ["stock-transfers", "open-register", "cash-reconciliation", "approval-workflows", "audit-logs", "reports-z-report", "copilot"]) {
             expect(PLAN_FEATURE_ACCESS.shop[f]).toBe(false);
             expect(getMinimumPlan(f)).toBe("growth");
         }

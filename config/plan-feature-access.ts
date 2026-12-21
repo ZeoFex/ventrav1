@@ -12,7 +12,7 @@ export const COPILOT_FEATURE_ID = "copilot" as const;
 
 export const PLAN_LIMITS = {
   starter: { maxBranches: 1, maxStaff: 2, maxProducts: 500, maxTerminals: 1 },
-  shop: { maxBranches: 1, maxStaff: 5, maxProducts: -1, maxTerminals: 1 },
+  shop: { maxBranches: 2, maxStaff: 5, maxProducts: -1, maxTerminals: 1 },
   growth: { maxBranches: 5, maxStaff: -1, maxProducts: -1, maxTerminals: -1 },
   pro: { maxBranches: 5, maxStaff: -1, maxProducts: -1, maxTerminals: -1 },
 } as const;
@@ -84,7 +84,7 @@ export const PLAN_FEATURE_ACCESS: Record<PlanId, Record<string, boolean>> = {
     "finance-expense-reports": true,
     "finance-reminders": true,
     "finance-profit-trends": true,
-    "branches": false, "branches-all": false,
+    "branches": true, "branches-all": true,
     "reports": true, "reports-sales-summary": true,
     "reports-product-report": true,
     "reports-inventory-valuation": true, "reports-taxes": true,
