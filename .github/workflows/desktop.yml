@@ -43,24 +43,19 @@ jobs:
           node-version: "20"
 
       # Only Electron and its builder are needed: the app itself is the live site.
-      - name: Install Electron tools
+      - name: Stage the desktop app and install Electron tools
         shell: bash
-        run: |
-          EV=$(node -p "require('./package.json').devDependencies.electron")
-          BV=$(node -p "require('./package.json').devDependencies['electron-builder']")
-          mkdir -p /tmp/eb && cd /tmp/eb && npm init -y >/dev/null
-          npm install --no-audit --no-fund "electron@$EV" "electron-builder@$BV"
-          echo "/tmp/eb/node_modules/.bin" >> "$GITHUB_PATH"
-          echo "ELECTRON_VERSION=$(node -p "require('/tmp/eb/node_modules/electron/package.json').version")" >> "$GITHUB_ENV"
-
-      - name: Build installers
-        shell: bash
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
           node scripts/desktop-stage.mjs
           cd desktop-build
-          electron-builder --projectDir . ${{ matrix.target }} --publish never -c.electronVersion="$ELECTRON_VERSION"
+          npm install --no-audit --no-fund
+
+      - name: Build installers
+        shell: bash
+        working-directory: desktop-build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --projectDir . ${{ matrix.target }} --publish never
 
       - name: Add fixed-name copies for the Download page
         shell: bash
