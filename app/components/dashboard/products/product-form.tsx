@@ -486,6 +486,8 @@ export function ProductForm({
       } else {
         // Offline: save to IndexedDB + queue for sync
         const { addToSyncQueue, cacheProduct } = await import("@/app/lib/offline/offline-db");
+        const { assertOfflineAllowed } = await import("@/app/lib/offline/offline-window");
+        assertOfflineAllowed();
         const { nanoid } = await import("nanoid");
         const offlineId = `offline-${nanoid(10)}`;
 

@@ -32,6 +32,8 @@ function SignupViewContent() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  /** Staff code, shop referral code or shop phone number (optional). */
+  const [referral, setReferral] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -67,6 +69,16 @@ function SignupViewContent() {
     const ref = searchParams.get("ref")?.trim();
     if (!ref) return;
     document.cookie = `${REFERRAL_COOKIE_NAME}=${encodeURIComponent(ref)};path=/;max-age=${REFERRAL_COOKIE_MAX_AGE_SEC};SameSite=Lax`;
+  }, [searchParams]);
+
+  // Fill the referral box from a ?ref= / ?staff= link, or one saved earlier.
+  useEffect(() => {
+    const fromLink =
+      searchParams.get("ref")?.trim() ||
+      searchParams.get("staff")?.trim() ||
+      readCookie(REFERRAL_COOKIE_NAME) ||
+      readCookie(STAFF_COOKIE);
+    if (fromLink) setReferral((cur) => cur || fromLink);
   }, [searchParams]);
 
   // ?staff=ZF-AMA-7Q2: the ZeoFex worker who brought this shop (kept if the owner signs up later).
@@ -159,7 +171,7 @@ function SignupViewContent() {
           phone: phone.trim() || undefined,
           password,
           plan: selectedPlan,
-          referralCode: searchParams.get("ref")?.trim() || undefined,
+          referralCode: referral.trim() || undefined,
           staffCode: searchParams.get("staff")?.trim() || readCookie(STAFF_COOKIE) || undefined,
           otpChannel,
         }),
@@ -326,6 +338,8 @@ function SignupViewContent() {
             selectedPlan={selectedPlan}
             otpChannel={otpChannel}
             setOtpChannel={setOtpChannel}
+            referral={referral}
+            setReferral={setReferral}
           />
         </section>
 

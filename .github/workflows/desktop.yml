@@ -1,0 +1,98 @@
+name: Desktop app
+
+# Builds the VentraPOS desktop installers and publishes them as a GitHub
+# release. The Download page links to /releases/latest/download/<name>, so a
+# new release is live for every shop as soon as this finishes.
+#
+# The desktop app opens the live site (www.ventrapos.com), so the installers
+# contain no server settings, passwords or keys, and only need rebuilding
+# when electron/ changes.
+#
+# Run by hand from the Actions tab, or push a tag like desktop-v0.2.2.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["desktop-v*"]
+  # Check the build (no release) when the desktop files change.
+  pull_request:
+    paths:
+      - "electron/**"
+      - "electron-builder.json"
+      - "scripts/desktop-stage.mjs"
+      - ".github/workflows/desktop.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: ubuntu-latest
+            target: --linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # Only Electron and its builder are needed: the app itself is the live site.
+      - name: Stage the desktop app and install Electron tools
+        shell: bash
+        run: |
+          node scripts/desktop-stage.mjs
+          cd desktop-build
+          npm install --no-audit --no-fund
+
+      - name: Build installers
+        shell: bash
+        working-directory: desktop-build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --projectDir . ${{ matrix.target }} --publish never
+
+      - name: Add fixed-name copies for the Download page
+        shell: bash
+        run: |
+          V=$(node -p "require('./package.json').version")
+          cd desktop-build/release
+          [ -f "VentraPOS-Setup-$V.exe" ] && cp "VentraPOS-Setup-$V.exe" VentraPOS-Setup.exe
+          [ -f "VentraPOS-$V.AppImage" ] && cp "VentraPOS-$V.AppImage" VentraPOS.AppImage
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop-build/release/*.exe
+            desktop-build/release/*.AppImage
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/desktop-v'))
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Read version
+        run: echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-v${{ env.VERSION }}
+          name: VentraPOS Desktop v${{ env.VERSION }}
+          body_path: docs/releases/desktop-v${{ env.VERSION }}.md
+          make_latest: "true"
+          files: dist/*
