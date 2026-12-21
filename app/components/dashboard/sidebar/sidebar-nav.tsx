@@ -206,7 +206,7 @@ export function SidebarNav({
                       if (!hasAccess) return;
                       toggle(item.id);
                     }}
-                    className={`tap-target flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-[14px] font-medium text-left ${rowActive ? accent : "text-inherit"
+                    className={`tap-target flex min-w-0 flex-1 items-center gap-3 px-3 py-1.5 text-[14px] font-medium text-left ${rowActive ? accent : "text-inherit"
                       } ${!hasAccess ? "pointer-events-none" : ""}`}
                     aria-disabled={!hasAccess}
                   >
@@ -232,7 +232,7 @@ export function SidebarNav({
                         import("@/app/lib/swr-utils").then(m => m.prefetchDashboardData("/api/dashboard/home"));
                       }
                     }}
-                    className={`tap-target flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-[14px] font-medium ${rowActive ? accent : "text-inherit"
+                    className={`tap-target flex min-w-0 flex-1 items-center gap-3 px-3 py-1.5 text-[14px] font-medium ${rowActive ? accent : "text-inherit"
                       } ${!hasAccess ? "pointer-events-none" : ""}`}
                     tabIndex={!hasAccess ? -1 : undefined}
                     aria-disabled={!hasAccess}

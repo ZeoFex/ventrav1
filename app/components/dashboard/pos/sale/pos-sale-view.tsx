@@ -1050,7 +1050,7 @@ function PosSaleViewInner() {
           <PosReceiptStep receiptData={activeReceipt} onNewSale={handleNewSale} />
         </div>
       ) : (
-        <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#F6F8F7] dark:bg-[#0a0a0a]">
+        <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#F5F5F5] dark:bg-[#0a0a0a]">
           <PosBarcodeScanPanel
             open={scanOpen}
             onClose={() => setScanOpen(false)}
@@ -1109,12 +1109,12 @@ function PosSaleViewInner() {
                     {[...Array(8)].map((_, i) => (
                       <div
                         key={i}
-                        className="h-[58px] border-b border-[#edf1ef] last:border-b-0 dark:border-white/[0.06]"
+                        className="h-[58px] border-b border-[#efefef] last:border-b-0 dark:border-white/[0.06]"
                       >
                         <div className="flex h-full items-center gap-2.5 px-0 sm:px-4">
-                          <div className="size-11 animate-pulse rounded-xl bg-[#edf1ef] dark:bg-muted" />
-                          <div className="h-4 flex-1 animate-pulse rounded bg-[#edf1ef] dark:bg-muted" />
-                          <div className="h-4 w-14 animate-pulse rounded bg-[#edf1ef] dark:bg-muted" />
+                          <div className="size-11 animate-pulse rounded-xl bg-[#efefef] dark:bg-muted" />
+                          <div className="h-4 flex-1 animate-pulse rounded bg-[#efefef] dark:bg-muted" />
+                          <div className="h-4 w-14 animate-pulse rounded bg-[#efefef] dark:bg-muted" />
                         </div>
                       </div>
                     ))}

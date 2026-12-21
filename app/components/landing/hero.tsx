@@ -18,7 +18,7 @@ const partners = [
 
 export function LandingHero({ isAuthenticated }: { isAuthenticated?: boolean }) {
   return (
-    <section className="relative overflow-hidden bg-background pb-16 pt-28 text-foreground md:pb-24 md:pt-32">
+    <section className="relative overflow-hidden bg-background pb-16 pt-12 text-foreground md:pb-24 md:pt-16">
       {/* Light: soft brand tint · Dark: neutral lift only (no green cast) */}
       <div
         aria-hidden

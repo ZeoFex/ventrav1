@@ -6,6 +6,7 @@ import { ThemeToggle } from "../theme-toggle";
 import { motion, AnimatePresence } from "motion/react";
 
 const NAV = [
+  { href: "/home", label: "Home" },
   { href: "/shop", label: "Shop" },
   { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
@@ -40,7 +41,7 @@ export function SiteHeader({ isAuthenticated, displayName }: { isAuthenticated?:
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] }}
-        className="pointer-events-auto w-full max-w-[min(100%,42rem)] md:max-w-4xl"
+        className="pointer-events-auto w-full max-w-[min(100%,42rem)] md:max-w-5xl"
       >
         <nav
           className="relative flex min-h-12 items-center gap-0.5 rounded-full border border-[#bfc9c3]/20 bg-[rgba(255,255,255,0.82)] px-1.5 py-1 shadow-[0_12px_40px_-8px_rgba(0,53,39,0.06),0_0_0_1px_rgba(255,255,255,0.7)_inset] backdrop-blur-xl backdrop-saturate-150 dark:border-white/[0.1] dark:bg-[rgba(10,10,10,0.85)] dark:shadow-[0_12px_40px_-8px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.06)_inset] sm:min-h-[3.25rem] sm:gap-1 sm:px-2 sm:py-1.5 md:gap-2 md:px-3"

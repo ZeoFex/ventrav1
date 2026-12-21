@@ -1,7 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { verifyAccessToken } from "@/server/auth/token-service";
-import { SiteHeader } from "@/app/components/landing/site-header";
 import { SiteFooter } from "@/app/components/landing/site-footer";
 import { SuperadminDocsClient } from "./superadmin-docs-client";
 
@@ -12,25 +9,10 @@ export const metadata: Metadata = {
     robots: { index: false, follow: false },
 };
 
-export default async function SuperadminDocsPage() {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("__ventra_at")?.value;
-    let userFirstName = "";
-    let isAuthenticated = false;
-    if (token) {
-        try {
-            const payload = await verifyAccessToken(token);
-            userFirstName = payload.name;
-            isAuthenticated = true;
-        } catch {
-            /* invalid */
-        }
-    }
-
+export default function SuperadminDocsPage() {
     return (
         <div className="flex min-h-full flex-1 flex-col">
-            <SiteHeader isAuthenticated={isAuthenticated} displayName={userFirstName} />
-            <main className="flex-1 pt-24">
+            <main className="flex-1 pt-8">
                 <SuperadminDocsClient />
             </main>
             <SiteFooter />

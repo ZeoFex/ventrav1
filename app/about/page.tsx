@@ -1,4 +1,3 @@
-import { SiteHeader } from "@/app/components/landing/site-header";
 import { SiteFooter } from "@/app/components/landing/site-footer";
 import {
   BarChart3,
@@ -200,10 +199,9 @@ function SectionHeading({
 export default function AboutPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
 
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border/40 pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-20 lg:pt-40 lg:pb-28">
+      <section className="relative overflow-hidden border-b border-border/40 pt-12 pb-12 sm:pt-14 sm:pb-16 md:pt-16 md:pb-20 lg:pt-20 lg:pb-28">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,#006c49_0%,transparent_40%)] opacity-[0.06] dark:opacity-20" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 xl:gap-16">

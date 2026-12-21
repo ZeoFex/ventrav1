@@ -5,6 +5,7 @@ import { useDashboardNav } from "./dashboard-nav-context";
 import { SidebarBrand } from "./sidebar/sidebar-brand";
 import { SidebarNav } from "./sidebar/sidebar-nav";
 import { CopilotSidebarTrigger } from "./copilot";
+import { ReportProblemButton } from "@/app/components/monitoring/report-problem-button";
 
 export function DashboardSidebarPanel({
   onNavigate,
@@ -45,14 +46,15 @@ export function DashboardSidebarPanel({
         />
       </div>
 
-      <div className="shrink-0 space-y-4 border-t border-border px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] dark:border-white/[0.06]">
+      <div className="shrink-0 space-y-2 border-t border-border px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] dark:border-white/[0.06]">
         <div
           className="w-full"
           data-tour-target="copilot-sidebar"
-          data-tour-mount="main"
+          data-tour-mount={tourMount}
         >
           <CopilotSidebarTrigger isCollapsed={isCollapsed} />
         </div>
+        <ReportProblemButton isCollapsed={isCollapsed} />
         <div className={`flex items-center gap-2 ${isCollapsed ? "flex-col" : "justify-between"}`}>
           <div className="flex flex-1 justify-center">
             <ThemeToggle />

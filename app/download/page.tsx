@@ -1,7 +1,4 @@
-import { SiteHeader } from "@/app/components/landing/site-header";
 import { SiteFooter } from "@/app/components/landing/site-footer";
-import { cookies } from "next/headers";
-import { verifyAccessToken } from "@/server/auth/token-service";
 import { Metadata } from "next";
 import { DownloadMatrix, DownloadPageContent } from "./download-page-content";
 // Single source of truth for the desktop app version. Bumping
@@ -34,30 +31,13 @@ function buildDownloadMatrix(): DownloadMatrix {
   };
 }
 
-export default async function DownloadPage() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("__ventra_at")?.value;
-
-  let userFirstName = "";
-  let isAuthenticated = false;
-
-  if (token) {
-    try {
-      const payload = await verifyAccessToken(token);
-      userFirstName = payload.name;
-      isAuthenticated = true;
-    } catch {
-      // invalid token
-    }
-  }
-
+export default function DownloadPage() {
   const downloadMatrix = buildDownloadMatrix();
   const appVersion = pkg.version;
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <SiteHeader isAuthenticated={isAuthenticated} displayName={userFirstName} />
-      <main className="flex-1 pt-20">
+      <main className="flex-1 pt-8">
         <DownloadPageContent downloadMatrix={downloadMatrix} appVersion={appVersion} />
       </main>
       <SiteFooter />

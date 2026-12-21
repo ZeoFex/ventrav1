@@ -1,51 +1,27 @@
-import { LandingHero } from "./components/landing/hero";
-import { ShopHere } from "./components/landing/shop-here";
-import { LandingFeatures } from "./components/landing/features";
-import { LandingAnalytics } from "./components/landing/analytics";
-import { LandingOrders } from "./components/landing/orders";
-import { LandingSecurity } from "./components/landing/security";
-import { LandingWalkthrough } from "./components/landing/walkthrough";
-import { LandingPricing } from "./components/landing/pricing";
-import { LandingFaq } from "./components/landing/faq";
-import { ReviewsSection } from "./components/landing/reviews-section";
-import { SiteHeader } from "./components/landing/site-header";
-import { SiteFooter } from "./components/landing/site-footer";
-
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { ModuleGateway } from "./components/landing/module-gateway";
 import { verifyAccessToken } from "@/server/auth/token-service";
 
-export default async function Home() {
+export const metadata: Metadata = {
+  title: "Modules",
+  description:
+    "Choose a VentraPOS module. Shop tools ask you to sign in. Prices open the packages, and features open what each plan includes.",
+};
+
+export default async function GatewayPage() {
   const cookieStore = await cookies();
   const token = (await cookieStore).get("__ventra_at")?.value;
 
-  let userFirstName = "";
   let isAuthenticated = false;
-
   if (token) {
     try {
-      const payload = await verifyAccessToken(token);
-      userFirstName = payload.name;
+      await verifyAccessToken(token);
       isAuthenticated = true;
     } catch {
       // invalid token
     }
   }
 
-  return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <SiteHeader isAuthenticated={isAuthenticated} displayName={userFirstName} />
-      <LandingHero isAuthenticated={isAuthenticated} />
-      <ShopHere />
-      <LandingFeatures />
-      <LandingAnalytics />
-      <LandingOrders />
-      <LandingSecurity />
-      <LandingWalkthrough />
-      <LandingPricing />
-      <ReviewsSection page="home" />
-      <LandingFaq />
-      <SiteFooter />
-      
-    </div>
-  );
+  return <ModuleGateway isAuthenticated={isAuthenticated} />;
 }

@@ -1,4 +1,3 @@
-import { SiteHeader } from "@/app/components/landing/site-header";
 import { SiteFooter } from "@/app/components/landing/site-footer";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -73,10 +72,9 @@ const applySteps = [
 export default function CareersPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <SiteHeader />
 
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border/40 pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-20 lg:pt-36 lg:pb-24">
+      <section className="relative overflow-hidden border-b border-border/40 pt-12 pb-12 sm:pt-14 sm:pb-16 md:pt-16 md:pb-20 lg:pt-20 lg:pb-24">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,#006c49_0%,transparent_40%)] opacity-[0.06] dark:opacity-20" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#006c49]/25 bg-[#003527]/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#006c49] dark:border-[#006c49]/20 dark:bg-[#003527]/30 dark:text-[#6ffbbe] sm:mb-6 sm:px-4 sm:py-1.5 sm:text-xs">

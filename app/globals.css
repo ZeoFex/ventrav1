@@ -6,30 +6,30 @@
 
 :root {
   color-scheme: light;
-  /* Soft sage canvas — avoids fluorescent white glare */
-  --background: oklch(0.962 0.01 148);
-  --foreground: oklch(0.26 0.025 150);
-  --muted-foreground: oklch(0.44 0.02 150);
-  --surface-elevated: oklch(0.945 0.012 148);
-  --surface-card: oklch(0.988 0.005 148);
-  --secondary-cta: oklch(0.92 0.012 148);
-  --secondary-cta-hover: oklch(0.89 0.014 148);
-  --border-subtle: oklch(0.78 0.02 148 / 0.45);
-  --hero-fade: oklch(0.968 0.01 148);
-  --card: oklch(0.988 0.005 148);
-  --card-foreground: oklch(0.26 0.025 150);
-  --popover: oklch(0.992 0.004 148);
-  --popover-foreground: oklch(0.26 0.025 150);
+  /* Clean white canvas, neutral grays; green only on intentional accents */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.205 0 0);
+  --muted-foreground: oklch(0.46 0 0);
+  --surface-elevated: oklch(0.97 0 0);
+  --surface-card: oklch(1 0 0);
+  --secondary-cta: oklch(0.95 0 0);
+  --secondary-cta-hover: oklch(0.92 0 0);
+  --border-subtle: oklch(0.8 0 0 / 0.45);
+  --hero-fade: oklch(1 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.94 0.012 148);
-  --secondary-foreground: oklch(0.26 0.025 150);
-  --muted: oklch(0.94 0.012 148);
-  --accent: oklch(0.94 0.014 148);
-  --accent-foreground: oklch(0.26 0.025 150);
+  --secondary: oklch(0.96 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.96 0 0);
+  --accent: oklch(0.96 0 0);
+  --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.55 0.2 27);
-  --border: oklch(0.84 0.018 148);
-  --input: oklch(0.82 0.02 148);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.88 0 0);
   --ring: oklch(0.48 0.09 155);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
@@ -37,13 +37,13 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.975 0.008 148);
-  --sidebar-foreground: oklch(0.26 0.025 150);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.205 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.94 0.012 148);
-  --sidebar-accent-foreground: oklch(0.26 0.025 150);
-  --sidebar-border: oklch(0.86 0.016 148);
+  --sidebar-accent: oklch(0.96 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.91 0 0);
   --sidebar-ring: oklch(0.48 0.09 155);
 }
 
@@ -466,14 +466,14 @@ input:disabled,
   }
 }
 
-/* Light mode: readable contrast, softer paper surfaces, no harsh white glare */
+/* Light mode: white surfaces, neutral borders, readable contrast */
 html:not(.dark) ::selection {
   background: oklch(0.88 0.05 155);
   color: oklch(0.24 0.03 155);
 }
 
 html:not(.dark) ::placeholder {
-  color: oklch(0.52 0.018 150);
+  color: oklch(0.55 0 0);
   opacity: 1;
 }
 
@@ -496,15 +496,15 @@ html:not(.dark) .border-\[\#e5e7eb\] {
 }
 
 html:not(.dark) .border-\[\#bfc9c3\]\/15 {
-  border-color: color-mix(in oklab, oklch(0.62 0.03 148) 32%, transparent);
+  border-color: color-mix(in oklab, oklch(0.62 0 0) 32%, transparent);
 }
 
 html:not(.dark) .border-\[\#bfc9c3\]\/20 {
-  border-color: color-mix(in oklab, oklch(0.62 0.03 148) 40%, transparent);
+  border-color: color-mix(in oklab, oklch(0.62 0 0) 40%, transparent);
 }
 
 html:not(.dark) .border-\[\#bfc9c3\]\/25 {
-  border-color: color-mix(in oklab, oklch(0.62 0.03 148) 48%, transparent);
+  border-color: color-mix(in oklab, oklch(0.62 0 0) 48%, transparent);
 }
 @media print { .dashboard-sidebar, nav, header, button, .no-print, [role='button'], .breadcrumb, aside { display: none !important; } body { background: white !important; color: black !important; margin: 0 !important; } main, .print-container { margin: 0 !important; width: 100% !important; border: none !important; } table { width: 100% !important; border-collapse: collapse !important; } th, td { border-bottom: 1px solid #ddd !important; } }
 

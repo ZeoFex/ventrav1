@@ -90,8 +90,7 @@ export async function proxy(request: NextRequest) {
 
     if (isProtectedPage && !token) {
         const loginUrl = new URL("/login", request.url);
-        // Optionally preserve the attempted URL to redirect back after login
-        // loginUrl.searchParams.set("from", pathname);
+        loginUrl.searchParams.set("next", pathname);
         return NextResponse.redirect(loginUrl);
     }
 

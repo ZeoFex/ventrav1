@@ -249,12 +249,9 @@ export function buildDashboardTourSteps(opts: BuildTourStepsOpts): DriveStep[] {
     });
   }
 
-  if (
-    !isMobileViewport &&
-    dashboardTourShowsCopilotEntry(user)
-  ) {
+  if (dashboardTourShowsCopilotEntry(user)) {
     steps.push({
-      element: `[data-tour-target="copilot-sidebar"][data-tour-mount="main"]`,
+      element: `[data-tour-target="copilot-sidebar"][data-tour-mount="${sidebarMount}"]`,
       popover: {
         title: "Zuri assistant",
         description:
@@ -262,17 +259,12 @@ export function buildDashboardTourSteps(opts: BuildTourStepsOpts): DriveStep[] {
         side: "right",
         align: "center",
       },
-    });
-  } else if (isMobileViewport && dashboardTourShowsCopilotEntry(user)) {
-    steps.push({
-      element: `[data-tour-target="copilot-mobile"][data-tour-mount="main"]`,
-      popover: {
-        title: "Zuri on mobile",
-        description:
-          "Drag the Zuri icon anywhere on the screen, then tap it to open the chat. Growth and Pro only.",
-        side: "top",
-        align: "end",
-      },
+      onHighlightStarted: isMobileViewport
+        ? (_el, _s, { driver }) => {
+            openMobileNav();
+            requestAnimationFrame(() => driver.refresh());
+          }
+        : undefined,
     });
   }
 

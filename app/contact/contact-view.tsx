@@ -7,7 +7,6 @@ import {
   Clock,
   Send,
 } from "lucide-react";
-import { SiteHeader } from "../components/landing/site-header";
 import { SiteFooter } from "../components/landing/site-footer";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -57,8 +56,7 @@ export function ContactView() {
 
   return (
 <div className="flex min-h-screen flex-col bg-background"> 
-    <SiteHeader />
-    <section className="relative overflow-hidden bg-background py-24 text-foreground">
+    <section className="relative overflow-hidden bg-background pt-12 pb-24 text-foreground">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {/* HEADER */}

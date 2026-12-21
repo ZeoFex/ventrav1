@@ -8,6 +8,7 @@ import { LoginForm, type CustomerAccountMode, type LoginType } from "./login-for
 import { StaffLoginOtpForm } from "./staff-login-otp-form";
 import { SignupOtpForm } from "@/app/components/auth/signup/signup-otp-form";
 import { toast } from "sonner";
+import { isSafeNextPath } from "@/app/components/landing/module-gateway-config";
 
 const SPLIT_IMAGE_LIGHT = "/landing/order-light.png";
 const SPLIT_IMAGE_DARK = "/landing/order-pos.png";
@@ -71,6 +72,10 @@ export function LoginView({
 
   function customerDestination() {
     return nextPath === "/shop" ? "/shop" : "/customer";
+  }
+
+  function shopDestination(fallback: string) {
+    return isSafeNextPath(nextPath) ? nextPath : fallback;
   }
 
   async function handleCustomerSubmit(e: React.FormEvent) {
@@ -190,7 +195,7 @@ export function LoginView({
       });
 
       const onboardingDone = data?.user?.onboardingCompleted !== false;
-      router.push(onboardingDone ? "/dashboard" : "/onboarding");
+      router.push(onboardingDone ? shopDestination("/dashboard") : "/onboarding");
     } catch {
       setApiError(
         "Could not reach the sign-in API. If you're running locally, check .env.local and restart the dev server.",
@@ -238,7 +243,7 @@ export function LoginView({
         return;
       }
       toast.success("Account verified", { description: "You are now signed in" });
-      router.push(data?.user?.onboardingCompleted ? "/dashboard" : "/onboarding");
+      router.push(data?.user?.onboardingCompleted ? shopDestination("/dashboard") : "/onboarding");
     } catch {
       setApiError("Network error. Please check your connection.");
     } finally {
@@ -330,7 +335,7 @@ export function LoginView({
         description: "Signed in as staff",
       });
 
-      router.push("/dashboard");
+      router.push(shopDestination("/dashboard"));
     } catch {
       setApiError("Network error. Please check your connection.");
     } finally {

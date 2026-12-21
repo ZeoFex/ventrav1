@@ -21,8 +21,8 @@ const toBase64 = (f: File) =>
         r.readAsDataURL(f);
     });
 
-/** "Report a problem": the shop describes what went wrong (optionally with a screenshot) and the VentraPOS team is told at once. */
-export function ReportProblemButton() {
+/** "Report a problem" (in the sidebar footer): the shop describes what went wrong (optionally with a screenshot) and the VentraPOS team is told at once. */
+export function ReportProblemButton({ isCollapsed = false }: { isCollapsed?: boolean }) {
     const [open, setOpen] = useState(false);
     const [topic, setTopic] = useState("broken");
     const [note, setNote] = useState("");
@@ -58,9 +58,12 @@ export function ReportProblemButton() {
             <DialogTrigger asChild>
                 <button
                     type="button"
-                    className="fixed bottom-20 left-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-border bg-background/95 px-3 py-2 text-xs font-medium text-foreground shadow-md backdrop-blur hover:bg-muted md:bottom-4"
+                    aria-label="Report a problem"
+                    title="Report a problem"
+                    className={`tap-target flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-[#006c49] dark:hover:text-[#6ffbbe] ${isCollapsed ? "justify-center" : ""}`}
                 >
-                    <LifeBuoy className="size-4 text-[#006c49]" /> Report a problem
+                    <LifeBuoy className="size-5 shrink-0 text-[#006c49] dark:text-[#6ffbbe]" aria-hidden />
+                    {!isCollapsed ? <span className="truncate">Report a problem</span> : null}
                 </button>
             </DialogTrigger>
             <DialogContent>

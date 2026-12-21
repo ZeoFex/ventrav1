@@ -1,6 +1,5 @@
 "use client";
 
-import { SiteHeader } from "../components/landing/site-header";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { SiteFooter } from "../components/landing/site-footer";
@@ -38,9 +37,8 @@ const BlogPost = [
 export function BlogView() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SiteHeader />
 
-      <section className="relative overflow-hidden py-24">
+      <section className="relative overflow-hidden pt-12 pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
           {/* HEADER */}

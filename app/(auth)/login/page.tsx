@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LoginView } from "@/app/components/auth/login";
+import { isSafeNextPath } from "@/app/components/landing/module-gateway-config";
 
 export const metadata: Metadata = {
   title: "Sign In",
@@ -23,7 +24,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         params.as === "customer" || params.as === "staff" ? params.as : "owner"
       }
       startCreating={params.as === "customer" && params.create === "1"}
-      nextPath={params.next === "/shop" ? "/shop" : ""}
+      nextPath={isSafeNextPath(params.next) ? params.next! : ""}
     />
   );
 }
