@@ -13,6 +13,13 @@ on:
   workflow_dispatch:
   push:
     tags: ["desktop-v*"]
+  # Check the build (no release) when the desktop files change.
+  pull_request:
+    paths:
+      - "electron/**"
+      - "electron-builder.json"
+      - "scripts/desktop-stage.mjs"
+      - ".github/workflows/desktop.yml"
 
 permissions:
   contents: write
@@ -75,7 +82,7 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/desktop-v')
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/desktop-v'))
     steps:
       - uses: actions/checkout@v4
 
