@@ -33,7 +33,7 @@ export function SettingsNotificationsView() {
                         </div>
                         <div>
                             <h3 className="font-semibold text-foreground">Email Notifications</h3>
-                            <p className="text-[12px] text-muted-foreground">Sent to admin@ventrapos.com</p>
+                            <p className="text-[12px] text-muted-foreground">Sent to your account email</p>
                         </div>
                     </div>
 

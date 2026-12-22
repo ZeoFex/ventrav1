@@ -1,3 +1,4 @@
+import { BILLING_EMAIL, SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 import { CYCLE_LABELS, type BillingCycle } from "@/config/plans";
 import { Resend } from "resend";
 import { env } from "../config/env";
@@ -16,6 +17,7 @@ export async function sendOtpEmail({ to, firstName, code, verificationLink }: Se
   try {
     const { data, error } = await resend.emails.send({
       from: getResendFromEmail(),
+      replyTo: SUPPORT_EMAIL,
       to: [to],
       subject: "Your VentraPOS Verification Code",
       html: `
@@ -53,6 +55,9 @@ export async function sendOtpEmail({ to, firstName, code, verificationLink }: Se
           <p style="color: #6b7280; font-size: 14px; margin-top: 32px;">
             This code will expire in 10 minutes. If you didn't request this, please ignore this email.
           </p>
+          <p style="color: #6b7280; font-size: 14px; margin-top: 16px;">
+            Need help? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}" style="color: #006c49;">${SUPPORT_EMAIL}</a>.
+          </p>
         </div>
       `,
     });
@@ -80,6 +85,7 @@ export async function sendPasswordResetEmail({ to, firstName, resetLink }: SendP
   try {
     const { data, error } = await resend.emails.send({
       from: getResendFromEmail(), // replace in prod
+      replyTo: SUPPORT_EMAIL,
       to: [to],
       subject: "Reset your VentraPOS password",
       html: `
@@ -102,6 +108,9 @@ export async function sendPasswordResetEmail({ to, firstName, resetLink }: SendP
           </p>
           <p style="color: #6b7280; font-size: 14px; margin-top: 32px;">
             This link will expire in 15 minutes. If you didn't request a password reset, you can safely ignore this email.
+          </p>
+          <p style="color: #6b7280; font-size: 14px; margin-top: 16px;">
+            Need help? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}" style="color: #006c49;">${SUPPORT_EMAIL}</a>.
           </p>
         </div>
       `,
@@ -141,6 +150,7 @@ export async function sendSubscriptionEmail({
 
     const { data, error } = await resend.emails.send({
       from: getResendFromEmail(),
+      replyTo: BILLING_EMAIL,
       to: [to],
       subject,
       html: `
@@ -174,12 +184,16 @@ export async function sendSubscriptionEmail({
           </div>
           
           <div style="text-align: center; margin-top: 40px;">
-            <a href="https://ventrapos.app/login" style="background-color: #003527; color: #ffffff; padding: 16px 32px; text-decoration: none; border-radius: 12px; font-weight: 600; display: inline-block; font-size: 16px;">
+            <a href="https://www.ventrapos.com/login" style="background-color: #003527; color: #ffffff; padding: 16px 32px; text-decoration: none; border-radius: 12px; font-weight: 600; display: inline-block; font-size: 16px;">
               Go to Dashboard
             </a>
           </div>
           
           <div style="margin-top: 60px; border-top: 1px solid #f3f4f6; pt: 32px; text-align: center;">
+            <p style="color: #9ca3af; font-size: 14px;">
+              Questions about this payment? Write to <a href="mailto:${BILLING_EMAIL}" style="color: #006c49;">${BILLING_EMAIL}</a>.<br>
+              Anything else: <a href="mailto:${SUPPORT_EMAIL}" style="color: #006c49;">${SUPPORT_EMAIL}</a>.
+            </p>
             <p style="color: #9ca3af; font-size: 14px;">
               &copy; 2026 VentraPOS. All rights reserved.<br>
               Modern Retail Operating System.
@@ -226,6 +240,7 @@ export async function sendBroadcastEmail({
 
     const { data, error } = await resend.emails.send({
       from: getResendFromEmail(),
+      replyTo: SUPPORT_EMAIL,
       to: recipients,
       subject,
       html: `
@@ -345,6 +360,7 @@ export async function sendBroadcastEmail({
       <div class="footer">
         ${footerNote ? `<p class="footer-text" style="color: #64748b; margin-bottom: 20px; font-weight: 500;">${footerNote}</p>` : ''}
         <p class="footer-text">
+          Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}" style="color: #006c49;">${SUPPORT_EMAIL}</a>.<br>
           &copy; 2026 VentraPOS. All rights reserved.<br>
           Modern Retail Operating System.
         </p>
@@ -456,6 +472,7 @@ export async function sendWeeklyReportEmail({
   try {
     const { data, error } = await resend.emails.send({
       from: getResendFromEmail("VentraPOS Reports"),
+      replyTo: SUPPORT_EMAIL,
       to: [to],
       subject: `Weekly Performance Report: ${businessName} (${reportDate})`,
       attachments: [
@@ -525,6 +542,7 @@ export async function sendWeeklyReportEmail({
       </div>
     </div>
     <div class="footer">
+      Questions about this report? Write to <a href="mailto:${SUPPORT_EMAIL}" style="color: #006c49;">${SUPPORT_EMAIL}</a>.<br>
       &copy; 2026 VentraPOS Reports. All rights reserved.<br>
       This is an automated performance audit.
     </div>

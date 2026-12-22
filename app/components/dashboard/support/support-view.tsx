@@ -1,4 +1,5 @@
 "use client";
+import { SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -92,12 +93,12 @@ export function SupportView({
                                 highlight
                             />
                             <ContactCard
-                                href="/contact"
+                                href={`mailto:${SUPPORT_EMAIL}`}
                                 icon={<Mail className="size-6" />}
                                 title="Email support"
-                                description="Use the contact form for traceable requests and attachments."
+                                description={`Write to ${SUPPORT_EMAIL}. Add screenshots if you can.`}
                                 status="Available"
-                                action="Send a message"
+                                action="Send an email"
                             />
                             <ContactCard
                                 icon={<Phone className="size-6" />}

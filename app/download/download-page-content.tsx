@@ -1,4 +1,5 @@
 "use client";
+import { SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -553,6 +554,11 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
         ) : null}
 
         <p className="mx-auto mt-12 max-w-2xl text-center text-sm text-muted-foreground">
+          Trouble installing? Email{" "}
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-[#006c49] underline-offset-4 hover:underline">
+            {SUPPORT_EMAIL}
+          </a>
+          .{" "}
           Need the browser version?{" "}
           <Link href="/pricing" className="font-medium text-[#006c49] underline-offset-4 hover:underline">
             Create an account

@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 import * as React from "react";
 
 export function PrivacyPolicyContent() {
@@ -48,7 +49,7 @@ export function PrivacyPolicyContent() {
         </p>
 
         <p className="pt-4 text-sm">
-          If you have questions about our Privacy Policy, please contact our Data Protection Officer at privacy@ventrapos.com.
+          If you have questions about our Privacy Policy, please contact our Data Protection Officer at {SUPPORT_EMAIL} (subject: Privacy).
         </p>
       </div>
     </div>
@@ -104,7 +105,7 @@ export function TermsOfServiceContent() {
         </p>
 
         <p className="pt-4 text-sm">
-          For legal inquiries regarding these terms, send an email to legal@ventrapos.com.
+          For legal inquiries regarding these terms, send an email to {SUPPORT_EMAIL} (subject: Legal).
         </p>
       </div>
     </div>

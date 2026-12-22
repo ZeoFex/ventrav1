@@ -1,4 +1,5 @@
 "use client";
+import { SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 
 import Link from "next/link";
 import { Facebook, Instagram, Linkedin, Twitter } from "lucide-react";
@@ -88,6 +89,12 @@ export function SiteFooter() {
                         />
                         <p className="mb-8 max-w-xs text-sm leading-relaxed text-muted-foreground">
                             The cloud-based POS dashboard app designed to help businesses efficiently manage sales, inventory, customers, and reporting in real-time.
+                        </p>
+                        <p className="-mt-4 mb-8 text-sm text-muted-foreground">
+                            Support:{" "}
+                            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-[#006c49] hover:underline dark:text-[#6ffbbe]">
+                                {SUPPORT_EMAIL}
+                            </a>
                         </p>
                         <div className="flex items-center gap-4">
                             <a href="#" className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest border border-border/40 text-muted-foreground transition-all hover:bg-[#6ffbbe]/10 hover:border-[#006c49]/30 hover:text-[#003527] dark:hover:text-[#6ffbbe]">
