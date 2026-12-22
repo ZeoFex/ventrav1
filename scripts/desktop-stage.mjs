@@ -26,7 +26,9 @@ writeFileSync(
       productName: "VentraPOS",
       version: pkg.version,
       description: pkg.description,
-      author: pkg.author,
+      // Shown as the publisher in Windows "Apps", the installer and Linux menus.
+      author: { name: "ZeoFex Technologies" },
+      homepage: "https://www.ventrapos.com",
       main: "electron/main.js",
       devDependencies: {
         electron: pkg.devDependencies.electron,

@@ -8,7 +8,7 @@ import pkg from "@/package.json";
 export const metadata: Metadata = {
   title: "Download",
   description:
-    "Download VentraPOS for Windows, macOS, or Linux — desktop app for your store.",
+    "Download VentraPOS for Windows, macOS or Linux, or add it to your iPhone or iPad home screen. Published by ZeoFex Technologies.",
 };
 
 /**
@@ -27,8 +27,10 @@ function buildDownloadMatrix(): DownloadMatrix {
       x86: process.env.NEXT_PUBLIC_WINDOWS_32_DESKTOP_DOWNLOAD_URL?.trim() || null,
     },
     macos: {
-      arm64: process.env.NEXT_PUBLIC_MACOS_ARM64_DESKTOP_DOWNLOAD_URL?.trim() || null,
-      intel: process.env.NEXT_PUBLIC_MACOS_X64_DESKTOP_DOWNLOAD_URL?.trim() || null,
+      arm64:
+        process.env.NEXT_PUBLIC_MACOS_ARM64_DESKTOP_DOWNLOAD_URL?.trim() || `${LATEST_RELEASE}/VentraPOS-mac-arm64.dmg`,
+      intel:
+        process.env.NEXT_PUBLIC_MACOS_X64_DESKTOP_DOWNLOAD_URL?.trim() || `${LATEST_RELEASE}/VentraPOS-mac-x64.dmg`,
     },
     linux: {
       x64:

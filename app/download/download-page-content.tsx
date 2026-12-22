@@ -343,13 +343,20 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
                   If Windows SmartScreen shows a warning, choose &quot;More info&quot; and then &quot;Run
                   anyway&quot; — common for new apps until the installer is code-signed.
                 </>
+              ) : os === "macos" ? (
+                <>
+                  The Mac app is not notarized by Apple yet. The first time, right-click VentraPOS in
+                  Applications and choose &quot;Open&quot;. If macOS still blocks it, open System Settings,
+                  then Privacy &amp; Security, and click &quot;Open Anyway&quot;.
+                </>
               ) : (
                 <>
-                  Only download installers from this official page or links we provide. If your browser
-                  warns about the file, verify the publisher before opening.
+                  Make the file runnable: right-click it, open Properties, and allow it to run as a program
+                  (or run <code>chmod +x VentraPOS.AppImage</code>). Then double-click it.
                 </>
               )}
             </p>
+            <p className="mt-3 text-xs text-muted-foreground">Publisher: ZeoFex Technologies</p>
           </div>
         </div>
 
@@ -360,7 +367,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
           {[
             "Download the installer from the button above.",
             "Run the file and follow the setup wizard.",
-            "Open VentraPOS and sign in with your VentraPOS account.",
+            "Open VentraPOS. It starts on the Modules page, which shows how everything fits together; sign in when you open a shop tool.",
           ].map((step, i) => (
             <li
               key={step}
@@ -373,6 +380,19 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             </li>
           ))}
         </ol>
+
+        <div className="mx-auto mt-12 max-w-2xl rounded-2xl border border-border/80 bg-surface-elevated/30 p-6">
+          <h3 className="font-semibold text-foreground">On iPhone or iPad</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Apple only allows apps from the App Store on iPhone and iPad, so there is no file to download. Install
+            VentraPOS from Safari instead: open{" "}
+            <Link href="/" className="font-medium text-[#006c49] underline-offset-4 hover:underline">
+              ventrapos.com
+            </Link>
+            , tap the Share button, then &quot;Add to Home Screen&quot;. It opens full screen like an app and keeps
+            working offline for up to 3 days.
+          </p>
+        </div>
 
         <p className="mx-auto mt-12 max-w-2xl text-center text-sm text-muted-foreground">
           Need the browser version?{" "}
