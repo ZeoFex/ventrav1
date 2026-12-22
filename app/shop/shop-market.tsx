@@ -39,6 +39,17 @@ import {
 } from "@/app/components/shop/storefront";
 import { preferenceGroups, preferenceSummary } from "@/app/shop/shop-preferences";
 import {
+  flushOrders,
+  isNetworkError,
+  loadCatalog,
+  loadShopper,
+  queueOrder,
+  queuedOrders,
+  saveCatalog,
+  saveShopper,
+} from "@/app/shop/shop-offline";
+import { getOfflineWindow, markOnline, OFFLINE_LIMIT_DAYS } from "@/app/lib/offline/offline-window";
+import {
   LOW_STOCK,
   SORT_LABELS,
   formatGhs,
@@ -66,7 +77,7 @@ type PlacedOrder = {
   conversationId: string;
 };
 
-type Step = "browse" | "cart" | "account" | "pay" | "done";
+type Step = "browse" | "cart" | "account" | "pay" | "done" | "saved";
 
 function countBy(items: Listing[], pick: (item: Listing) => string) {
   const counts = new Map<string, number>();
@@ -188,6 +199,11 @@ export function ShopMarket() {
   const [orders, setOrders] = useState<PlacedOrder[]>([]);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [mobileThread, setMobileThread] = useState(false);
+  /** Products are from the copy saved on this device (no internet). */
+  const [offlineCatalog, setOfflineCatalog] = useState(false);
+  /** Orders saved on this device, waiting for the internet. */
+  const [waitingOrders, setWaitingOrders] = useState(0);
+  const [offlineNote, setOfflineNote] = useState("");
   const [threadMessages, setThreadMessages] = useState<ChatMessage[]>([]);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
@@ -207,17 +223,62 @@ export function ShopMarket() {
     ])
       .then(([catalog, session]) => {
         if (cancelled) return;
-        setProducts(Array.isArray(catalog.products) ? catalog.products : []);
+        const list = Array.isArray(catalog.products) ? catalog.products : [];
+        setProducts(list);
         setShopper(session.shopper ?? null);
+        if (list.length) saveCatalog(list);
+        saveShopper(session.shopper ?? null);
       })
       .catch(() => {
-        if (!cancelled) setError("The shop could not load. Refresh and try again.");
+        if (cancelled) return;
+        // No internet: open the shop from the copy saved on this device.
+        const saved = loadCatalog<Listing>();
+        if (saved?.length) {
+          setProducts(saved);
+          setShopper(loadShopper<Shopper>());
+          setOfflineCatalog(true);
+        } else {
+          setError("The shop could not load. Connect to the internet once so the shop can be saved on this device.");
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  // Send orders saved offline as soon as the internet is back.
+  useEffect(() => {
+    let cancelled = false;
+    const send = async () => {
+      setWaitingOrders(queuedOrders().length);
+      if (!navigator.onLine) return;
+      markOnline();
+      if (queuedOrders().length === 0) return;
+      const result = await flushOrders();
+      if (cancelled) return;
+      setWaitingOrders(result.waiting);
+      if (result.placed.length) {
+        setOrders(result.placed as PlacedOrder[]);
+        setThreadId((result.placed[0] as PlacedOrder | undefined)?.conversationId ?? null);
+        setMobileThread(false);
+        setOfflineCatalog(false);
+        setStep((current) => (current === "saved" || current === "browse" ? "done" : current));
+      }
+      const notes: string[] = [];
+      if (result.refused.length) notes.push(`A saved order could not be sent: ${result.refused.join(" ")}`);
+      if (result.expired) notes.push(`An order saved more than ${OFFLINE_LIMIT_DAYS} days ago was not sent. Please order again.`);
+      setOfflineNote(notes.join(" "));
+    };
+    send();
+    window.addEventListener("online", send);
+    const timer = window.setInterval(send, 30_000);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", send);
+      window.clearInterval(timer);
     };
   }, []);
 
@@ -452,26 +513,53 @@ export function ShopMarket() {
     window.scrollTo({ top: 0 });
   }
 
+  /** No internet: keep the order on this device and send it when the connection is back. */
+  function saveOrderOffline(body: unknown) {
+    if (getOfflineWindow().expired) {
+      setError(`You have been offline for more than ${OFFLINE_LIMIT_DAYS} days. Connect to the internet to order.`);
+      return;
+    }
+    queueOrder({ body, totalGhs: total, itemCount });
+    setWaitingOrders(queuedOrders().length);
+    setCart([]);
+    goToStep("saved");
+  }
+
   async function placeOrder() {
     setBusy(true);
     setError("");
+    const body = {
+      paymentMethod: payment,
+      lines: cart.map((line) => {
+        const variationIds = line.choices.flatMap((choice) => (choice.variationId ? [choice.variationId] : []));
+        return {
+          productId: line.id,
+          quantity: line.qty,
+          variationId: variationIds.length === 1 ? variationIds[0] : undefined,
+          preferences: preferenceSummary(line.choices) || undefined,
+        };
+      }),
+    };
+    if (!navigator.onLine) {
+      saveOrderOffline(body);
+      setBusy(false);
+      return;
+    }
     try {
-      const res = await fetch("/api/shop/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          paymentMethod: payment,
-          lines: cart.map((line) => {
-            const variationIds = line.choices.flatMap((choice) => (choice.variationId ? [choice.variationId] : []));
-            return {
-              productId: line.id,
-              quantity: line.qty,
-              variationId: variationIds.length === 1 ? variationIds[0] : undefined,
-              preferences: preferenceSummary(line.choices) || undefined,
-            };
-          }),
-        }),
-      });
+      let res: Response;
+      try {
+        res = await fetch("/api/shop/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      } catch (err) {
+        if (isNetworkError(err)) {
+          saveOrderOffline(body);
+          return;
+        }
+        throw err;
+      }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(typeof data.error === "string" ? data.error : "Could not place the order");
       const placed = Array.isArray(data.orders) ? data.orders : [];
@@ -718,6 +806,16 @@ export function ShopMarket() {
 
       <div className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col px-3 pb-36 pt-4 sm:px-6 lg:px-8 lg:pb-12">
         {shopper ? <CustomerLiveAlerts /> : null}
+
+        {offlineCatalog || waitingOrders > 0 || offlineNote ? (
+          <p className="mb-4 rounded-2xl bg-amber-50 px-4 py-3 text-[13px] text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+            {offlineCatalog ? "You're offline. These are the products saved on this device; prices and stock may have changed. " : ""}
+            {waitingOrders > 0
+              ? `${waitingOrders} ${waitingOrders === 1 ? "order is" : "orders are"} saved on this device and will be sent to the shop when you're back online. `
+              : ""}
+            {offlineNote}
+          </p>
+        ) : null}
 
         {error ? (
           <p className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-[13px] text-red-800 dark:bg-red-500/10 dark:text-red-200">
@@ -1208,6 +1306,26 @@ export function ShopMarket() {
               </button>
             </section>
           </div>
+        ) : null}
+
+        {step === "saved" ? (
+          <section className="mx-auto w-full max-w-md rounded-3xl bg-[#fff] p-5 ring-1 ring-black/[0.06] dark:bg-[#141414] dark:ring-white/10">
+            <span className="flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+              <CircleCheck className="size-7" />
+            </span>
+            <h1 className="mt-3 font-[family-name:var(--font-display)] text-[22px] font-bold">Order saved</h1>
+            <p className="mt-1 text-sm text-[#5b6b64] dark:text-zinc-400">
+              You&apos;re offline, so your order is saved on this device. It will be sent to the shop by itself as soon as
+              you&apos;re back online, and you can then chat with them about delivery and payment.
+            </p>
+            <button
+              type="button"
+              onClick={() => goToStep("browse")}
+              className="mt-5 h-11 w-full rounded-full bg-[#003527] text-sm font-semibold text-white dark:bg-[#6ffbbe] dark:text-[#003527]"
+            >
+              Back to the shop
+            </button>
+          </section>
         ) : null}
 
         {step === "done" ? (

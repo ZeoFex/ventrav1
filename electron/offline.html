@@ -30,15 +30,15 @@
     <img src="build/splash-logo.png" alt="" />
     <h1>No internet connection</h1>
     <p>VentraPOS could not reach the internet. It will open by itself as soon as the connection is back.</p>
-    <p>To sell offline, this computer must have opened VentraPOS online at least once. After that, sales are saved here for up to 3 days and sync when you reconnect.</p>
+    <p>To work offline, this computer must have opened VentraPOS online at least once. After that, sales and online shop orders are saved here for up to 3 days and sent when you reconnect.</p>
     <button id="retry" type="button">Try again</button>
     <div class="small" id="status">Checking again every 10 seconds…</div>
   </div>
 <script>
   (function () {
     var params = new URLSearchParams(location.search);
-    var to = params.get("to") || "https://www.ventrapos.com/dashboard";
-    if (!/^https?:\/\//i.test(to)) to = "https://www.ventrapos.com/dashboard";
+    var to = params.get("to") || "https://www.ventrapos.com/";
+    if (!/^https?:\/\//i.test(to)) to = "https://www.ventrapos.com/";
     function go() { location.href = to; }
     document.getElementById("retry").addEventListener("click", go);
     window.addEventListener("online", go);

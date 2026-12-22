@@ -32,7 +32,8 @@
     "allowToChangeInstallationDirectory": true,
     "installerIcon": "electron/build/icon.ico",
     "uninstallerIcon": "electron/build/icon.ico",
-    "artifactName": "VentraPOS-Setup-${version}.${ext}"
+    "artifactName": "VentraPOS-Setup-${version}.${ext}",
+    "shortcutName": "VentraPOS"
   },
   "portable": {
     "artifactName": "VentraPOS-Portable-${version}.${ext}"
@@ -49,7 +50,35 @@
     ],
     "icon": "electron/build/icon.png",
     "category": "Office",
-    "artifactName": "VentraPOS-${version}.${ext}"
+    "artifactName": "VentraPOS-${version}.${ext}",
+    "maintainer": "ZeoFex Technologies",
+    "vendor": "ZeoFex Technologies"
   },
-  "npmRebuild": false
+  "npmRebuild": false,
+  "copyright": "Copyright © 2026 ZeoFex Technologies",
+  "electronLanguages": [
+    "en-US",
+    "en"
+  ],
+  "compression": "maximum",
+  "mac": {
+    "target": [
+      {
+        "target": "dmg",
+        "arch": [
+          "arm64",
+          "x64"
+        ]
+      }
+    ],
+    "icon": "electron/build/icon.png",
+    "category": "public.app-category.business",
+    "identity": "-",
+    "hardenedRuntime": false,
+    "gatekeeperAssess": false,
+    "artifactName": "VentraPOS-${version}-mac-${arch}.${ext}"
+  },
+  "dmg": {
+    "title": "VentraPOS ${version}"
+  }
 }

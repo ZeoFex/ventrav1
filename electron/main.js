@@ -30,7 +30,9 @@ const APP_URL = (
 ).replace(/\/+$/, "");
 const APP_ORIGIN = new URL(APP_URL).origin;
 
-const ICON_PATH = path.join(__dirname, "build", "icon.ico");
+const ICON_PATH = path.join(__dirname, "build", process.platform === "win32" ? "icon.ico" : "icon.png");
+/** First page after start: the Modules page, which explains how VentraPOS works. */
+const START_PATH = "/";
 const SPLASH_HTML = path.join(__dirname, "splash.html");
 const OFFLINE_HTML = path.join(__dirname, "offline.html");
 
@@ -133,7 +135,7 @@ function buildMenu() {
               type: "info",
               title: "About VentraPOS",
               message: "VentraPOS",
-              detail: `Version ${app.getVersion()}\n\nRun your store from one place.\nCloud POS for supermarkets, pharmacies, restaurants, and growing retailers.\n\n© ${new Date().getFullYear()} VentraPOS`,
+              detail: `Version ${app.getVersion()}\n\nRun your store from one place.\nCloud POS for supermarkets, pharmacies, restaurants, and growing retailers.\n\nPublished by ZeoFex Technologies\n© ${new Date().getFullYear()} ZeoFex Technologies`,
               icon: ICON_PATH,
             });
           },
@@ -155,6 +157,10 @@ function buildMenu() {
           label: "Navigator (all modules)",
           accelerator: "CmdOrCtrl+0",
           click: () => navigateTo("/"),
+        },
+        {
+          label: "Online shop",
+          click: () => navigateTo("/shop"),
         },
         {
           label: "Dashboard",
@@ -378,7 +384,7 @@ function createMainWindow() {
   mainWindow.webContents.on("did-fail-load", (_e, code, desc, url, isMainFrame) => {
     if (!isMainFrame || code === -3 /* aborted by a redirect */) return;
     debugLog(`[load] failed ${code} ${desc} ${url}`);
-    const target = isAppUrl(url) ? url : `${APP_URL}/dashboard`;
+    const target = isAppUrl(url) ? url : `${APP_URL}${START_PATH}`;
     // The offline page finishing its load reveals the window (did-finish-load).
     mainWindow?.loadFile(OFFLINE_HTML, { query: { to: target } }).catch(() => {});
   });
@@ -400,8 +406,8 @@ async function boot() {
   createSplashWindow();
   createMainWindow();
   debugLog(`[boot] v${app.getVersion()} -> ${APP_URL}`);
-  // Go straight to the dashboard; the site sends signed-out users to /login.
-  mainWindow.loadURL(`${APP_URL}/dashboard`).catch((err) => {
+  // Open on the Modules page; shop tools there ask people to sign in.
+  mainWindow.loadURL(`${APP_URL}${START_PATH}`).catch((err) => {
     // did-fail-load shows the offline page; just log here.
     debugLog(`[boot] loadURL: ${err.message}`);
   });

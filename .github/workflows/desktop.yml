@@ -1,6 +1,6 @@
 name: Desktop app
 
-# Builds the VentraPOS desktop installers and publishes them as a GitHub
+# Builds the VentraPOS desktop installers (Windows, macOS, Linux) and publishes them as a GitHub
 # release. The Download page links to /releases/latest/download/<name>, so a
 # new release is live for every shop as soon as this finishes.
 #
@@ -34,6 +34,8 @@ jobs:
             target: --win
           - os: ubuntu-latest
             target: --linux
+          - os: macos-latest
+            target: --mac
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -64,6 +66,8 @@ jobs:
           cd desktop-build/release
           [ -f "VentraPOS-Setup-$V.exe" ] && cp "VentraPOS-Setup-$V.exe" VentraPOS-Setup.exe
           [ -f "VentraPOS-$V.AppImage" ] && cp "VentraPOS-$V.AppImage" VentraPOS.AppImage
+          [ -f "VentraPOS-$V-mac-arm64.dmg" ] && cp "VentraPOS-$V-mac-arm64.dmg" VentraPOS-mac-arm64.dmg
+          [ -f "VentraPOS-$V-mac-x64.dmg" ] && cp "VentraPOS-$V-mac-x64.dmg" VentraPOS-mac-x64.dmg
           ls -la
 
       - uses: actions/upload-artifact@v4
@@ -72,6 +76,7 @@ jobs:
           path: |
             desktop-build/release/*.exe
             desktop-build/release/*.AppImage
+            desktop-build/release/*.dmg
           if-no-files-found: error
 
   release:
