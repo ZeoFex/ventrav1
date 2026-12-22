@@ -14,6 +14,7 @@ import {
 } from "./module-gateway-config";
 import { NAVIGATOR_PICTOGRAMS } from "./navigator-pictograms";
 import { NavigatorMenubar } from "./navigator-menubar";
+import { DownloadAppButton } from "./download-app-button";
 import {
   FeaturesIcon,
   HomepageIcon,
@@ -187,6 +188,7 @@ function TopBar({ isAuthenticated }: { isAuthenticated: boolean }) {
         <Link href="/features" title="Features" aria-label="Features" className={`${iconLink} md:hidden`}>
           <LayoutGrid className="size-[1.1rem]" />
         </Link>
+        <DownloadAppButton />
         <ThemeToggle compact />
         <Link href="/home" title="Homepage" aria-label="Homepage" className={`${iconLink} text-[#006c49] md:hidden dark:text-[#6ffbbe]`}>
           <Home className="size-[1.1rem]" />

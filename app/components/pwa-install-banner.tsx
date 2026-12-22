@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -26,7 +27,13 @@ export function PwaInstallBanner() {
   const [dismissed, setDismissed] = useState(false);
   const [installed, setInstalled] = useState(false);
 
-  const isIos = useMemo(() => isIosDevice(), []);
+  // Read the device only in the browser, so the server HTML and the first client render match.
+  const isIos = useSyncExternalStore(
+    () => () => {},
+    () => isIosDevice(),
+    () => false,
+  );
+  const pathname = usePathname();
 
   useEffect(() => {
     setInstalled(isStandaloneMode());
@@ -50,7 +57,8 @@ export function PwaInstallBanner() {
     };
   }, []);
 
-  if (dismissed || installed) return null;
+  // The Download page already shows the full install steps.
+  if (dismissed || installed || pathname === "/download") return null;
 
   const showAndroid = !!installEvent;
   const showIos = isIos;
