@@ -65,7 +65,7 @@ const envSchema = z.object({
     EMAIL_LINK_BASE_URL: z.string().optional().default(""),
 
     /**
-     * Comma-separated CORS allowlist (e.g. `https://admin.ventrapos.com`).
+     * Comma-separated CORS allowlist (only needed for an admin app on another domain; the super-admin now lives at /admin).
      * Empty = no CORS for cross-origin (same-origin and server-to-server work as before).
      */
     ADMIN_DASHBOARD_ORIGINS: z.string().optional().default(""),
