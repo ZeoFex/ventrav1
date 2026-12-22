@@ -54,20 +54,28 @@ function debugLog(msg) {
 }
 
 // ── Splash window ──────────────────────────────────────────────────────
+// Shown on every launch, straight away, and kept up until the VentraPOS page
+// has actually loaded, so people never see a blank white window.
+const SPLASH_MIN_MS = 1500; // long enough to register, short enough not to slow anyone
+const SPLASH_MAX_MS = 25000; // never hold the window back longer than this
 let splashWindow = null;
+let splashShownAt = 0;
+let splashStatus = "Connecting to VentraPOS…";
 
 function createSplashWindow() {
   splashWindow = new BrowserWindow({
     width: 380,
     height: 440,
     frame: false,
-    transparent: true,
+    // Solid brand colour, not transparent: transparent windows can paint as
+    // a white box on some Windows PCs before the page draws.
+    transparent: false,
     resizable: false,
     movable: true,
     alwaysOnTop: true,
     skipTaskbar: false,
-    show: false,
-    backgroundColor: "#00000000",
+    show: true,
+    backgroundColor: "#003527",
     icon: ICON_PATH,
     webPreferences: {
       contextIsolation: true,
@@ -81,9 +89,11 @@ function createSplashWindow() {
     debugLog(`[splash] loadFile failed: ${err.message}`);
   });
 
-  splashWindow.once("ready-to-show", () => {
-    splashWindow?.show();
+  splashShownAt = Date.now();
+
+  splashWindow.webContents.once("did-finish-load", () => {
     setSplashStatus(`Version ${app.getVersion()}`, "__splashVersion");
+    setSplashStatus(splashStatus);
   });
 
   splashWindow.on("closed", () => {
@@ -92,6 +102,7 @@ function createSplashWindow() {
 }
 
 function setSplashStatus(text, fn = "__splashStatus") {
+  if (fn === "__splashStatus") splashStatus = text;
   if (!splashWindow || splashWindow.isDestroyed()) return;
   const safe = String(text).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
   splashWindow.webContents
@@ -332,10 +343,27 @@ function createMainWindow() {
 
   Menu.setApplicationMenu(buildMenu());
 
-  mainWindow.once("ready-to-show", () => {
-    closeSplashWindow();
-    mainWindow.show();
-    mainWindow.focus();
+  // Reveal only once the page has fully loaded (not on first paint, which is
+  // a blank white page while the site downloads), after the splash has been
+  // up for at least SPLASH_MIN_MS. The app window appears first and the
+  // splash closes after it, so there is no gap.
+  let revealed = false;
+  const reveal = () => {
+    if (revealed || !mainWindow) return;
+    revealed = true;
+    clearTimeout(fallback);
+    const wait = Math.max(0, SPLASH_MIN_MS - (Date.now() - splashShownAt));
+    setTimeout(() => {
+      if (!mainWindow) return;
+      mainWindow.show();
+      mainWindow.focus();
+      setTimeout(closeSplashWindow, 150);
+    }, wait);
+  };
+  const fallback = setTimeout(reveal, SPLASH_MAX_MS);
+  mainWindow.webContents.on("did-finish-load", reveal);
+  mainWindow.webContents.on("did-start-loading", () => {
+    if (!revealed) setSplashStatus("Loading your workspace…");
   });
 
   // Links to other sites open in the normal browser; VentraPOS pages stay here.
@@ -351,9 +379,8 @@ function createMainWindow() {
     if (!isMainFrame || code === -3 /* aborted by a redirect */) return;
     debugLog(`[load] failed ${code} ${desc} ${url}`);
     const target = isAppUrl(url) ? url : `${APP_URL}/dashboard`;
+    // The offline page finishing its load reveals the window (did-finish-load).
     mainWindow?.loadFile(OFFLINE_HTML, { query: { to: target } }).catch(() => {});
-    closeSplashWindow();
-    mainWindow?.show();
   });
 
   mainWindow.on("closed", () => {
@@ -371,7 +398,6 @@ function isAppUrl(url) {
 
 async function boot() {
   createSplashWindow();
-  setSplashStatus("Connecting to VentraPOS…");
   createMainWindow();
   debugLog(`[boot] v${app.getVersion()} -> ${APP_URL}`);
   // Go straight to the dashboard; the site sends signed-out users to /login.
