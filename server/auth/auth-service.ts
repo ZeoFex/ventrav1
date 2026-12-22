@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 /**
  * Auth service — orchestrates signup, verification, and related flows.
  * This is the core business logic layer; route handlers are thin wrappers.
@@ -797,7 +798,7 @@ export async function login(input: LoginInput): Promise<LoginResult> {
 
     // 3. Status checks
     if (user.status === "suspended") {
-        throw new AuthError("ACCOUNT_SUSPENDED", "Account is suspended. Please contact support.");
+        throw new AuthError("ACCOUNT_SUSPENDED", `Account is suspended. Please contact ${SUPPORT_EMAIL}.`);
     }
     if (user.status === "deactivated") {
         throw new AuthError("ACCOUNT_SUSPENDED", "Account has been deactivated.");

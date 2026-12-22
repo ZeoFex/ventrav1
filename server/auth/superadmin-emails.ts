@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 /**
  * Outbound emails for platform admins (verification + notification copies).
  */
@@ -37,6 +38,7 @@ export async function sendAdminVerificationEmail({
     try {
         const { error } = await resend.emails.send({
             from: getResendFromEmail("VentraPOS Admin"),
+            replyTo: SUPPORT_EMAIL,
             to: [to],
             subject: `${code} is your VentraPOS admin verification code`,
             html: shell(`
@@ -83,6 +85,7 @@ export async function sendAdminNotificationEmail({
             try {
                 const { error } = await resend.emails.send({
                     from: getResendFromEmail("VentraPOS Admin"),
+            replyTo: SUPPORT_EMAIL,
                     to: [addr],
                     subject: `[VentraPOS] ${title}`,
                     html,

@@ -1,4 +1,5 @@
 "use client";
+import { SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 
 import { LifeBuoy } from "lucide-react";
 import { useState } from "react";
@@ -47,7 +48,9 @@ export function ReportProblemButton({ isCollapsed = false }: { isCollapsed?: boo
             setNote("");
             setFile(null);
         } catch (e) {
-            toast.error(e instanceof Error ? e.message : "Could not send. Please try again.");
+            toast.error(
+                `${e instanceof Error ? e.message : "Could not send."} You can also email ${SUPPORT_EMAIL}.`,
+            );
         } finally {
             setBusy(false);
         }
@@ -86,7 +89,10 @@ export function ReportProblemButton({ isCollapsed = false }: { isCollapsed?: boo
                         Screenshot (optional)
                         <input type="file" accept="image/png,image/jpeg,image/webp" className="mt-1 block w-full text-sm" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
                     </label>
-                    <p className="text-xs text-muted-foreground">Please don&apos;t include passwords or card numbers.</p>
+                    <p className="text-xs text-muted-foreground">
+                        Please don&apos;t include passwords or card numbers. You can also email{" "}
+                        <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium underline">{SUPPORT_EMAIL}</a>.
+                    </p>
                 </div>
                 <DialogFooter>
                     <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>

@@ -1,11 +1,12 @@
 "use client";
+import { BILLING_EMAIL } from "@/app/lib/contact-emails";
 
 import Link from "next/link";
 import { PLANS, PlanId, type BillingCycle } from "@/config/plans";
 import { useSession } from "@/app/components/auth/use-session";
 import { PaymentFlow } from "@/app/components/billing/payment-flow";
 import { LandingPricing } from "@/app/components/landing/pricing";
-import { Zap, CheckCircle2, History, MessageSquare, X, Smartphone, Gift, ArrowRight } from "lucide-react";
+import { Zap, CheckCircle2, History, MessageSquare, X, Smartphone, Gift, ArrowRight, Mail } from "lucide-react";
 import { useState } from "react";
 
 export function BillingSettingsView() {
@@ -170,17 +171,15 @@ export function BillingSettingsView() {
                             ).trim();
                             const waDigits = waRaw.replace(/\D/g, "");
 
-                            if (!phone && !waDigits) {
-                                return (
-                                    <p className="text-[13px] text-muted-foreground">
-                                        Support phone is not configured. Ask your administrator to set{" "}
-                                        <code className="rounded bg-muted px-1 text-[12px]">NEXT_PUBLIC_SUPPORT_PHONE</code> in the environment.
-                                    </p>
-                                );
-                            }
-
                             return (
                                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                                    <a
+                                        href={`mailto:${BILLING_EMAIL}`}
+                                        className="inline-flex items-center gap-2 text-[14px] font-bold text-[#006c49] dark:text-[#6ffbbe] hover:underline"
+                                    >
+                                        <Mail className="size-4 shrink-0" />
+                                        {BILLING_EMAIL}
+                                    </a>
                                     {phone ? (
                                         <a
                                             href={`tel:${phone.replace(/\s/g, "")}`}

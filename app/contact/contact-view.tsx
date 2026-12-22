@@ -1,4 +1,5 @@
 "use client";
+import { BILLING_EMAIL, SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 
 import {
   Mail,
@@ -113,7 +114,16 @@ export function ContactView() {
                   <div>
                     <p className="font-medium">Email</p>
                     <p className="text-sm text-muted-foreground">
-                      zeofex.tech@gmail.com
+                      Help and support:{" "}
+                      <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-[#006c49] hover:underline dark:text-[#6ffbbe]">
+                        {SUPPORT_EMAIL}
+                      </a>
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Payments and invoices:{" "}
+                      <a href={`mailto:${BILLING_EMAIL}`} className="font-medium text-[#006c49] hover:underline dark:text-[#6ffbbe]">
+                        {BILLING_EMAIL}
+                      </a>
                     </p>
                   </div>
                 </div>

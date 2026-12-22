@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 /**
  * Staff login — phone + password, then SMS OTP verification.
  */
@@ -135,7 +136,7 @@ export async function initStaffLogin(
     if (matches.length > 1) {
         throw new AuthError(
             "AMBIGUOUS_PHONE",
-            "This phone number is linked to multiple staff accounts. Contact support."
+            `This phone number is linked to multiple staff accounts. Contact ${SUPPORT_EMAIL}.`
         );
     }
 
