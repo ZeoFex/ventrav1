@@ -941,6 +941,21 @@ function PosSaleViewInner() {
     ],
   );
 
+  // Leaving the till while a receipt is showing: that sale is finished, so clear its
+  // cart. Otherwise the paid cart stayed in the Quick Cart on other pages.
+  const flowRef = useRef(flow);
+  const finishCartRef = useRef(finishActiveCustomerCart);
+  useEffect(() => {
+    flowRef.current = flow;
+    finishCartRef.current = finishActiveCustomerCart;
+  }, [flow, finishActiveCustomerCart]);
+  useEffect(
+    () => () => {
+      if (flowRef.current === "receipt") finishCartRef.current();
+    },
+    [],
+  );
+
   const handleNewSale = useCallback(() => {
     finishActiveCustomerCart();
     setPaymentSnapshot(null);

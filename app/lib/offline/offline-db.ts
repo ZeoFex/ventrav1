@@ -52,6 +52,8 @@ export interface SyncQueueItem {
   payload: any; // Keeping payload as any for now as it handles dynamic JSON objects
   createdAt: number;
   attempts: number;
+  /** Why the last upload failed, shown to the user. */
+  lastError?: string;
 }
 
 

@@ -150,7 +150,7 @@ export function ExpenseForm({
                 });
 
                 // 2. Cache locally for immediate view
-                await cacheExpense({ ...payload, id: tempId, amount: Number(amount), _offline: true });
+                await cacheExpense({ ...payload, id: tempId, amount: parseAmountInput(amount), _offline: true });
 
                 toast.success("Expense saved locally. Will sync when online.");
                 router.push("/dashboard/finance/expenses");

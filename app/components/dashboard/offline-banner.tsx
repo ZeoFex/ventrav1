@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { WifiOff, RefreshCw, CheckCircle2 } from "lucide-react";
+import { WifiOff, RefreshCw, CheckCircle2, AlertTriangle } from "lucide-react";
 import { useOnlineStatus } from "@/app/lib/offline/use-online-status";
 import { getSyncQueueCount } from "@/app/lib/offline/offline-db";
+import { processSyncQueue } from "@/app/lib/offline/offline-sync";
 import {
   OFFLINE_LIMIT_DAYS,
   formatRemaining,
@@ -11,13 +12,14 @@ import {
   type OfflineWindow,
 } from "@/app/lib/offline/offline-window";
 
-type SyncState = "idle" | "offline" | "syncing" | "synced";
+type SyncState = "idle" | "offline" | "syncing" | "synced" | "failed";
 
 export function OfflineBanner() {
   const { isOnline } = useOnlineStatus();
   const [syncState, setSyncState] = useState<SyncState>("idle");
   const [queueCount, setQueueCount] = useState(0);
   const [offlineWindow, setOfflineWindow] = useState<OfflineWindow | null>(null);
+  const [failReason, setFailReason] = useState<string | null>(null);
 
   // Track offline/online transitions
   useEffect(() => {
@@ -25,8 +27,10 @@ export function OfflineBanner() {
       setSyncState("offline");
       getSyncQueueCount().then(setQueueCount).catch(() => {});
     } else if (syncState === "offline") {
-      // Just came back online
-      setSyncState("syncing");
+      // Just came back online: show "syncing" only if something is waiting.
+      getSyncQueueCount()
+        .then((n) => setSyncState(n > 0 ? "syncing" : "idle"))
+        .catch(() => setSyncState("idle"));
     }
   }, [isOnline]);
 
@@ -40,13 +44,21 @@ export function OfflineBanner() {
 
     const handleSyncComplete = (e: Event) => {
       const detail = (e as CustomEvent).detail;
+      const failed = Number(detail?.failed) || 0;
+      if (failed > 0) {
+        // Stay on screen until it is fixed: these changes are not in VentraPOS yet.
+        setSyncState("failed");
+        setQueueCount(failed);
+        setFailReason(typeof detail?.error === "string" ? detail.error : null);
+        return;
+      }
       setSyncState("synced");
-      setQueueCount(detail?.failed || 0);
+      setQueueCount(0);
+      setFailReason(null);
 
       // Auto-hide after 3 seconds
       setTimeout(() => {
-        setSyncState("idle");
-        setQueueCount(0);
+        setSyncState((s) => (s === "synced" ? "idle" : s));
       }, 3000);
     };
 
@@ -77,7 +89,7 @@ export function OfflineBanner() {
   return (
     <div
       className={`flex items-center justify-center gap-2.5 px-4 py-2 text-[13px] font-semibold transition-all duration-300 ${
-        expired
+        expired || syncState === "failed"
           ? "bg-red-500/10 text-red-700 dark:bg-red-500/20 dark:text-red-300"
           : syncState === "offline"
           ? "bg-amber-500/10 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
@@ -111,6 +123,35 @@ export function OfflineBanner() {
               </span>
             )}
           </span>
+        </>
+      )}
+      {syncState === "failed" && (
+        <>
+          <AlertTriangle className="size-4 shrink-0" />
+          <span>
+            {queueCount} {queueCount === 1 ? "change" : "changes"} could not be sent and {queueCount === 1 ? "is" : "are"} kept on this
+            device.
+            {failReason ? <span className="ml-1 font-normal">{failReason}</span> : null}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setSyncState("syncing");
+              processSyncQueue()
+                .then((r) => {
+                  // Nothing was sent (queue already empty, or a sync is running): settle the banner.
+                  if (r.synced === 0 && r.failed === 0) {
+                    getSyncQueueCount()
+                      .then((n) => setSyncState(n === 0 ? "idle" : "failed"))
+                      .catch(() => setSyncState("failed"));
+                  }
+                })
+                .catch(() => setSyncState("failed"));
+            }}
+            className="ml-1 shrink-0 rounded-full bg-red-600 px-3 py-1 text-[12px] font-bold text-white hover:bg-red-700"
+          >
+            Try again
+          </button>
         </>
       )}
       {syncState === "syncing" && (

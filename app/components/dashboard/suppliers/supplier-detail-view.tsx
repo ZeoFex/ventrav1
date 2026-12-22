@@ -201,7 +201,7 @@ export function SupplierDetailView({ supplierId }: { supplierId: string }) {
             toast.error("Reference / invoice # is required");
             return;
         }
-        const paid = Number(amountPaidGhs);
+        const paid = parseAmountInput(amountPaidGhs);
         if (Number.isNaN(paid) || paid < 0) {
             toast.error("Invalid amount paid");
             return;

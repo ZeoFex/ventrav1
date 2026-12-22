@@ -8,7 +8,6 @@ import {
   type SyncQueueItem,
 } from "./offline-db";
 
-const MAX_ATTEMPTS = 3;
 
 let isSyncing = false;
 
@@ -22,6 +21,7 @@ export async function processSyncQueue(): Promise<{ synced: number; failed: numb
 
   let synced = 0;
   let failed = 0;
+  let firstError: string | null = null;
 
   try {
     const queue = await getSyncQueue();
@@ -39,22 +39,18 @@ export async function processSyncQueue(): Promise<{ synced: number; failed: numb
         synced++;
       } catch (err) {
         console.error(`[Sync] Failed to process ${item.type}:`, err);
+        // Keep the item: it is retried on reconnect, on "Try again", and every few minutes.
         item.attempts++;
-
-        if (item.attempts >= MAX_ATTEMPTS) {
-          // Give up after max attempts — leave in queue for manual retry
-          await updateSyncQueueItem(item);
-          failed++;
-        } else {
-          await updateSyncQueueItem(item);
-          failed++;
-        }
+        item.lastError = err instanceof Error ? err.message : String(err);
+        await updateSyncQueueItem(item);
+        failed++;
+        if (!firstError) firstError = `${describeItem(item)}: ${item.lastError}`;
       }
     }
 
     // Notify UI that sync completed
     window.dispatchEvent(
-      new CustomEvent("ventra:sync-complete", { detail: { synced, failed } }),
+      new CustomEvent("ventra:sync-complete", { detail: { synced, failed, error: firstError } }),
     );
 
     // Trigger SWR revalidation for products
@@ -66,6 +62,22 @@ export async function processSyncQueue(): Promise<{ synced: number; failed: numb
   }
 
   return { synced, failed };
+}
+
+function describeItem(item: SyncQueueItem): string {
+  switch (item.type) {
+    case "checkout":
+      return "A sale";
+    case "add-product":
+      return `Product ${item.payload?.name ?? ""}`.trim();
+    case "add-customer":
+    case "update-customer":
+      return `Customer ${item.payload?.name ?? ""}`.trim();
+    case "add-expense":
+      return "An expense";
+    default:
+      return "A change";
+  }
 }
 
 async function processItem(item: SyncQueueItem): Promise<void> {
@@ -154,8 +166,12 @@ async function syncAddExpense(payload: any): Promise<void> {
 export function initOfflineSync(): () => void {
   // Remember when this device was last online, for the offline time limit.
   if (navigator.onLine) markOnline();
+  let ticks = 0;
   const heartbeat = setInterval(() => {
-    if (navigator.onLine) markOnline();
+    if (!navigator.onLine) return;
+    markOnline();
+    // Retry anything still waiting every 5 minutes.
+    if (++ticks % 5 === 0) processSyncQueue();
   }, 60_000);
 
   const handleOnline = () => {

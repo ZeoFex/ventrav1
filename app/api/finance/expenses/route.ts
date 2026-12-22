@@ -44,15 +44,28 @@ export async function POST(req: Request) {
         if (auth instanceof NextResponse) return auth;
         const { payload } = auth;
         const branchId = await getActiveBranchIdFromContext();
-        const body = await req.json();
+        const body = await req.json().catch(() => null);
+
+        // Check the input first, so a bad expense gets a clear 400 instead of a 500.
+        const date = new Date(body?.date);
+        const amountGhs = Number(String(body?.amountGhs ?? "").replace(/,/g, ""));
+        const description = typeof body?.description === "string" ? body.description.trim() : "";
+        const problems: string[] = [];
+        if (!body || typeof body !== "object") problems.push("Send the expense details");
+        if (Number.isNaN(date.getTime())) problems.push("Pick a valid date");
+        if (!description) problems.push("Add a description");
+        if (!Number.isFinite(amountGhs) || amountGhs < 0) problems.push("Enter a valid amount");
+        if (problems.length) {
+            return NextResponse.json({ error: `${problems.join(". ")}.` }, { status: 400 });
+        }
 
         const expense = await createExpense(
             payload.bid,
             {
-                date: new Date(body.date),
-                description: body.description,
+                date,
+                description,
                 category: body.category,
-                amountGhs: Number(body.amountGhs),
+                amountGhs,
                 status: body.status,
                 paymentMethod: body.paymentMethod ?? null,
                 vendor: body.vendor ?? null,
@@ -68,7 +81,7 @@ export async function POST(req: Request) {
             action: "shop.expense.recorded",
             resource: "expense",
             resourceId: expense.id,
-            detail: `${body.description || "Expense"} · GHS ${Number(body.amountGhs).toFixed(2)}`,
+            detail: `${description} · GHS ${amountGhs.toFixed(2)}`,
         });
 
         return NextResponse.json({ success: true, expenseId: expense.id });
