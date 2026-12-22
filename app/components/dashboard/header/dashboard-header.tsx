@@ -10,6 +10,7 @@ import { HeaderSubscriptionProgress } from "./header-subscription-progress";
 import { HeaderSearch } from "./header-search";
 import { HeaderPosCategories, HeaderPosProductSearch } from "./header-pos-product-search";
 import { HeaderUserMenu } from "./header-user-menu";
+import { DownloadAppButton } from "@/app/components/landing/download-app-button";
 import { usePosProductSearch } from "../pos/pos-product-search-context";
 
 export function DashboardHeader({
@@ -124,6 +125,9 @@ export function DashboardHeader({
       >
         <div className="hidden lg:block">
           <HeaderSubscriptionProgress />
+        </div>
+        <div className="hidden lg:block">
+          <DownloadAppButton iconOnly />
         </div>
         <HeaderNotifications />
         <ShopLiveAlerts />

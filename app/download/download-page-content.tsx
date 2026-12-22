@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import {
   Download,
@@ -10,6 +10,9 @@ import {
   Monitor,
   Laptop,
   Terminal,
+  Smartphone,
+  Copy,
+  Check,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +22,7 @@ export type DownloadMatrix = {
   linux: { x64: string | null };
 };
 
-type OS = "windows" | "macos" | "linux";
+type OS = "windows" | "macos" | "linux" | "ios";
 
 type Props = {
   downloadMatrix: DownloadMatrix;
@@ -28,9 +31,115 @@ type Props = {
 };
 
 function osHasDownload(m: DownloadMatrix, os: OS): boolean {
+  if (os === "ios") return true; // installed from Safari, no file needed
   if (os === "windows") return Boolean(m.windows.x64 || m.windows.x86);
   if (os === "macos") return Boolean(m.macos.arm64 || m.macos.intel);
   return Boolean(m.linux.x64);
+}
+
+/** Best guess of the visitor's device, so the page opens on the right tab. */
+function detectOs(): OS | null {
+  if (typeof navigator === "undefined") return null;
+  const ua = navigator.userAgent || "";
+  const isIpadOs = /Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
+  if (/iPhone|iPad|iPod/.test(ua) || isIpadOs) return "ios";
+  if (/Windows/.test(ua)) return "windows";
+  if (/Macintosh|Mac OS X/.test(ua)) return "macos";
+  if (/Linux|X11/.test(ua) && !/Android/.test(ua)) return "linux";
+  return null;
+}
+
+function CommandBlock({ lines }: { lines: string[] }) {
+  const [copied, setCopied] = useState(false);
+  const text = lines.join("\n");
+  return (
+    <div className="relative mt-2 rounded-xl bg-[#0b1f18] text-left text-[13px] text-[#d6f5e6]">
+      <pre className="overflow-x-auto px-4 py-3 pr-20 font-mono leading-relaxed">
+        {lines.map((l) => (
+          <div key={l}>
+            <span className="select-none text-[#6ffbbe]/60">$ </span>
+            {l}
+          </div>
+        ))}
+      </pre>
+      <button
+        type="button"
+        onClick={() => {
+          void navigator.clipboard?.writeText(text).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          });
+        }}
+        className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-[12px] font-medium text-white hover:bg-white/20"
+        aria-label="Copy commands"
+      >
+        {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
+  );
+}
+
+type Step = { text: ReactNode; commands?: string[] };
+
+function installSteps(os: OS, variant: string): { title: string; steps: Step[]; note?: ReactNode } {
+  if (os === "ios") {
+    return {
+      title: "Install on iPhone or iPad",
+      steps: [
+        { text: <>Open <b>Safari</b> and go to <b>ventrapos.com</b>.</> },
+        { text: <>Tap the <b>Share</b> button (the square with an arrow pointing up). On iPhone it is at the bottom; on iPad it is at the top.</> },
+        { text: <>Scroll down the list and tap <b>Add to Home Screen</b>. If you don&apos;t see it, tap <b>Edit Actions</b> and add it.</> },
+        { text: <>Make sure <b>Open as Web App</b> is on (newer iOS), then tap <b>Add</b>.</> },
+        { text: <>Open VentraPOS from the new icon on your Home Screen. It opens full screen, starts on the Modules page and keeps working offline for up to 3 days.</> },
+      ],
+      note: <>Apple only allows App Store apps to be downloaded as files, so iPhone and iPad install from Safari instead. Nothing is downloaded and there is no command to type.</>,
+    };
+  }
+  if (os === "linux") {
+    return {
+      title: "Install on Linux",
+      steps: [
+        { text: <>Click <b>Download installer</b> above. The file <code>VentraPOS.AppImage</code> goes to your <b>Downloads</b> folder.</> },
+        {
+          text: <>Open <b>Terminal</b> (Ctrl + Alt + T on Ubuntu), then copy and paste these commands to make the file runnable and start it:</>,
+          commands: ["cd ~/Downloads", "chmod +x VentraPOS.AppImage", "./VentraPOS.AppImage"],
+        },
+        {
+          text: (
+            <>
+              If it says <b>&quot;dlopen(): error loading libfuse.so.2&quot;</b>, install FUSE once and run it again.
+              On Ubuntu 24.04 or newer use the command below. On Ubuntu 22.04 or Debian use{" "}
+              <code>sudo apt install libfuse2</code>, and on Fedora <code>sudo dnf install fuse-libs</code>.
+            </>
+          ),
+          commands: ["sudo apt install libfuse2t64"],
+        },
+        { text: <>Next time, just double-click <b>VentraPOS.AppImage</b> (or run <code>~/Downloads/VentraPOS.AppImage</code>). It opens on the Modules page; sign in when you open a shop tool.</> },
+      ],
+      note: <>No terminal? Right-click the file, open <b>Properties</b>, turn on <b>Allow executing file as program</b>, then double-click it.</>,
+    };
+  }
+  if (os === "macos") {
+    return {
+      title: "Install on Mac",
+      steps: [
+        { text: <>Click <b>Download installer</b> above ({variant === "intel" ? "Intel" : "Apple Silicon"} version).</> },
+        { text: <>Open the downloaded <b>.dmg</b> file and drag <b>VentraPOS</b> into <b>Applications</b>.</> },
+        { text: <>The first time, right-click VentraPOS in Applications and choose <b>Open</b>, then <b>Open</b> again. If macOS still blocks it, go to System Settings, Privacy &amp; Security, and click <b>Open Anyway</b>.</> },
+        { text: <>VentraPOS opens on the Modules page; sign in when you open a shop tool.</> },
+      ],
+    };
+  }
+  return {
+    title: "Install on Windows",
+    steps: [
+      { text: <>Click <b>Download installer</b> above. The file is <b>VentraPOS-Setup.exe</b>.</> },
+      { text: <>Open it from your Downloads. If Windows SmartScreen shows a warning, click <b>More info</b>, then <b>Run anyway</b>.</> },
+      { text: <>Follow the setup wizard. VentraPOS gets a desktop shortcut and a Start menu entry.</> },
+      { text: <>VentraPOS opens on the Modules page; sign in when you open a shop tool.</> },
+    ],
+  };
 }
 
 export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
@@ -57,6 +166,18 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
     return "x64";
   });
 
+  // Open on the visitor's own device (an iPhone visitor sees the iPhone steps first).
+  useEffect(() => {
+    const d = detectOs();
+    if (!d || !osHasDownload(downloadMatrix, d)) return;
+    setOs(d);
+    if (d === "macos") {
+      setVariant(downloadMatrix.macos.arm64 ? "arm64" : "intel");
+    } else if (d !== "ios") {
+      setVariant(d === "windows" && !downloadMatrix.windows.x64 ? "x86" : "x64");
+    }
+  }, [downloadMatrix]);
+
   const currentUrl = useMemo(() => {
     if (os === "windows") {
       if (variant === "x64") return downloadMatrix.windows.x64;
@@ -71,12 +192,13 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
   }, [os, variant, downloadMatrix]);
 
   const headlineOs =
-    os === "windows" ? "Windows" : os === "macos" ? "macOS" : "Linux";
+    os === "windows" ? "Windows" : os === "macos" ? "macOS" : os === "ios" ? "iPhone and iPad" : "Linux";
 
   const osOptions: { id: OS; label: string; icon: typeof Monitor }[] = [
     { id: "windows", label: "Windows", icon: Monitor },
     { id: "macos", label: "macOS", icon: Laptop },
     { id: "linux", label: "Linux", icon: Terminal },
+    { id: "ios", label: "iPhone / iPad", icon: Smartphone },
   ];
 
   const archLabels: Record<string, string> = {
@@ -85,6 +207,8 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
     arm64: "Apple Silicon (ARM64)",
     intel: "Intel (x64)",
   };
+
+  const guide = installSteps(os, variant);
 
   const anyConfigured =
     osHasDownload(downloadMatrix, "windows") ||
@@ -156,6 +280,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             </div>
           </motion.div>
 
+          {os !== "ios" && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -209,7 +334,9 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
               })}
             </div>
           </motion.div>
+          )}
 
+          {os !== "ios" && (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -224,6 +351,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
               Latest · v{appVersion}
             </span>
           </motion.div>
+          )}
 
           <motion.h1
             initial={{ opacity: 0, y: 16 }}
@@ -231,7 +359,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             transition={{ duration: 0.5, delay: 0.08 }}
             className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,4vw,2.75rem)] font-semibold leading-tight tracking-tight"
           >
-            Download VentraPOS for {headlineOs}
+            {os === "ios" ? "Install" : "Download"} VentraPOS {os === "ios" ? "on" : "for"} {headlineOs}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
@@ -239,8 +367,11 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             transition={{ duration: 0.5, delay: 0.12 }}
             className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg"
           >
-            Install the desktop app for a focused POS experience. Use the same VentraPOS account as the
-            web app — sign in after install and you are ready to sell.
+            {os === "ios"
+              ? "Add VentraPOS to your Home Screen from Safari. It opens full screen like an app and works offline for up to 3 days."
+              : "Install the desktop app for a focused POS experience."}{" "}
+            {os === "ios" ? null : <> Use the same VentraPOS account as the
+            web app — sign in after install and you are ready to sell.</>}
           </motion.p>
 
           <motion.div
@@ -249,7 +380,15 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             transition={{ duration: 0.5, delay: 0.16 }}
             className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
           >
-            {currentUrl ? (
+            {os === "ios" ? (
+              <a
+                href="#install-steps"
+                className="inline-flex min-h-12 w-full max-w-sm items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#003527] to-[#064e3b] px-8 text-[15px] font-semibold text-white shadow-[0_24px_48px_-12px_rgba(0,53,39,0.18)] transition-[filter] hover:brightness-110 sm:w-auto"
+              >
+                <Smartphone className="size-4 shrink-0" aria-hidden />
+                Show me how to install
+              </a>
+            ) : currentUrl ? (
               <a
                 href={currentUrl}
                 className="inline-flex min-h-12 w-full max-w-sm items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#003527] to-[#064e3b] px-8 text-[15px] font-semibold text-white shadow-[0_24px_48px_-12px_rgba(0,53,39,0.18)] transition-[filter] hover:brightness-110 dark:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.45)] sm:w-auto"
@@ -292,7 +431,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             </Link>
           </motion.div>
 
-          {currentUrl && (
+          {currentUrl && os !== "ios" && (
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -325,9 +464,17 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
                 <li>Internet connection for cloud sync and updates</li>
               </ul>
             )}
+            {os === "ios" && (
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                <li>iPhone or iPad with iOS / iPadOS 16.4 or later</li>
+                <li>Safari (Add to Home Screen)</li>
+                <li>Internet connection for the first visit and for syncing</li>
+              </ul>
+            )}
             {os === "linux" && (
               <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                <li>64-bit Linux (glibc-based distributions)</li>
+                <li>64-bit Linux, for example Ubuntu, Debian, Mint or Fedora</li>
+                <li>FUSE 2 (most systems have it; the steps below show how to add it)</li>
                 <li>Internet connection for cloud sync and updates</li>
               </ul>
             )}
@@ -349,6 +496,11 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
                   Applications and choose &quot;Open&quot;. If macOS still blocks it, open System Settings,
                   then Privacy &amp; Security, and click &quot;Open Anyway&quot;.
                 </>
+              ) : os === "ios" ? (
+                <>
+                  Nothing is downloaded to your iPhone or iPad. The app runs from ventrapos.com, so it is
+                  always the latest version and only asks for what the page needs.
+                </>
               ) : (
                 <>
                   Make the file runnable: right-click it, open Properties, and allow it to run as a program
@@ -360,39 +512,45 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
           </div>
         </div>
 
-        <h2 className="mt-16 text-center font-[family-name:var(--font-display)] text-xl font-semibold md:text-2xl">
-          Install in three steps
+        <h2
+          id="install-steps"
+          className="mt-16 scroll-mt-20 text-center font-[family-name:var(--font-display)] text-xl font-semibold md:text-2xl"
+        >
+          {guide.title}
         </h2>
         <ol className="mx-auto mt-8 max-w-2xl space-y-4">
-          {[
-            "Download the installer from the button above.",
-            "Run the file and follow the setup wizard.",
-            "Open VentraPOS. It starts on the Modules page, which shows how everything fits together; sign in when you open a shop tool.",
-          ].map((step, i) => (
+          {guide.steps.map((step, i) => (
             <li
-              key={step}
+              key={i}
               className="flex gap-4 rounded-xl border border-border/60 bg-background px-4 py-3 text-sm text-muted-foreground md:text-base"
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#003527]/10 text-sm font-semibold text-[#003527] dark:bg-white/10 dark:text-white">
                 {i + 1}
               </span>
-              <span className="pt-0.5 leading-relaxed">{step}</span>
+              <div className="min-w-0 flex-1 pt-0.5 leading-relaxed">
+                {step.text}
+                {step.commands ? <CommandBlock lines={step.commands} /> : null}
+              </div>
             </li>
           ))}
         </ol>
-
-        <div className="mx-auto mt-12 max-w-2xl rounded-2xl border border-border/80 bg-surface-elevated/30 p-6">
-          <h3 className="font-semibold text-foreground">On iPhone or iPad</h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Apple only allows apps from the App Store on iPhone and iPad, so there is no file to download. Install
-            VentraPOS from Safari instead: open{" "}
-            <Link href="/" className="font-medium text-[#006c49] underline-offset-4 hover:underline">
-              ventrapos.com
-            </Link>
-            , tap the Share button, then &quot;Add to Home Screen&quot;. It opens full screen like an app and keeps
-            working offline for up to 3 days.
+        {guide.note ? (
+          <p className="mx-auto mt-6 max-w-2xl rounded-xl border border-border/60 bg-surface-elevated/30 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+            {guide.note}
           </p>
-        </div>
+        ) : null}
+        {os !== "ios" ? (
+          <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted-foreground">
+            On an iPhone or iPad?{" "}
+            <button
+              type="button"
+              onClick={() => setOs("ios")}
+              className="font-medium text-[#006c49] underline-offset-4 hover:underline"
+            >
+              See the iPhone / iPad steps
+            </button>
+          </p>
+        ) : null}
 
         <p className="mx-auto mt-12 max-w-2xl text-center text-sm text-muted-foreground">
           Need the browser version?{" "}
