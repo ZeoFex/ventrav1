@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, ArrowUpRight, CheckCircle2, ChevronRight, Loader2 } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, CheckCircle2, ChevronRight, Download, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { authHeaders, formatWhen } from "./catalog-admin-utils";
 import type { TabId } from "./catalog-admin-types";
@@ -437,6 +437,28 @@ export function CatalogOverviewPanel({ token, onDrill }: { token: string; onDril
         void load();
     }, [load]);
 
+    // Snapshot for records or a spreadsheet: this overview plus every row count from /api/platform/stats.
+    const [exporting, setExporting] = useState(false);
+    const exportSnapshot = useCallback(async () => {
+        setExporting(true);
+        try {
+            const statsRes = await fetch("/api/platform/stats", { headers: authHeaders(token) });
+            const stats = statsRes.ok ? await statsRes.json() : null;
+            const snapshot = { exportedAt: new Date().toISOString(), overview: data, stats };
+            const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `ventrapos-platform-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        } finally {
+            setExporting(false);
+        }
+    }, [token, data]);
+
     if (loading) {
         return (
             <div className="admin-flat flex items-center justify-center gap-2 rounded-[4px] border bg-card py-20 text-sm text-muted-foreground">
@@ -462,6 +484,17 @@ export function CatalogOverviewPanel({ token, onDrill }: { token: string; onDril
         <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
                 <h2 className="text-[15px] font-semibold text-foreground">Platform overview</h2>
+                <div className="flex flex-wrap items-center gap-3">
+                <button
+                    type="button"
+                    onClick={() => void exportSnapshot()}
+                    disabled={exporting}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-[12px] font-medium text-foreground hover:bg-muted disabled:opacity-60"
+                    title="Download every platform count and billing number as a JSON file"
+                >
+                    <Download className="size-3.5" aria-hidden />
+                    {exporting ? "Exporting…" : "Export JSON"}
+                </button>
                 <p className="flex items-center gap-2 text-[11.5px] text-muted-foreground" role="status">
                     <span className="relative flex size-2" aria-hidden>
                         <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/50 motion-reduce:animate-none" />
@@ -472,6 +505,7 @@ export function CatalogOverviewPanel({ token, onDrill }: { token: string; onDril
                         {formatWhen(data.generatedAt)}
                     </span>
                 </p>
+                </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

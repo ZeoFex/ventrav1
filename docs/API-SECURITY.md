@@ -6,7 +6,7 @@
 
 ## CORS and separate-origin clients
 
-- Set `ADMIN_DASHBOARD_ORIGINS` in the environment to a **comma-separated list** of exact origins (e.g. `https://admin.ventrapos.com,https://preview.example.com`). The edge `proxy` adds `Access-Control-*` for `/api/*` when the request `Origin` matches. In `development`, common localhost and LAN-style origins are also allowed.
+- Set `ADMIN_DASHBOARD_ORIGINS` in the environment to a **comma-separated list** of exact origins (e.g. `https://preview.example.com`; the old admin.ventrapos.com app is retired, the super-admin is at /admin). The edge `proxy` adds `Access-Control-*` for `/api/*` when the request `Origin` matches. In `development`, common localhost and LAN-style origins are also allowed.
 - For a **superadmin** dashboard on another origin, add those origins to `SUPERADMIN_DASHBOARD_ORIGINS` (merged with `ADMIN_DASHBOARD_ORIGINS` for the same CORS allowlist), or list everything once under `ADMIN_DASHBOARD_ORIGINS` if you prefer a single variable.
 - For browser apps on another origin, you typically use **`Authorization: Bearer <access token>`** (see login). The access cookie is still set for same-origin and Electron; cross-site cookie auth is not assumed.
 

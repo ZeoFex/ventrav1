@@ -49,7 +49,7 @@ const inter = localFont({
 });
 
 const SITE_URL = "https://ventrapos.com";
-const ADMIN_URL = "https://admin.ventrapos.com";
+const ADMIN_URL = "https://www.ventrapos.com/admin";
 const OG_IMAGE = "/landing/ventra.jpg";
 
 export const viewport: Viewport = {
