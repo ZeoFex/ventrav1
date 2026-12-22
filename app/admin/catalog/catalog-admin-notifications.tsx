@@ -9,7 +9,6 @@ import {
     Package,
     Store,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { PlatformNotification, PlatformNotificationType, TabId } from "./catalog-admin-types";
 import { authHeaders, formatWhen } from "./catalog-admin-utils";
@@ -148,22 +147,23 @@ export function CatalogAdminNotifications({ token, onNavigate }: Props) {
 
     return (
         <div ref={panelRef} className="relative">
-            <Button
+            <button
                 type="button"
-                variant="outline"
-                size="sm"
-                className="relative border-[#bfc9c3]/30 bg-white/70 dark:border-white/[0.08] dark:bg-white/[0.02]"
+                className={cn(
+                    "relative flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--admin-canvas)] hover:text-foreground",
+                    open && "bg-[var(--admin-canvas)] text-foreground"
+                )}
                 onClick={() => setOpen((v) => !v)}
                 aria-label={`Notifications${unread > 0 ? `, ${unread} unread` : ""}`}
                 aria-expanded={open}
             >
-                <Bell className="h-4 w-4" />
+                <Bell className="size-[18px]" />
                 {unread > 0 ? (
-                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
+                    <span className="absolute right-0.5 top-0.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[#b4372e] px-1 text-[9.5px] font-bold leading-none text-white ring-2 ring-[var(--admin-header,white)] dark:bg-[#e5675e] dark:ring-[#0a0a0a]">
                         {unread > 99 ? "99+" : unread}
                     </span>
                 ) : null}
-            </Button>
+            </button>
 
             {open ? (
                 <div className="absolute right-0 top-full z-50 mt-2 w-[min(100vw-2rem,22rem)] overflow-hidden rounded-2xl border border-[#bfc9c3]/20 bg-surface-card shadow-xl dark:border-white/[0.08] dark:bg-[#141414]">

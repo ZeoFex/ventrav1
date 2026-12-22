@@ -1,0 +1,167 @@
+/*
+ * Platform admin console polish.
+ * Everything is scoped to `.admin-console` (see ./layout.tsx) so the rest of the app is untouched.
+ */
+
+.admin-console {
+  --admin-canvas: #f5f5f5;
+  --admin-line: #e5e5e5;
+  --admin-line-strong: #d4d4d4;
+  --admin-ink-soft: #636363;
+  --admin-accent: #006c49;
+  --admin-ring: rgba(0, 108, 73, 0.22);
+  --admin-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --admin-shadow-hover: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark .admin-console {
+  --admin-canvas: #0a0a0a;
+  --admin-line: rgba(255, 255, 255, 0.08);
+  --admin-line-strong: rgba(255, 255, 255, 0.14);
+  --admin-ink-soft: #a3a3a3;
+  --admin-accent: #6ffbbe;
+  --admin-ring: rgba(111, 251, 190, 0.22);
+  --admin-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --admin-shadow-hover: 0 6px 16px -4px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Cards: crisp hairline border + soft elevation ---------- */
+.admin-console main .bg-surface-card,
+.admin-console main .bg-card {
+  border-color: var(--admin-line);
+  box-shadow: var(--admin-shadow);
+}
+
+.admin-console main .bg-surface-card.transition:hover,
+.admin-console main .bg-card.transition:hover {
+  box-shadow: var(--admin-shadow-hover);
+}
+
+.admin-console main .rounded-2xl {
+  border-radius: 0.875rem;
+}
+
+/* Dashed empty states stay flat */
+.admin-console main .border-dashed {
+  box-shadow: none;
+}
+
+/* ---------- Tables: quiet uppercase headers, roomy rows, row hover ---------- */
+.admin-console main table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-console main thead {
+  background: color-mix(in oklab, var(--admin-canvas) 70%, transparent);
+}
+
+.admin-console main thead th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--admin-ink-soft);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-console main tbody tr {
+  transition: background-color 120ms ease;
+}
+
+.admin-console main tbody tr:hover {
+  background: color-mix(in oklab, var(--admin-accent) 4%, transparent);
+}
+
+.admin-console main tbody td {
+  border-color: var(--admin-line);
+}
+
+/* ---------- Form controls: consistent height, border and focus ring ---------- */
+.admin-console main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.admin-console main select,
+.admin-console main textarea {
+  border-color: var(--admin-line-strong);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.admin-console main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):hover,
+.admin-console main select:hover,
+.admin-console main textarea:hover {
+  border-color: color-mix(in oklab, var(--admin-accent) 35%, var(--admin-line-strong));
+}
+
+.admin-console main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus-visible,
+.admin-console main select:focus-visible,
+.admin-console main textarea:focus-visible {
+  outline: none;
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 3px var(--admin-ring);
+}
+
+.admin-console main input[type="checkbox"],
+.admin-console main input[type="radio"] {
+  accent-color: var(--admin-accent);
+}
+
+.admin-console main input::placeholder,
+.admin-console main textarea::placeholder {
+  color: color-mix(in oklab, var(--admin-ink-soft) 70%, transparent);
+}
+
+/* ---------- Numbers line up everywhere ---------- */
+.admin-console main td,
+.admin-console .font-semibold {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Sidebar scrollbar (dark surface) ---------- */
+.admin-sidebar-scroll {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.admin-sidebar:hover .admin-sidebar-scroll {
+  scrollbar-color: rgba(0, 108, 73, 0.3) transparent;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+.admin-sidebar:hover .admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 108, 73, 0.3);
+}
+
+/* ---------- Header action buttons: one height, one look ---------- */
+.admin-header-actions > button:not(.rounded-full),
+.admin-header-actions > div > button:not(.rounded-full) {
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+
+.dark .admin-sidebar:hover .admin-sidebar-scroll {
+  scrollbar-color: rgba(111, 251, 190, 0.25) transparent;
+}
+
+@media print {
+  .admin-sidebar,
+  .admin-console header {
+    display: none !important;
+  }
+}
+
+/* Report-style tiles (overview): flat, no elevation */
+.admin-console main .admin-flat {
+  box-shadow: none;
+}

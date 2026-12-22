@@ -59,10 +59,10 @@ export function SupportView({
                         description="Guides for POS, stock, staff, billing, and more."
                     />
                     <HelpCard
-                        href="/help"
+                        href="/dashboard/support/guides"
                         icon={<PlayCircle className="size-6" />}
-                        title="Guides & walkthroughs"
-                        description="Text-first tutorials in the Help Centre — video library coming later."
+                        title="Video guides"
+                        description="Watch short videos that show how to sell, manage stock, staff and more."
                     />
                     <HelpCard
                         href="/api-reference"

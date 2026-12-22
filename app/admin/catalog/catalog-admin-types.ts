@@ -12,7 +12,8 @@ import {
     Store,
     StoreIcon,
     ClipboardList,
-    ShoppingBag,
+    MessagesSquare,
+    PlayCircle,
     UserPlus,
 } from "lucide-react";
 
@@ -23,7 +24,8 @@ export type TabId =
     | "subscriptions"
     | "reviews"
     | "activity"
-    | "ecommerce"
+    | "chats"
+    | "guides"
     | "catalog"
     | "categories"
     | "products"
@@ -161,7 +163,8 @@ export const TABS: { id: TabId; label: string; icon: LucideIcon; group?: string 
     { id: "subscriptions", label: "Subscriptions", icon: CreditCard, group: "Platform" },
     { id: "reviews", label: "Reviews", icon: MessageSquareQuote, group: "Platform" },
     { id: "activity", label: "Activity logs", icon: ClipboardList, group: "Platform" },
-    { id: "ecommerce", label: "Ecommerce", icon: ShoppingBag, group: "Platform" },
+    { id: "chats", label: "Order chats", icon: MessagesSquare, group: "Platform" },
+    { id: "guides", label: "Video guides", icon: PlayCircle, group: "Platform" },
     { id: "catalog", label: "Product Catalog", icon: LayoutGrid, group: "Catalog" },
     { id: "products", label: "Master Products", icon: Package, group: "Catalog" },
     { id: "shop-types", label: "Shop Types", icon: Store, group: "Catalog" },
@@ -182,4 +185,11 @@ export function shopTypeIcon(id: string): LucideIcon {
         default:
             return Building2;
     }
+}
+
+const TAB_IDS = new Set<string>(TABS.map((t) => t.id));
+
+/** Narrow a `?tab=` value from the URL to a real tab. */
+export function isTabId(value: string | null | undefined): value is TabId {
+    return !!value && TAB_IDS.has(value);
 }

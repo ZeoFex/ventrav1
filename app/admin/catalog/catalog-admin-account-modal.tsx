@@ -4,12 +4,15 @@ import { useCallback, useEffect, useState } from "react";
 import { KeyRound, Loader2, UserCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { authHeaders } from "./catalog-admin-utils";
+import { CatalogAdminEmailSection } from "./catalog-admin-email-section";
 
 type Profile = {
     id: string;
     email: string;
     firstName: string;
     lastName: string | null;
+    emailVerified?: boolean;
+    emailNotifications?: boolean;
 };
 
 type Props = {
@@ -115,8 +118,13 @@ export function CatalogAdminAccountModal({ token, open, onClose, onUpdated }: Pr
             setCurrentPassword("");
             setNewPassword("");
             setConfirmPassword("");
-            setSuccess("Your account was updated.");
+            setSuccess(
+                next.email !== profile?.email
+                    ? "Your account was updated. Verify the new email below to keep getting notifications."
+                    : "Your account was updated."
+            );
             onUpdated?.(next);
+            void load();
         } catch (err) {
             setError(err instanceof Error ? err.message : "Failed to update account");
         } finally {
@@ -145,13 +153,25 @@ export function CatalogAdminAccountModal({ token, open, onClose, onUpdated }: Pr
                     </Button>
                 </div>
 
-                <div className="px-5 py-4">
+                <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto px-5 py-4">
                     {loading ? (
                         <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
                             <Loader2 className="h-5 w-5 animate-spin" />
                             Loading…
                         </div>
                     ) : (
+                        <div className="space-y-4">
+                            {profile ? (
+                                <CatalogAdminEmailSection
+                                    token={token}
+                                    state={{
+                                        email: profile.email,
+                                        emailVerified: !!profile.emailVerified,
+                                        emailNotifications: profile.emailNotifications ?? true,
+                                    }}
+                                    onChanged={() => void load()}
+                                />
+                            ) : null}
                         <form onSubmit={save} className="space-y-4">
                             <p className="text-sm text-muted-foreground">
                                 Change your sign-in email or password. Your current password is
@@ -264,6 +284,7 @@ export function CatalogAdminAccountModal({ token, open, onClose, onUpdated }: Pr
                                 </Button>
                             </div>
                         </form>
+                        </div>
                     )}
                 </div>
             </div>

@@ -232,6 +232,20 @@
       "when": 1781300000000,
       "tag": "0032_shop_names_unread",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1781400000000,
+      "tag": "0033_superadmin_email_verification",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1781500000000,
+      "tag": "0034_tutorials",
+      "breakpoints": true
     }
   ]
 }

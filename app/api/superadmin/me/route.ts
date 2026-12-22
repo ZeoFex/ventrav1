@@ -40,6 +40,9 @@ export async function GET(req: NextRequest) {
         firstName: row.firstName,
         lastName: row.lastName,
         status: row.status,
+        emailVerified: !!row.emailVerifiedAt,
+        emailVerifiedAt: row.emailVerifiedAt ? row.emailVerifiedAt.toISOString() : null,
+        emailNotifications: row.emailNotifications,
     });
 }
 

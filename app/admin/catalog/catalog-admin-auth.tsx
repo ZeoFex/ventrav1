@@ -1,10 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "@/app/components/theme-toggle";
-import { BrandMark } from "@/app/components/brand-mark";
+import { AuthBackdrop } from "@/app/components/auth/auth-backdrop";
+import { AuthSplitVisual } from "@/app/components/auth/auth-split-visual";
+import { inputBase, inputPassword } from "@/app/components/auth/auth-input-classes";
+import {
+    IconEnvelope,
+    IconEye,
+    IconEyeSlash,
+    IconLock,
+    IconUser,
+} from "@/app/components/auth/auth-icons";
 
 type SetupState = {
     configured: boolean;
@@ -26,6 +34,7 @@ export function CatalogAdminAuth({ onAuthenticated }: Props) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
+    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         void fetch("/api/superadmin/auth/setup")
@@ -102,195 +111,197 @@ export function CatalogAdminAuth({ onAuthenticated }: Props) {
     };
 
     const showRegister = setup?.canBootstrap === true;
-    const inputClass =
-        "rounded-xl border border-[#bfc9c3]/25 bg-white px-3 py-2.5 text-foreground outline-none transition focus-visible:border-[#006c49]/40 focus-visible:ring-2 focus-visible:ring-[#006c49]/15 dark:border-white/[0.1] dark:bg-[#141414] dark:focus-visible:border-[#6ffbbe]/40 dark:focus-visible:ring-[#6ffbbe]/15";
+    const passwordType = showPassword ? "text" : "password";
+
+    const eyeButton = (
+        <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground dark:hover:bg-[#262626]"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+        >
+            {showPassword ? <IconEyeSlash className="size-5" /> : <IconEye className="size-5" />}
+        </button>
+    );
+
+    const submitLabel = showRegister ? "Create admin account" : "Sign in to admin";
+    const busyLabel = showRegister ? "Creating account…" : "Signing in…";
 
     return (
-        <div className="relative min-h-dvh bg-[#f7f9fb] dark:bg-[#0a0a0a]">
-            <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-[#006c49]/10 blur-3xl dark:bg-[#6ffbbe]/10" />
-                <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-[#006c49]/5 blur-3xl dark:bg-[#6ffbbe]/5" />
-            </div>
-
-            <div className="absolute right-4 top-4 z-10">
+        <div className="relative min-h-screen">
+            <AuthBackdrop />
+            <div className="absolute right-4 top-4 z-30 flex items-center gap-2 sm:right-6 sm:top-6">
                 <ThemeToggle />
             </div>
 
-            <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-16">
-                <div className="mb-8 text-center">
-                    <div className="mb-5 flex justify-center">
-                        <BrandMark size={56} />
-                    </div>
-                    <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-foreground">
-                        Platform Admin
-                    </h1>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                        {setup?.canBootstrap
-                            ? "Create the first admin account to get started"
-                            : "Sign in to manage shops, subscriptions, and catalog"}
-                    </p>
-                </div>
+            <div className="flex min-h-screen flex-col lg:flex-row">
+                <AuthSplitVisual subtitle="One console for every VentraPOS shop." />
 
-                <div className="rounded-2xl border border-[#bfc9c3]/20 bg-surface-card p-6 shadow-sm dark:border-white/[0.08] dark:bg-[#141414]">
-                    {setup === null ? (
-                        <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-                            <Loader2 className="h-5 w-5 animate-spin" />
-                            Checking admin setup…
-                        </div>
-                    ) : !setup.configured ? (
-                        <p className="rounded-xl bg-destructive/10 px-3 py-3 text-sm text-destructive">
-                            Superadmin login is not configured on this server. Ask your developer
-                            to set <code className="text-xs">SUPERADMIN_JWT_SECRET</code> in the
-                            environment.
+                <div className="relative flex flex-1 flex-col justify-center px-6 pb-12 pt-8 sm:px-10 lg:justify-start lg:px-16 lg:pb-16 lg:pt-14 xl:px-24">
+                    <div className="mx-auto w-full max-w-[460px] rounded-[28px] border border-[#bfc9c3]/40 bg-white/75 p-6 shadow-[0_30px_80px_-30px_rgba(0,53,39,0.35)] backdrop-blur-xl sm:p-9 dark:border-white/[0.08] dark:bg-[#0f1412]/80 dark:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
+                        <p className="flex items-center gap-1.5 text-[13px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                            <ShieldCheck className="size-4 text-[#006c49] dark:text-[#6ffbbe]" aria-hidden />
+                            Platform admin
                         </p>
-                    ) : (
-                        <>
-                            <div className="mb-5 flex items-center gap-2 rounded-xl bg-[#003527]/5 px-3 py-2.5 text-sm text-muted-foreground dark:bg-[#6ffbbe]/5">
-                                <ShieldCheck className="h-4 w-4 shrink-0 text-[#006c49] dark:text-[#6ffbbe]" />
-                                {setup.hasAccounts
-                                    ? "Sign in with your admin credentials"
-                                    : "No admin accounts yet — create yours below"}
-                            </div>
+                        <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
+                            {showRegister ? "Set up the admin console" : "Welcome back"}
+                        </h2>
+                        <p className="mt-2 text-[15px] text-muted-foreground">
+                            {showRegister
+                                ? "Create the first admin account to get started."
+                                : "Sign in to manage shops, subscriptions and the product catalog."}
+                        </p>
 
-                            {showRegister ? (
-                                <form onSubmit={handleRegister} className="grid gap-4">
+                        {setup === null ? (
+                            <div className="mt-8 flex items-center justify-center gap-2 py-8 text-[14px] text-muted-foreground">
+                                <Spinner />
+                                Checking admin setup…
+                            </div>
+                        ) : !setup.configured ? (
+                            <div className="mt-8 rounded-xl bg-red-500/10 p-4 text-[13px] font-medium text-red-600 dark:text-red-400">
+                                Admin sign-in is not configured on this server. Ask your developer to
+                                set <code className="text-xs">SUPERADMIN_JWT_SECRET</code> in the
+                                environment.
+                            </div>
+                        ) : (
+                            <form
+                                onSubmit={showRegister ? handleRegister : handleLogin}
+                                className="mt-8 space-y-4 sm:mt-9"
+                                noValidate
+                            >
+                                {error ? (
+                                    <div
+                                        className="rounded-xl bg-red-500/10 p-4 text-[13px] font-medium text-red-600 dark:text-red-400"
+                                        role="alert"
+                                    >
+                                        {error}
+                                    </div>
+                                ) : null}
+                                {success ? (
+                                    <div className="rounded-xl bg-emerald-500/10 p-4 text-[13px] font-medium text-emerald-700 dark:text-emerald-300">
+                                        {success}
+                                    </div>
+                                ) : null}
+
+                                {showRegister ? (
                                     <div className="grid gap-4 sm:grid-cols-2">
-                                        <label className="grid gap-1.5 text-sm">
-                                            <span className="font-medium text-foreground">
-                                                First name
-                                            </span>
+                                        <Field icon={<IconUser className="size-[1.125rem]" />} label="First name">
                                             <input
                                                 value={firstName}
                                                 onChange={(e) => setFirstName(e.target.value)}
                                                 required
                                                 autoComplete="given-name"
-                                                className={inputClass}
+                                                placeholder="First name"
+                                                className={inputBase}
                                             />
-                                        </label>
-                                        <label className="grid gap-1.5 text-sm">
-                                            <span className="font-medium text-foreground">
-                                                Last name
-                                            </span>
+                                        </Field>
+                                        <Field icon={<IconUser className="size-[1.125rem]" />} label="Last name">
                                             <input
                                                 value={lastName}
                                                 onChange={(e) => setLastName(e.target.value)}
                                                 autoComplete="family-name"
-                                                className={inputClass}
+                                                placeholder="Last name"
+                                                className={inputBase}
                                             />
-                                        </label>
+                                        </Field>
                                     </div>
-                                    <label className="grid gap-1.5 text-sm">
-                                        <span className="font-medium text-foreground">Email</span>
+                                ) : null}
+
+                                <Field icon={<IconEnvelope className="size-[1.125rem]" />} label="Email">
+                                    <input
+                                        type="email"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        required
+                                        autoComplete={showRegister ? "email" : "username"}
+                                        placeholder="Admin email"
+                                        className={inputBase}
+                                    />
+                                </Field>
+
+                                <Field icon={<IconLock className="size-[1.125rem]" />} label="Password" trailing={eyeButton}>
+                                    <input
+                                        type={passwordType}
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        required
+                                        minLength={showRegister ? 12 : undefined}
+                                        autoComplete={showRegister ? "new-password" : "current-password"}
+                                        placeholder={showRegister ? "Password (at least 12 characters)" : "Password"}
+                                        className={inputPassword}
+                                    />
+                                </Field>
+
+                                {showRegister ? (
+                                    <Field icon={<IconLock className="size-[1.125rem]" />} label="Confirm password">
                                         <input
-                                            type="email"
-                                            value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            required
-                                            autoComplete="email"
-                                            className={inputClass}
-                                        />
-                                    </label>
-                                    <label className="grid gap-1.5 text-sm">
-                                        <span className="font-medium text-foreground">Password</span>
-                                        <input
-                                            type="password"
-                                            value={password}
-                                            onChange={(e) => setPassword(e.target.value)}
-                                            required
-                                            minLength={12}
-                                            autoComplete="new-password"
-                                            className={inputClass}
-                                        />
-                                        <span className="text-xs text-muted-foreground">
-                                            At least 12 characters
-                                        </span>
-                                    </label>
-                                    <label className="grid gap-1.5 text-sm">
-                                        <span className="font-medium text-foreground">
-                                            Confirm password
-                                        </span>
-                                        <input
-                                            type="password"
+                                            type={passwordType}
                                             value={confirmPassword}
                                             onChange={(e) => setConfirmPassword(e.target.value)}
                                             required
                                             autoComplete="new-password"
-                                            className={inputClass}
+                                            placeholder="Confirm password"
+                                            className={inputPassword}
                                         />
-                                    </label>
-                                    <Button
-                                        type="submit"
-                                        disabled={loading}
-                                        className="w-full bg-[#006c49] text-white hover:bg-[#005a3d] dark:bg-[#6ffbbe] dark:text-[#003527] dark:hover:bg-[#5ce0a8]"
-                                    >
-                                        {loading ? (
-                                            <>
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Creating account…
-                                            </>
-                                        ) : (
-                                            "Create admin account"
-                                        )}
-                                    </Button>
-                                </form>
-                            ) : (
-                                <form onSubmit={handleLogin} className="grid gap-4">
-                                    <label className="grid gap-1.5 text-sm">
-                                        <span className="font-medium text-foreground">Email</span>
-                                        <input
-                                            type="email"
-                                            autoComplete="username"
-                                            value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            required
-                                            className={inputClass}
-                                        />
-                                    </label>
-                                    <label className="grid gap-1.5 text-sm">
-                                        <span className="font-medium text-foreground">Password</span>
-                                        <input
-                                            type="password"
-                                            autoComplete="current-password"
-                                            value={password}
-                                            onChange={(e) => setPassword(e.target.value)}
-                                            required
-                                            className={inputClass}
-                                        />
-                                    </label>
-                                    <Button
-                                        type="submit"
-                                        disabled={loading}
-                                        className="w-full bg-[#006c49] text-white hover:bg-[#005a3d] dark:bg-[#6ffbbe] dark:text-[#003527] dark:hover:bg-[#5ce0a8]"
-                                    >
-                                        {loading ? (
-                                            <>
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Signing in…
-                                            </>
-                                        ) : (
-                                            "Sign in to admin"
-                                        )}
-                                    </Button>
-                                </form>
-                            )}
+                                    </Field>
+                                ) : null}
 
-                            {success ? (
-                                <p className="mt-4 rounded-xl bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
-                                    {success}
-                                </p>
-                            ) : null}
-                            {error ? (
-                                <p
-                                    className="mt-4 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
-                                    role="alert"
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="!mt-6 w-full rounded-full bg-gradient-to-br from-[#003527] to-[#064e3b] py-3.5 text-[15px] font-semibold text-white shadow-[0_16px_40px_-12px_rgba(0,53,39,0.35)] transition-[filter] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60 dark:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.6)]"
                                 >
-                                    {error}
-                                </p>
-                            ) : null}
-                        </>
-                    )}
+                                    {loading ? (
+                                        <span className="flex items-center justify-center gap-2">
+                                            <Spinner />
+                                            {busyLabel}
+                                        </span>
+                                    ) : (
+                                        submitLabel
+                                    )}
+                                </button>
+                            </form>
+                        )}
+
+                        <p className="mt-8 flex items-center justify-center gap-2 text-center text-[13px] text-muted-foreground">
+                            <IconLock className="size-4" />
+                            Restricted to VentraPOS platform admins
+                        </p>
+                    </div>
                 </div>
-            </main>
+            </div>
         </div>
+    );
+}
+
+function Field({
+    icon,
+    label,
+    trailing,
+    children,
+}: {
+    icon: React.ReactNode;
+    label: string;
+    trailing?: React.ReactNode;
+    children: React.ReactNode;
+}) {
+    return (
+        <label className="relative block">
+            <span className="sr-only">{label}</span>
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground">
+                {icon}
+            </span>
+            {children}
+            {trailing}
+        </label>
+    );
+}
+
+function Spinner() {
+    return (
+        <svg className="size-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        </svg>
     );
 }

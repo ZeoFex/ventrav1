@@ -101,3 +101,5 @@ export {
     platformNotifications,
     platformNotificationTypeEnum,
 } from "./platform-notifications";
+
+export { tutorials, TUTORIAL_SOURCES, type TutorialSource } from "./tutorials";

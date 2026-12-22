@@ -1,17 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import {
     ChevronDown,
     ChevronRight,
     Loader2,
-    LogOut,
     RefreshCw,
     Search,
     CloudDownload,
-    UserCircle,
-    Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -22,13 +18,20 @@ import {
 import { CatalogShopsPanel } from "./catalog-shops-panel";
 import { CatalogReferrersPanel } from "./catalog-referrers-panel";
 import { CatalogOverviewPanel } from "./catalog-overview-panel";
-import { CatalogSubscriptionsPanel } from "./catalog-subscriptions-panel";
+import {
+    CatalogSubscriptionsPanel,
+    type SubscriptionsFilter,
+} from "./catalog-subscriptions-panel";
 import { CatalogReviewsPanel } from "./catalog-reviews-panel";
 import { CatalogActivityPanel } from "./catalog-activity-panel";
+import { CatalogShopChatsPanel } from "./catalog-shop-chats-panel";
+import { CatalogGuidesPanel } from "./catalog-guides-panel";
 import { CatalogAdminAuth } from "./catalog-admin-auth";
 import { CatalogAdminTeamModal } from "./catalog-admin-team-modal";
 import { CatalogAdminAccountModal } from "./catalog-admin-account-modal";
 import { CatalogAdminNotifications } from "./catalog-admin-notifications";
+import { CatalogAdminUserMenu } from "./catalog-admin-user-menu";
+import { CatalogAdminZuri } from "./catalog-admin-zuri";
 import {
     CatalogAdminShell,
 } from "./catalog-admin-shell";
@@ -40,6 +43,7 @@ import {
     pageOffset,
 } from "./catalog-pagination";
 import {
+    isTabId,
     shopTypeIcon,
     type HierarchyNode,
     type MasterCategory,
@@ -53,11 +57,14 @@ function authHeaders(token: string) {
     return { Authorization: `Bearer ${token}` };
 }
 
+const CATALOG_TABS = new Set<TabId>(["catalog", "products", "shop-types", "categories", "sync-logs"]);
+
 export function CatalogAdminClient() {
-    const router = useRouter();
     const [token, setToken] = useState<string | null>(null);
     const [authReady, setAuthReady] = useState(false);
-    const [tab, setTab] = useState<TabId>("overview");
+    const [tab, setTabState] = useState<TabId>("overview");
+    /** Bumped by the header Refresh button so self-loading panels fetch again. */
+    const [reloadKey, setReloadKey] = useState(0);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -69,15 +76,23 @@ export function CatalogAdminClient() {
     const [syncLogs, setSyncLogs] = useState<SyncLog[]>([]);
     const [syncTotal, setSyncTotal] = useState(0);
 
+    // Draft values follow the inputs; the applied ones drive fetching, so typing doesn't refetch.
     const [search, setSearch] = useState("");
     const [shopTypeFilter, setShopTypeFilter] = useState("");
     const [sort, setSort] = useState<"name" | "updated">("name");
+    const [applied, setApplied] = useState({
+        search: "",
+        shopType: "",
+        sort: "name" as "name" | "updated",
+    });
     const [productPage, setProductPage] = useState(0);
     const [expanded, setExpanded] = useState<Record<string, boolean>>({});
     const [backfillBusy, setBackfillBusy] = useState(false);
     const [teamOpen, setTeamOpen] = useState(false);
     const [accountOpen, setAccountOpen] = useState(false);
     const [focusBusinessId, setFocusBusinessId] = useState<string | null>(null);
+    const [subsFilter, setSubsFilter] = useState<SubscriptionsFilter | null>(null);
+    const [zuriOpen, setZuriOpen] = useState(false);
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
     const authenticated = !!token;
@@ -85,7 +100,40 @@ export function CatalogAdminClient() {
     useEffect(() => {
         setToken(readAdminToken());
         setAuthReady(true);
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get("tab");
+        if (isTabId(fromUrl)) setTabState(fromUrl);
+        const shopFromUrl = params.get("shop");
+        if (shopFromUrl) {
+            setTabState("shops");
+            setFocusBusinessId(shopFromUrl);
+        }
     }, []);
+
+    // Keep the tab in the URL so refresh, links and the browser Back button land on the same tab.
+    const setTab = useCallback((next: TabId) => {
+        setTabState(next);
+        const url = new URL(window.location.href);
+        if (url.searchParams.get("tab") === next && !url.searchParams.has("shop")) return;
+        url.searchParams.set("tab", next);
+        url.searchParams.delete("shop");
+        window.history.pushState({ adminTab: next }, "", url);
+    }, []);
+
+    useEffect(() => {
+        const onPop = () => {
+            const params = new URLSearchParams(window.location.search);
+            const fromUrl = params.get("tab");
+            setTabState(isTabId(fromUrl) ? fromUrl : "overview");
+            if (!params.get("shop")) setFocusBusinessId(null);
+        };
+        window.addEventListener("popstate", onPop);
+        return () => window.removeEventListener("popstate", onPop);
+    }, []);
+
+    useEffect(() => {
+        window.scrollTo({ top: 0 });
+    }, [tab]);
 
     const handleAuthenticated = (next: string) => {
         writeAdminToken(next);
@@ -96,11 +144,6 @@ export function CatalogAdminClient() {
         writeAdminToken(null);
         setToken(null);
     };
-
-    const totalProducts = useMemo(
-        () => shopTypes.reduce((n, s) => n + s.productCount, 0),
-        [shopTypes]
-    );
 
     const apiGet = useCallback(
         async <T,>(path: string): Promise<T> => {
@@ -122,31 +165,33 @@ export function CatalogAdminClient() {
 
     const loadHierarchy = useCallback(async () => {
         const params = new URLSearchParams();
-        if (search.trim()) params.set("q", search.trim());
-        if (shopTypeFilter) params.set("shopType", shopTypeFilter);
+        if (applied.search.trim()) params.set("q", applied.search.trim());
+        if (applied.shopType) params.set("shopType", applied.shopType);
         const data = await apiGet<{ hierarchy: HierarchyNode[] }>(
             `/api/platform/master-catalog/hierarchy?${params}`
         );
         setHierarchy(data.hierarchy);
-    }, [apiGet, search, shopTypeFilter]);
+    }, [apiGet, applied]);
 
     const loadCategories = useCallback(async () => {
-        const params = shopTypeFilter ? `?shopType=${shopTypeFilter}` : "";
+        const params = applied.shopType
+            ? `?shopType=${encodeURIComponent(applied.shopType)}`
+            : "";
         const data = await apiGet<{ items: MasterCategory[] }>(
             `/api/platform/master-catalog/categories${params}`
         );
         setCategories(data.items);
-    }, [apiGet, shopTypeFilter]);
+    }, [apiGet, applied]);
 
     const loadProducts = useCallback(async () => {
         const params = new URLSearchParams({
             limit: String(MASTER_PRODUCT_PAGE_SIZE),
             offset: String(pageOffset(productPage, MASTER_PRODUCT_PAGE_SIZE)),
-            sort: sort === "updated" ? "updated" : "name",
+            sort: applied.sort === "updated" ? "updated" : "name",
             order: "asc",
         });
-        if (search.trim()) params.set("q", search.trim());
-        if (shopTypeFilter) params.set("shopType", shopTypeFilter);
+        if (applied.search.trim()) params.set("q", applied.search.trim());
+        if (applied.shopType) params.set("shopType", applied.shopType);
         const data = await apiGet<{ items: MasterProduct[]; total: number }>(
             `/api/platform/master-catalog/products?${params}`
         );
@@ -157,7 +202,7 @@ export function CatalogAdminClient() {
             Math.ceil(data.total / MASTER_PRODUCT_PAGE_SIZE) - 1
         );
         if (productPage > maxPage) setProductPage(maxPage);
-    }, [apiGet, search, shopTypeFilter, sort, productPage]);
+    }, [apiGet, applied, productPage]);
 
     const loadSyncLogs = useCallback(async () => {
         const data = await apiGet<{ items: SyncLog[]; total: number }>(
@@ -202,6 +247,7 @@ export function CatalogAdminClient() {
         void refresh();
     }, [refresh]);
 
+
     const runBackfill = async () => {
         if (!token) return;
         setBackfillBusy(true);
@@ -227,16 +273,21 @@ export function CatalogAdminClient() {
     };
 
     const applyFilters = () => {
-        if (tab === "products" && productPage !== 0) {
-            setProductPage(0);
-            return;
-        }
+        setProductPage(0);
+        setApplied({ search, shopType: shopTypeFilter, sort });
+    };
+
+    const refreshAll = () => {
+        setReloadKey((k) => k + 1);
         void refresh();
     };
 
     const toggleExpanded = (key: string) => {
         setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
     };
+
+    /** Tabs that use the shared catalog search bar and loader above. */
+    const isCatalogTab = CATALOG_TABS.has(tab);
 
     const shopTypeOptions = useMemo(
         () => shopTypes.map((s) => ({ value: s.id, label: s.label })),
@@ -245,7 +296,7 @@ export function CatalogAdminClient() {
 
     if (!authReady) {
         return (
-            <div className="flex min-h-dvh items-center justify-center bg-[#f7f9fb] text-sm text-muted-foreground dark:bg-[#0a0a0a]">
+            <div className="flex min-h-dvh items-center justify-center bg-background text-sm text-muted-foreground">
                 Loading admin…
             </div>
         );
@@ -259,19 +310,27 @@ export function CatalogAdminClient() {
         <CatalogAdminShell
             tab={tab}
             onTabChange={(nextTab) => {
-                if (nextTab === "ecommerce") {
-                    router.push("/admin/storefront");
-                    return;
-                }
+                setSubsFilter(null);
+                setFocusBusinessId(null);
+                // Clicking the tab you're already on starts it fresh (e.g. back to the shop list).
+                if (nextTab === tab) setReloadKey((k) => k + 1);
                 setTab(nextTab);
-                if (nextTab !== "shops") setFocusBusinessId(null);
             }}
-            totalProducts={totalProducts}
-            shopTypeCount={shopTypes.length}
+            onOpenZuri={() => setZuriOpen(true)}
             mobileOpen={mobileNavOpen}
             onMobileOpenChange={setMobileNavOpen}
             headerActions={
                 <>
+                    <button
+                        type="button"
+                        onClick={refreshAll}
+                        disabled={loading || backfillBusy}
+                        title="Refresh"
+                        aria-label="Refresh"
+                        className="flex size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[var(--admin-canvas)] hover:text-foreground disabled:opacity-50"
+                    >
+                        <RefreshCw className={cn("size-[18px]", loading && "animate-spin")} />
+                    </button>
                     <CatalogAdminNotifications
                         token={token}
                         onNavigate={({ tab: nextTab, businessId }) => {
@@ -280,72 +339,31 @@ export function CatalogAdminClient() {
                             setMobileNavOpen(false);
                         }}
                     />
-                    <Button
+                    <button
                         type="button"
-                        variant="outline"
-                        size="sm"
-                        className="border-[#bfc9c3]/30 bg-white/70 dark:border-white/[0.08] dark:bg-white/[0.02]"
-                        onClick={() => void refresh()}
-                        disabled={loading || backfillBusy}
-                    >
-                        <RefreshCw
-                            className={cn("mr-1.5 h-4 w-4", loading && "animate-spin")}
-                        />
-                        Refresh
-                    </Button>
-                    <Button
-                        type="button"
-                        size="sm"
-                        className="bg-[#006c49] text-white hover:bg-[#005a3d] dark:bg-[#6ffbbe] dark:text-[#003527] dark:hover:bg-[#5ce0a8]"
                         onClick={() => void runBackfill()}
                         disabled={backfillBusy || loading}
+                        className="ml-1 inline-flex h-9 items-center gap-2 rounded-full bg-[#003527] px-4 text-[13px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(0,53,39,0.6)] transition-[filter,opacity] hover:brightness-110 disabled:opacity-60 dark:bg-[#6ffbbe] dark:text-[#003527]"
                     >
                         {backfillBusy ? (
-                            <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                            <Loader2 className="size-4 animate-spin" />
                         ) : (
-                            <CloudDownload className="mr-1.5 h-4 w-4" />
+                            <CloudDownload className="size-4" />
                         )}
-                        Sync shops
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="hidden border-[#bfc9c3]/30 bg-white/70 sm:inline-flex dark:border-white/[0.08] dark:bg-white/[0.02]"
-                        onClick={() => setAccountOpen(true)}
-                    >
-                        <UserCircle className="mr-1.5 h-4 w-4" />
-                        Account
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="hidden border-[#bfc9c3]/30 bg-white/70 sm:inline-flex dark:border-white/[0.08] dark:bg-white/[0.02]"
-                        onClick={() => setTeamOpen(true)}
-                    >
-                        <Users className="mr-1.5 h-4 w-4" />
-                        Admins
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={handleSignOut}
-                    >
-                        <LogOut className="mr-1.5 h-4 w-4" />
-                        <span className="hidden sm:inline">Sign out</span>
-                    </Button>
+                        <span className="hidden sm:inline">{backfillBusy ? "Syncing…" : "Sync shops"}</span>
+                    </button>
+                    <span className="mx-1.5 hidden h-6 w-px bg-[var(--admin-line)] sm:block" aria-hidden />
+                    <CatalogAdminUserMenu
+                        token={token}
+                        onAccount={() => setAccountOpen(true)}
+                        onAdmins={() => setTeamOpen(true)}
+                        onSignOut={handleSignOut}
+                    />
                 </>
             }
         >
             <div className="mx-auto max-w-7xl space-y-4">
-                    {tab !== "shops" &&
-                    tab !== "overview" &&
-                    tab !== "subscriptions" &&
-                    tab !== "reviews" &&
-                    tab !== "activity" &&
-                    tab !== "ecommerce" ? (
+                    {isCatalogTab ? (
                     <div className="rounded-2xl border border-[#bfc9c3]/20 bg-surface-card p-4 shadow-sm dark:border-white/[0.08] dark:bg-[#141414]">
                         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
                             <label className="grid flex-1 gap-1.5 text-sm">
@@ -401,36 +419,34 @@ export function CatalogAdminClient() {
                     ) : null}
 
                     {error &&
-                    tab !== "shops" &&
-                    tab !== "overview" &&
-                    tab !== "subscriptions" &&
-                    tab !== "reviews" &&
-                    tab !== "activity" &&
-                    tab !== "ecommerce" ? (
+                    isCatalogTab ? (
                         <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
                             {error}
                         </p>
                     ) : null}
 
                     {loading &&
-                    tab !== "shops" &&
-                    tab !== "overview" &&
-                    tab !== "subscriptions" &&
-                    tab !== "reviews" &&
-                    tab !== "activity" &&
-                    tab !== "ecommerce" ? (
+                    isCatalogTab ? (
                         <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#bfc9c3]/20 bg-surface-card py-16 text-sm text-muted-foreground dark:border-white/[0.08] dark:bg-[#141414]">
                             <Loader2 className="h-5 w-5 animate-spin" />
                             Loading catalog…
                         </div>
                     ) : null}
 
+                    <Fragment key={`${tab}-${reloadKey}-${JSON.stringify(subsFilter)}`}>
                     {tab === "overview" && token ? (
-                        <CatalogOverviewPanel token={token} />
+                        <CatalogOverviewPanel
+                            token={token}
+                            onDrill={(nextTab, filter) => {
+                                setSubsFilter(filter ?? null);
+                                setFocusBusinessId(null);
+                                setTab(nextTab);
+                            }}
+                        />
                     ) : null}
 
                     {tab === "subscriptions" && token ? (
-                        <CatalogSubscriptionsPanel token={token} />
+                        <CatalogSubscriptionsPanel token={token} initialFilter={subsFilter} />
                     ) : null}
 
                     {tab === "reviews" && token ? (
@@ -458,6 +474,16 @@ export function CatalogAdminClient() {
                         />
                     ) : null}
 
+                    </Fragment>
+
+                    {tab === "guides" && token ? (
+                        <CatalogGuidesPanel token={token} reloadKey={reloadKey} />
+                    ) : null}
+
+                    {tab === "chats" && token ? (
+                        <CatalogShopChatsPanel token={token} reloadKey={reloadKey} />
+                    ) : null}
+
                     {!loading && tab === "shop-types" ? (
                         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                             {shopTypes.map((st) => {
@@ -468,8 +494,8 @@ export function CatalogAdminClient() {
                                         className="rounded-xl border border-[#bfc9c3]/20 bg-surface-card p-5 transition hover:border-[#006c49]/25 hover:shadow-md dark:border-white/[0.08] dark:bg-[#141414] dark:hover:border-[#6ffbbe]/25"
                                     >
                                         <div className="flex items-start justify-between gap-3">
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted">
-                                                <Icon className="h-5 w-5 text-foreground" />
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#e6f4ee] text-[#006c49] ring-1 ring-inset ring-[#006c49]/10 dark:bg-[#6ffbbe]/10 dark:text-[#6ffbbe]">
+                                                <Icon className="h-5 w-5" />
                                             </div>
                                             <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium tabular-nums text-secondary-foreground">
                                                 {st.productCount}
@@ -509,7 +535,7 @@ export function CatalogAdminClient() {
                                             onClick={() => toggleExpanded(shopKey)}
                                             className="flex w-full items-center gap-3 px-4 py-4 text-left transition hover:bg-muted/40"
                                         >
-                                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted">
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#e6f4ee] text-[#006c49] ring-1 ring-inset ring-[#006c49]/10 dark:bg-[#6ffbbe]/10 dark:text-[#6ffbbe]">
                                                 <ShopIcon className="h-5 w-5" />
                                             </div>
                                             <div className="min-w-0 flex-1">
@@ -664,6 +690,7 @@ export function CatalogAdminClient() {
                     ) : null}
             </div>
 
+            <CatalogAdminZuri token={token} open={zuriOpen} onClose={() => setZuriOpen(false)} />
             <CatalogAdminAccountModal
                 token={token}
                 open={accountOpen}

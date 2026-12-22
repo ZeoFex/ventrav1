@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
     ArrowLeft,
     ChevronRight,
@@ -47,6 +47,22 @@ import {
     PRODUCT_PAGE_SIZE,
     SHOP_PAGE_SIZE,
 } from "./catalog-pagination";
+
+/** Link to one shop's management page inside the admin (shareable, opens in a new tab too). */
+export function shopHref(id: string) {
+    return `/admin/catalog?tab=shops&shop=${encodeURIComponent(id)}`;
+}
+
+function setShopInUrl(id: string | null) {
+    const url = new URL(window.location.href);
+    if ((url.searchParams.get("shop") ?? null) === id) return;
+    url.searchParams.set("tab", "shops");
+    if (id) url.searchParams.set("shop", id);
+    else url.searchParams.delete("shop");
+    window.history.pushState({ adminTab: "shops", shop: id }, "", url);
+}
+
+type SortKey = "name" | "plan" | "billing" | "location" | "products" | "branches";
 
 function ShopEmails({ emails }: { emails: string[] }) {
     if (emails.length === 0) {
@@ -105,6 +121,10 @@ export function CatalogShopsPanel({
     const [selectedProductIds, setSelectedProductIds] = useState<Set<string>>(new Set());
     const [deletingProducts, setDeletingProducts] = useState(false);
     const [pendingProductDelete, setPendingProductDelete] = useState(false);
+    /** undefined until the URL drives navigation; then the URL wins (null = list view). */
+    const [urlShopId, setUrlShopId] = useState<string | null | undefined>(undefined);
+    const [sortKey, setSortKey] = useState<SortKey>("name");
+    const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
     const apiGet = useCallback(
         async <T,>(path: string): Promise<T> => {
@@ -147,6 +167,10 @@ export function CatalogShopsPanel({
     }, [apiGet, shopQuery, shopPage]);
 
     const shopId = selectedShop?.id;
+    const selectedShopIdRef = useRef<string | undefined>(shopId);
+    useEffect(() => {
+        selectedShopIdRef.current = shopId;
+    }, [shopId]);
 
     const fetchProducts = useCallback(
         async (query: string, page: number) => {
@@ -168,6 +192,8 @@ export function CatalogShopsPanel({
                 }>(
                     `/api/platform/master-catalog/shops/${shopId}/products?${params}`
                 );
+                // Left this shop (e.g. clicked "All shops") while loading: drop the late answer.
+                if (selectedShopIdRef.current !== shopId) return;
                 setShopProducts(data.items);
                 setProductTotal(data.total);
                 setSelectedProductIds(new Set());
@@ -188,13 +214,15 @@ export function CatalogShopsPanel({
         void loadShops();
     }, [loadShops, selectedShop]);
 
+    const focusId = urlShopId !== undefined ? urlShopId : (focusBusinessId ?? null);
+
     useEffect(() => {
-        if (!focusBusinessId) return;
+        if (!focusId || focusId === selectedShopIdRef.current) return;
         let cancelled = false;
         (async () => {
             try {
                 const data = await apiGet<{ shop: CatalogShop }>(
-                    `/api/platform/master-catalog/shops/${focusBusinessId}/products?limit=1&offset=0`
+                    `/api/platform/master-catalog/shops/${focusId}/products?limit=1&offset=0`
                 );
                 if (cancelled || !data.shop) return;
                 setProductSearch("");
@@ -209,7 +237,7 @@ export function CatalogShopsPanel({
         return () => {
             cancelled = true;
         };
-    }, [focusBusinessId, apiGet]);
+    }, [focusId, apiGet]);
 
     useEffect(() => {
         if (!shopId || detailTab !== "products") return;
@@ -277,6 +305,10 @@ export function CatalogShopsPanel({
     };
 
     const openShop = (shop: CatalogShop) => {
+        selectedShopIdRef.current = shop.id;
+        setShopInUrl(shop.id);
+        setUrlShopId(shop.id);
+        window.scrollTo({ top: 0 });
         setProductSearch("");
         setAppliedProductSearch("");
         setProductPage(0);
@@ -284,7 +316,10 @@ export function CatalogShopsPanel({
         setSelectedShop(shop);
     };
 
-    const backToShops = () => {
+    const backToShops = (fromHistory = false) => {
+        selectedShopIdRef.current = undefined;
+        if (!fromHistory) setShopInUrl(null);
+        setUrlShopId(null);
         setSelectedShop(null);
         setSelectedProductIds(new Set());
         setShopProducts([]);
@@ -294,6 +329,21 @@ export function CatalogShopsPanel({
         setAppliedProductSearch("");
         setProductPage(0);
     };
+
+    // Browser Back/Forward: follow ?shop= in the URL.
+    useEffect(() => {
+        const onPop = () => {
+            const id = new URLSearchParams(window.location.search).get("shop");
+            setUrlShopId(id);
+            if (!id) backToShopsRef.current(true);
+        };
+        window.addEventListener("popstate", onPop);
+        return () => window.removeEventListener("popstate", onPop);
+    }, []);
+    const backToShopsRef = useRef(backToShops);
+    useEffect(() => {
+        backToShopsRef.current = backToShops;
+    });
 
     const patchShop = (patch: Partial<CatalogShop>) => {
         if (!selectedShop) return;
@@ -337,12 +387,48 @@ export function CatalogShopsPanel({
         setShops((prev) => prev.filter((s) => !deletedIds.includes(s.id)));
     };
 
+    const sortBy = (k: SortKey) => {
+        if (k === sortKey) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+        else {
+            setSortKey(k);
+            setSortDir(k === "products" || k === "branches" ? "desc" : "asc");
+        }
+    };
+
+    const sortedShops = useMemo(() => {
+        const PLAN_RANK = { starter: 0, shop: 1, growth: 2, pro: 3 } as const;
+        const BILL_RANK = { past_due: 0, canceled: 1, active: 2 } as const;
+        const val = (s: CatalogShop): string | number => {
+            switch (sortKey) {
+                case "plan":
+                    return PLAN_RANK[s.plan] ?? 0;
+                case "billing":
+                    return BILL_RANK[s.subscriptionStatus] ?? 0;
+                case "location":
+                    return [s.city, s.region].filter(Boolean).join(", ").toLowerCase();
+                case "products":
+                    return s.productCount;
+                case "branches":
+                    return s.branchCount;
+                default:
+                    return s.name.toLowerCase();
+            }
+        };
+        const out = [...shops].sort((x, y) => {
+            const a = val(x);
+            const b = val(y);
+            const c = typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b));
+            return sortDir === "asc" ? c : -c;
+        });
+        return out;
+    }, [shops, sortKey, sortDir]);
+
     if (selectedShop) {
         const ShopIcon = shopTypeIcon(selectedShop.shopType);
         return (
             <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-3">
-                    <Button type="button" variant="outline" size="sm" onClick={backToShops}>
+                    <Button type="button" variant="outline" size="sm" onClick={() => backToShops()}>
                         <ArrowLeft className="mr-1.5 h-4 w-4" />
                         All shops
                     </Button>
@@ -767,19 +853,9 @@ export function CatalogShopsPanel({
 
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm text-muted-foreground">
-                    {shopTotal} shops · click a card to open, or select multiple to delete
+                    {shopTotal} shops · click a shop name to manage it, or tick several to delete
                 </p>
-                {shops.length > 0 ? (
-                    <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <input
-                            type="checkbox"
-                            checked={allPageSelected}
-                            onChange={toggleAllPage}
-                            className="size-4 rounded border-input"
-                        />
-                        Select all on page
-                    </label>
-                ) : null}
+
             </div>
 
             {loading ? (
@@ -797,80 +873,99 @@ export function CatalogShopsPanel({
                 </div>
             ) : (
                 <>
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                        {shops.map((shop) => {
-                            const Icon = shopTypeIcon(shop.shopType);
-                            const checked = selectedShops.has(shop.id);
-                            return (
-                                <div
-                                    key={shop.id}
-                                    className={cn(
-                                        "group relative rounded-xl border bg-card transition hover:shadow-md",
-                                        checked
-                                            ? "border-primary ring-2 ring-primary/20"
-                                            : "border-border hover:border-primary/40"
-                                    )}
-                                >
-                                    <div className="absolute left-3 top-3 z-10">
+                    <div className="overflow-x-auto rounded-xl border bg-card">
+                        <table className="w-full min-w-[44rem] text-left text-[13.5px]">
+                            <thead>
+                                <tr>
+                                    <th className="w-10 px-4 py-2.5">
                                         <input
                                             type="checkbox"
-                                            checked={checked}
-                                            onChange={() => undefined}
-                                            onClick={(e) => toggleShop(shop, e)}
-                                            aria-label={`Select ${shop.name}`}
-                                            className="size-4 rounded border-input bg-background"
+                                            checked={allPageSelected}
+                                            onChange={toggleAllPage}
+                                            aria-label="Select all shops on this page"
+                                            className="size-4 rounded border-input align-middle"
                                         />
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => openShop(shop)}
-                                        className="w-full p-5 pt-8 text-left"
-                                    >
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-muted transition group-hover:bg-primary/10">
-                                                <Icon className="h-5 w-5 text-foreground" />
-                                            </div>
-                                            <ChevronRight className="h-5 w-5 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
-                                        </div>
-                                        <h3 className="mt-4 line-clamp-2 font-semibold text-foreground">
-                                            {shop.name}
-                                        </h3>
-                                        <p className="mt-1 text-xs text-muted-foreground">
-                                            {shop.shopTypeLabel}
-                                        </p>
-                                        <div className="mt-2 flex flex-wrap gap-1.5">
-                                            <PlanBadge plan={shop.plan} />
-                                            <SubscriptionStatusBadge
-                                                status={shop.subscriptionStatus}
-                                                periodEnd={shop.currentPeriodEnd}
-                                            />
-                                        </div>
-                                        {shop.city || shop.region ? (
-                                            <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                                                <MapPin className="h-3 w-3 shrink-0" />
-                                                <span className="truncate">
-                                                    {[shop.city, shop.region].filter(Boolean).join(", ")}
+                                    </th>
+                                    <SortHeader k="name" label="Shop" sortKey={sortKey} dir={sortDir} onSort={sortBy} />
+                                    <SortHeader k="plan" label="Plan" sortKey={sortKey} dir={sortDir} onSort={sortBy} />
+                                    <SortHeader k="billing" label="Billing" sortKey={sortKey} dir={sortDir} onSort={sortBy} />
+                                    <SortHeader k="location" label="Location" sortKey={sortKey} dir={sortDir} onSort={sortBy} />
+                                    <SortHeader k="products" label="Products" sortKey={sortKey} dir={sortDir} onSort={sortBy} right />
+                                    <SortHeader k="branches" label="Branches" sortKey={sortKey} dir={sortDir} onSort={sortBy} right />
+                                    <th className="px-4 py-2.5 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {sortedShops.map((shop) => {
+                                    const checked = selectedShops.has(shop.id);
+                                    const href = shopHref(shop.id);
+                                    const go = (e: React.MouseEvent) => {
+                                        // Let Ctrl/Cmd/Shift/middle-click open a new tab as normal links do.
+                                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                                        e.preventDefault();
+                                        openShop(shop);
+                                    };
+                                    const location = [shop.city, shop.region].filter(Boolean).join(", ");
+                                    return (
+                                        <tr
+                                            key={shop.id}
+                                            className={cn(
+                                                "border-b border-[var(--admin-line)] last:border-0",
+                                                checked && "bg-[#006c49]/[0.05] dark:bg-[#6ffbbe]/[0.05]"
+                                            )}
+                                        >
+                                            <td className="px-4 py-3">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={checked}
+                                                    onChange={() => undefined}
+                                                    onClick={(e) => toggleShop(shop, e)}
+                                                    aria-label={`Select ${shop.name}`}
+                                                    className="size-4 rounded border-input align-middle"
+                                                />
+                                            </td>
+                                            <td className="max-w-[16rem] px-3 py-3">
+                                                <a
+                                                    href={href}
+                                                    onClick={go}
+                                                    className="block truncate font-semibold text-[#006c49] underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none dark:text-[#6ffbbe]"
+                                                >
+                                                    {shop.name}
+                                                </a>
+                                                <span className="block truncate text-[12px] text-muted-foreground">
+                                                    {shop.shopTypeLabel}
+                                                    {shop.onboardingCompleted ? "" : " · setup not finished"}
                                                 </span>
-                                            </p>
-                                        ) : null}
-                                        <div className="mt-3 border-t border-border pt-3">
-                                            <ShopEmails emails={shop.registeredEmails} />
-                                        </div>
-                                        <div className="mt-3 flex items-center justify-between text-sm">
-                                            <div className="flex items-center gap-1.5 font-medium text-foreground">
-                                                <Package className="h-4 w-4 text-muted-foreground" />
-                                                <span className="tabular-nums">{shop.productCount}</span>
-                                                <span className="text-muted-foreground">products</span>
-                                            </div>
-                                            <span className="text-xs text-muted-foreground">
-                                                {shop.branchCount} branch
-                                                {shop.branchCount === 1 ? "" : "es"}
-                                            </span>
-                                        </div>
-                                    </button>
-                                </div>
-                            );
-                        })}
+                                            </td>
+                                            <td className="px-3 py-3">
+                                                <PlanBadge plan={shop.plan} />
+                                            </td>
+                                            <td className="px-3 py-3">
+                                                <SubscriptionStatusBadge
+                                                    status={shop.subscriptionStatus}
+                                                    periodEnd={shop.currentPeriodEnd}
+                                                />
+                                            </td>
+                                            <td className="max-w-[16rem] truncate px-3 py-3 text-muted-foreground" title={location}>
+                                                {location || "—"}
+                                            </td>
+                                            <td className="px-3 py-3 text-right tabular-nums">{shop.productCount}</td>
+                                            <td className="px-3 py-3 text-right tabular-nums">{shop.branchCount}</td>
+                                            <td className="px-4 py-3 text-right">
+                                                <a
+                                                    href={href}
+                                                    onClick={go}
+                                                    className="inline-flex items-center gap-0.5 whitespace-nowrap text-[13px] font-medium text-[#006c49] hover:underline dark:text-[#6ffbbe]"
+                                                >
+                                                    Manage
+                                                    <ChevronRight className="size-3.5" aria-hidden />
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
                     </div>
 
                     <CatalogPagination
@@ -909,5 +1004,43 @@ function MetricPill({
                 {label}
             </p>
         </div>
+    );
+}
+
+function SortHeader({
+    k,
+    label,
+    sortKey,
+    dir,
+    onSort,
+    right,
+}: {
+    k: SortKey;
+    label: string;
+    sortKey: SortKey;
+    dir: "asc" | "desc";
+    onSort: (k: SortKey) => void;
+    right?: boolean;
+}) {
+    const active = k === sortKey;
+    return (
+        <th
+            className={cn("px-3 py-2.5", right && "text-right")}
+            aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}
+        >
+            <button
+                type="button"
+                onClick={() => onSort(k)}
+                className={cn(
+                    "inline-flex items-center gap-1 uppercase tracking-[inherit] hover:text-foreground",
+                    active && "text-foreground"
+                )}
+            >
+                {label}
+                <span className={cn("text-[9px]", !active && "opacity-0")} aria-hidden>
+                    {dir === "asc" ? "▲" : "▼"}
+                </span>
+            </button>
+        </th>
     );
 }

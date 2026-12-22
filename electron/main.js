@@ -141,6 +141,11 @@ function buildMenu() {
       label: "Navigate",
       submenu: [
         {
+          label: "Navigator (all modules)",
+          accelerator: "CmdOrCtrl+0",
+          click: () => navigateTo("/"),
+        },
+        {
           label: "Dashboard",
           accelerator: "CmdOrCtrl+1",
           click: () => navigateTo("/dashboard"),
@@ -216,7 +221,7 @@ function buildMenu() {
         },
         {
           label: "Reset Zoom",
-          accelerator: "CmdOrCtrl+0",
+          accelerator: "CmdOrCtrl+Shift+0",
           role: "resetZoom",
         },
         { type: "separator" },
@@ -254,6 +259,20 @@ function buildMenu() {
     {
       label: "Help",
       submenu: [
+        {
+          label: "Video guides",
+          accelerator: "F1",
+          click: () => navigateTo("/guides"),
+        },
+        {
+          label: "Help Centre",
+          click: () => navigateTo("/help"),
+        },
+        {
+          label: "Ask Zuri",
+          click: () => navigateTo("/dashboard/support"),
+        },
+        { type: "separator" },
         {
           label: "VentraPOS Website",
           click: () => shell.openExternal("https://ventrapos.com"),

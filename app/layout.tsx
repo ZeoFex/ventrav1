@@ -9,6 +9,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 import { PwaInstallBanner } from "./components/pwa-install-banner";
 import { Toaster } from "sonner";
 import { BrowserErrorReporter } from "@/app/components/monitoring/browser-error-reporter";
+import { AppUpdater } from "@/app/components/pwa/app-updater";
 
 // Local files avoid a Next 16.2.1 Turbopack crash when Google Fonts returns extensionless URLs.
 const geist = localFont({
@@ -175,6 +176,7 @@ export default function RootLayout({
       className={cn("h-full", "antialiased", plusJakarta.variable, inter.variable, "font-sans", geist.variable)}
     >
       <body className="min-h-full flex flex-col bg-background font-[family-name:var(--font-body)] text-foreground transition-colors">
+        <AppUpdater />
         <NextTopLoader
           color="#006c49"
           initialPosition={0.08}

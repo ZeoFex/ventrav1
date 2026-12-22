@@ -31,22 +31,35 @@ import {
     SUBSCRIPTION_PAGE_SIZE,
 } from "./catalog-pagination";
 
-export function CatalogSubscriptionsPanel({ token }: { token: string }) {
+export type SubscriptionsFilter = {
+    plan?: string;
+    subscription?: string;
+    status?: string;
+};
+
+export function CatalogSubscriptionsPanel({
+    token,
+    initialFilter,
+}: {
+    token: string;
+    /** Opened from an overview chart: start with these filters applied. */
+    initialFilter?: SubscriptionsFilter | null;
+}) {
     const [shops, setShops] = useState<CatalogShop[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(0);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [search, setSearch] = useState("");
-    const [planFilter, setPlanFilter] = useState("");
-    const [subFilter, setSubFilter] = useState("");
-    const [statusFilter, setStatusFilter] = useState("");
+    const [planFilter, setPlanFilter] = useState(initialFilter?.plan ?? "");
+    const [subFilter, setSubFilter] = useState(initialFilter?.subscription ?? "");
+    const [statusFilter, setStatusFilter] = useState(initialFilter?.status ?? "");
     const [sort, setSort] = useState<"period_end" | "name" | "created">("period_end");
     const [applied, setApplied] = useState({
         search: "",
-        planFilter: "",
-        subFilter: "",
-        statusFilter: "",
+        planFilter: initialFilter?.plan ?? "",
+        subFilter: initialFilter?.subscription ?? "",
+        statusFilter: initialFilter?.status ?? "",
         sort: "period_end" as "period_end" | "name" | "created",
     });
     const [selected, setSelected] = useState<CatalogShop | null>(null);

@@ -236,6 +236,8 @@ export async function getSuperadminById(id: string) {
             firstName: superadmins.firstName,
             lastName: superadmins.lastName,
             status: superadmins.status,
+            emailVerifiedAt: superadmins.emailVerifiedAt,
+            emailNotifications: superadmins.emailNotifications,
         })
         .from(superadmins)
         .where(eq(superadmins.id, id))
@@ -325,6 +327,10 @@ export async function updateSuperadminSelf(
     const patch: {
         email?: string;
         emailNormalized?: string;
+        emailVerifiedAt?: Date | null;
+        emailVerifyCodeHash?: string | null;
+        emailVerifyExpiresAt?: Date | null;
+        emailVerifyAttempts?: number;
         passwordHash?: string;
         firstName?: string;
         lastName?: string | null;
@@ -338,6 +344,11 @@ export async function updateSuperadminSelf(
     if (emailChanging) {
         patch.email = nextEmail;
         patch.emailNormalized = nextEmailNormalized;
+        // A new address has to be proven again before notifications go to it.
+        patch.emailVerifiedAt = null;
+        patch.emailVerifyCodeHash = null;
+        patch.emailVerifyExpiresAt = null;
+        patch.emailVerifyAttempts = 0;
     }
     if (passwordChanging) {
         patch.passwordHash = await hashPassword(input.passwordPlain!);
@@ -439,6 +450,10 @@ export async function updateSuperadminByAdmin(input: UpdateSuperadminByAdminInpu
     const patch: {
         email?: string;
         emailNormalized?: string;
+        emailVerifiedAt?: Date | null;
+        emailVerifyCodeHash?: string | null;
+        emailVerifyExpiresAt?: Date | null;
+        emailVerifyAttempts?: number;
         passwordHash?: string;
         firstName?: string;
         lastName?: string | null;
@@ -451,6 +466,11 @@ export async function updateSuperadminByAdmin(input: UpdateSuperadminByAdminInpu
     if (emailChanging) {
         patch.email = nextEmail;
         patch.emailNormalized = nextEmailNormalized;
+        // A new address has to be proven again before notifications go to it.
+        patch.emailVerifiedAt = null;
+        patch.emailVerifyCodeHash = null;
+        patch.emailVerifyExpiresAt = null;
+        patch.emailVerifyAttempts = 0;
     }
     if (input.passwordPlain) {
         patch.passwordHash = await hashPassword(input.passwordPlain);

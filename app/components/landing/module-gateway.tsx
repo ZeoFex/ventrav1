@@ -13,6 +13,7 @@ import {
   type NavigatorTile,
 } from "./module-gateway-config";
 import { NAVIGATOR_PICTOGRAMS } from "./navigator-pictograms";
+import { NavigatorMenubar } from "./navigator-menubar";
 import {
   FeaturesIcon,
   HomepageIcon,
@@ -174,19 +175,20 @@ function TopBar({ isAuthenticated }: { isAuthenticated: boolean }) {
             VentraPOS
           </span>
         </Link>
-        <span className="hidden items-center gap-1.5 rounded-md bg-[#006c49] px-2.5 py-1 text-[12px] font-semibold text-white sm:inline-flex">
+        <span className="hidden items-center gap-1.5 rounded-md bg-[#006c49] px-2.5 py-1 text-[12px] font-semibold text-white sm:inline-flex md:hidden">
           <LayoutGrid className="size-3.5" /> Navigator
         </span>
+        <NavigatorMenubar isAuthenticated={isAuthenticated} />
       </div>
       <nav className="flex items-center gap-1" aria-label="Site">
-        <Link href="/pricing" title="Prices" aria-label="Prices" className={`${iconLink} text-[#006c49] dark:text-[#6ffbbe]`}>
+        <Link href="/pricing" title="Prices" aria-label="Prices" className={`${iconLink} text-[#006c49] md:hidden dark:text-[#6ffbbe]`}>
           <Tags className="size-[1.1rem]" />
         </Link>
-        <Link href="/features" title="Features" aria-label="Features" className={iconLink}>
+        <Link href="/features" title="Features" aria-label="Features" className={`${iconLink} md:hidden`}>
           <LayoutGrid className="size-[1.1rem]" />
         </Link>
         <ThemeToggle compact />
-        <Link href="/home" title="Homepage" aria-label="Homepage" className={`${iconLink} text-[#006c49] dark:text-[#6ffbbe]`}>
+        <Link href="/home" title="Homepage" aria-label="Homepage" className={`${iconLink} text-[#006c49] md:hidden dark:text-[#6ffbbe]`}>
           <Home className="size-[1.1rem]" />
         </Link>
         {isAuthenticated ? (

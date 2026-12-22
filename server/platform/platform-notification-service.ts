@@ -1,9 +1,12 @@
 /**
  * In-app notifications for the VentraPOS platform admin portal.
  */
-import { and, count, desc, eq, gte, inArray } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
 import { db } from "../db";
 import { businesses } from "../db/schema/businesses";
+import { superadmins } from "../db/schema/superadmins";
+import { sendAdminNotificationEmail } from "../auth/superadmin-emails";
+import { resolveEmailLinkBaseUrl } from "../lib/app-url";
 import {
     platformNotifications,
     type PlatformNotification,
@@ -63,7 +66,56 @@ export async function emitPlatformNotification(
         })
         .returning();
 
+    if (row) void emailAdminsAbout(row).catch((err) => console.error("[platform-notification-email]", err));
+
     return row ?? null;
+}
+
+/**
+ * Types worth an email. Single product additions fire for every product a shop
+ * creates, so they stay in-app only to keep inboxes useful.
+ */
+const EMAILED_TYPES = new Set<PlatformNotificationType>([
+    "shop_created",
+    "shop_onboarded",
+    "subscription_past_due",
+    "subscription_expiring",
+    "products_bulk_added",
+]);
+
+function adminLinkFor(row: PlatformNotification): string {
+    const base = resolveEmailLinkBaseUrl().replace(/\/$/, "");
+    const type = row.type as PlatformNotificationType;
+    if (type === "subscription_past_due" || type === "subscription_expiring") {
+        return `${base}/admin/catalog?tab=subscriptions`;
+    }
+    if (row.businessId) {
+        return `${base}/admin/catalog?tab=shops&shop=${encodeURIComponent(row.businessId)}`;
+    }
+    return `${base}/admin/catalog?tab=overview`;
+}
+
+/** Copy a notification to every active admin with a verified email who wants it. */
+async function emailAdminsAbout(row: PlatformNotification): Promise<void> {
+    if (!EMAILED_TYPES.has(row.type as PlatformNotificationType)) return;
+    const recipients = await db
+        .select({ email: superadmins.email })
+        .from(superadmins)
+        .where(
+            and(
+                eq(superadmins.status, "active"),
+                eq(superadmins.emailNotifications, true),
+                isNotNull(superadmins.emailVerifiedAt),
+            ),
+        );
+    if (recipients.length === 0) return;
+    await sendAdminNotificationEmail({
+        to: recipients.map((r) => r.email),
+        title: row.title,
+        body: row.body,
+        link: adminLinkFor(row),
+        when: row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt),
+    });
 }
 
 /** Fire-and-forget — never blocks caller workflows. */

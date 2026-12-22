@@ -67,6 +67,27 @@ export const ourFileRouter = {
                 .where(eq(users.id, metadata.userId));
             return { url: file.url };
         }),
+    /** Platform admins: how-to videos shown to every shop in Video guides. */
+    tutorialVideo: f({ video: { maxFileSize: "512MB", maxFileCount: 1 } })
+        .middleware(async ({ req }) => {
+            const { resolveActiveSuperadminFromRequest } = await import("@/server/auth/api-request-auth");
+            const admin = await resolveActiveSuperadminFromRequest(req as Request);
+            if (!admin) throw new Error("Unauthorized");
+            return { adminId: admin.id };
+        })
+        .onUploadComplete(async ({ file }) => {
+            return { url: file.ufsUrl ?? file.url };
+        }),
+    tutorialThumbnail: f({ image: { maxFileSize: "4MB", maxFileCount: 1 } })
+        .middleware(async ({ req }) => {
+            const { resolveActiveSuperadminFromRequest } = await import("@/server/auth/api-request-auth");
+            const admin = await resolveActiveSuperadminFromRequest(req as Request);
+            if (!admin) throw new Error("Unauthorized");
+            return { adminId: admin.id };
+        })
+        .onUploadComplete(async ({ file }) => {
+            return { url: file.ufsUrl ?? file.url };
+        }),
 } satisfies FileRouter;
 
 export type OurFileRouter = typeof ourFileRouter;
