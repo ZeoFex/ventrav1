@@ -43,7 +43,7 @@ export function ReportProblemButton({ isCollapsed = false }: { isCollapsed?: boo
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || "Could not send");
-            toast.success("Thank you. Our team has your report and will look at it.");
+            toast.success("Thank you. We got your report, and someone from our team will get back to you as soon as possible.");
             setOpen(false);
             setNote("");
             setFile(null);

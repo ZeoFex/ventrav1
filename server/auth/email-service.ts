@@ -6,6 +6,16 @@ import { getResendFromEmail } from "./email-config";
 
 const resend = new Resend(env.RESEND_API_KEY);
 
+/** Text typed by the public goes into email HTML: escape it so it can't add links or markup. */
+function escapeHtml(v: string): string {
+  return v
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 interface SendOtpEmailProps {
   to: string;
   firstName: string;
@@ -412,19 +422,19 @@ export async function sendContactEmail({
           <div style="background-color: #f9fafb; border-radius: 12px; padding: 24px; border: 1px solid #f3f4f6;">
             <div style="margin-bottom: 16px;">
               <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: #9ca3af; display: block; margin-bottom: 4px;">From</span>
-              <span style="font-size: 16px; font-weight: 600;">${senderName}</span>
+              <span style="font-size: 16px; font-weight: 600;">${escapeHtml(senderName)}</span>
             </div>
             <div style="margin-bottom: 16px;">
               <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: #9ca3af; display: block; margin-bottom: 4px;">Email</span>
-              <a href="mailto:${senderEmail}" style="color: #006c49; text-decoration: none; font-size: 16px;">${senderEmail}</a>
+              <a href="mailto:${encodeURIComponent(senderEmail)}" style="color: #006c49; text-decoration: none; font-size: 16px;">${escapeHtml(senderEmail)}</a>
             </div>
             <div style="margin-bottom: 16px;">
               <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: #9ca3af; display: block; margin-bottom: 4px;">Subject</span>
-              <span style="font-size: 16px;">${contactSubject}</span>
+              <span style="font-size: 16px;">${escapeHtml(contactSubject)}</span>
             </div>
             <div>
               <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: #9ca3af; display: block; margin-bottom: 4px;">Message</span>
-              <div style="font-size: 16px; line-height: 1.6; color: #374151; white-space: pre-wrap;">${message}</div>
+              <div style="font-size: 16px; line-height: 1.6; color: #374151; white-space: pre-wrap;">${escapeHtml(message)}</div>
             </div>
           </div>
           
@@ -565,3 +575,75 @@ export async function sendWeeklyReportEmail({
 }
 
 
+
+interface SendMessageReceivedEmailProps {
+  to: string;
+  firstName?: string | null;
+  /** What they wrote about, shown back to them. */
+  topic: string;
+  /** Their own message, quoted at the bottom so they have a copy. */
+  message: string;
+  source: "contact" | "report";
+}
+
+/**
+ * "We got your message" confirmation to the person who wrote in. No promised reply times
+ * (owner rule): only that someone from the team will get back to them as soon as possible.
+ * Replies go to support@ventrapos.com, so answering this email reaches the team.
+ */
+export async function sendMessageReceivedEmail({ to, firstName, topic, message, source }: SendMessageReceivedEmailProps) {
+  const first = firstName?.trim().split(/\s+/)[0] || "there";
+  const what = source === "report" ? "your problem report" : "your message";
+  try {
+    const { data, error } = await resend.emails.send({
+      from: getResendFromEmail("VentraPOS Support"),
+      to: [to],
+      replyTo: SUPPORT_EMAIL,
+      subject: source === "report" ? "We got your problem report" : "We got your message",
+      text: [
+        `Hi ${first},`,
+        "",
+        `Thank you for contacting VentraPOS. We have received ${what} about "${topic}".`,
+        "Someone from our team will get back to you as soon as possible.",
+        "",
+        `If you want to add anything, just reply to this email or write to ${SUPPORT_EMAIL}.`,
+        "",
+        "The VentraPOS team",
+        "",
+        "Your message:",
+        message,
+      ].join("\n"),
+      html: `
+        <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #111827;">
+          <h1 style="color: #003527; font-size: 22px; font-weight: 700; margin-bottom: 16px;">We got your message</h1>
+          <p style="font-size: 16px; line-height: 1.6;">Hi ${escapeHtml(first)},</p>
+          <p style="font-size: 16px; line-height: 1.6;">
+            Thank you for contacting VentraPOS. We have received ${what} about
+            <strong>&ldquo;${escapeHtml(topic)}&rdquo;</strong>.
+          </p>
+          <p style="font-size: 16px; line-height: 1.6;">Someone from our team will get back to you as soon as possible.</p>
+          <p style="font-size: 16px; line-height: 1.6;">
+            If you want to add anything, just reply to this email or write to
+            <a href="mailto:${SUPPORT_EMAIL}" style="color: #006c49;">${SUPPORT_EMAIL}</a>.
+          </p>
+          <p style="font-size: 16px; line-height: 1.6;">The VentraPOS team</p>
+          <div style="margin-top: 28px; background-color: #f9fafb; border-radius: 12px; padding: 20px; border: 1px solid #f3f4f6;">
+            <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: #9ca3af; display: block; margin-bottom: 6px;">Your message</span>
+            <div style="font-size: 15px; line-height: 1.6; color: #374151; white-space: pre-wrap;">${escapeHtml(message)}</div>
+          </div>
+          <p style="color: #9ca3af; font-size: 12px; margin-top: 28px; text-align: center;">
+            &copy; 2026 VentraPOS by ZeoFex Technologies.
+          </p>
+        </div>
+      `,
+    });
+    if (error) {
+      console.error("[Email Service - Message received]:", error);
+      return { success: false, error };
+    }
+    return { success: true, data };
+  } catch (error) {
+    console.error("[Email Service catch - Message received]:", error);
+    return { success: false, error };
+  }
+}
