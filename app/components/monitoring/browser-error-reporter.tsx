@@ -11,6 +11,22 @@ export function BrowserErrorReporter() {
         const seen = new Set<string>();
         let sent = 0;
         const send = (title: string, message: string, stack?: string) => {
+            // A tab left open across a deploy asks for code files that no longer exist.
+            // Reload once to get the new version instead of reporting it (INC-0008).
+            if (/ChunkLoadError|Loading chunk [\w-]+ failed|Failed to fetch dynamically imported module/i.test(`${title} ${message}`)) {
+                try {
+                    if (!sessionStorage.getItem("ventra_chunk_reload")) {
+                        sessionStorage.setItem("ventra_chunk_reload", "1");
+                        location.reload();
+                    }
+                } catch {
+                    /* storage blocked: do nothing */
+                }
+                return;
+            }
+            // A bare "Rejected" that doesn't come from VentraPOS's own code files is a browser
+            // extension or third-party script (no VentraPOS code throws it). INC-0007.
+            if (/^(Error: )?Rejected$/i.test(title.trim()) && !/\/_next\//.test(stack ?? "")) return;
             const key = `${title}|${(stack ?? "").split("\n")[1] ?? ""}`;
             if (sent >= 5 || seen.has(key) || IGNORE.some((r) => r.test(title) || r.test(stack ?? ""))) return;
             seen.add(key);
