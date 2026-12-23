@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/app/components/landing/site-footer";
 import Link from "next/link";
+import { CAREERS_EMAIL } from "@/app/lib/contact-emails";
 import type { Metadata } from "next";
 import {
   Briefcase,
@@ -64,7 +65,7 @@ const workAreas = [
 ] as const;
 
 const applySteps = [
-  "Send a short note through our contact page.",
+  `Email ${CAREERS_EMAIL} with a short note about the role you want.`,
   "Include a CV or portfolio link.",
   "Tell us about one project you shipped end to end.",
 ] as const;
@@ -221,10 +222,10 @@ export default function CareersPage() {
                   ))}
                 </ol>
                 <Link
-                  href="/contact"
+                  href={`mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent("Application: VentraPOS")}`}
                   className="mt-8 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-medium text-[#003527] transition-colors hover:bg-white/95 sm:w-auto sm:min-w-[180px] dark:bg-[#6ffbbe] dark:text-[#002818] dark:hover:bg-[#5debaf]"
                 >
-                  Get in touch
+                  Email {CAREERS_EMAIL}
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
               </div>
@@ -244,7 +245,7 @@ export default function CareersPage() {
             We read every message.
           </p>
           <Link
-            href="/contact"
+            href={`mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent("Application: VentraPOS")}`}
             className="mt-8 inline-flex h-12 w-full max-w-sm items-center justify-center rounded-full bg-gradient-to-br from-[#006c49] to-[#004d38] px-8 text-[15px] font-medium text-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.35)] transition-[filter] hover:brightness-110 sm:mx-auto sm:w-auto sm:min-w-[200px]"
           >
             Contact us
