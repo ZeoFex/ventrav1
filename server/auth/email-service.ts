@@ -599,7 +599,7 @@ export async function sendMessageReceivedEmail({ to, firstName, topic, message, 
       from: getResendFromEmail("VentraPOS Support"),
       to: [to],
       replyTo: SUPPORT_EMAIL,
-      subject: source === "report" ? "We got your problem report" : "We got your message",
+      subject: tagSubject(source === "report" ? "We got your problem report" : "We got your message"),
       text: [
         `Hi ${first},`,
         "",
