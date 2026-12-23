@@ -5,6 +5,8 @@ import { COOKIE_NAMES } from "@/server/config/auth-config";
 import { verifyAccessToken } from "@/server/auth/token-service";
 import { db } from "@/server/db";
 import { businesses } from "@/server/db/schema/businesses";
+import { users } from "@/server/db/schema/users";
+import { sendMessageReceivedEmail } from "@/server/auth/email-service";
 import { rateLimitKey } from "@/server/lib/rate-limit";
 import { reportIncident } from "@/server/monitoring/zeofex-monitor";
 
@@ -37,10 +39,12 @@ export async function POST(req: NextRequest) {
     // Which shop, if someone is signed in. Never trust a shop id sent by the browser.
     let customerRef: string | undefined;
     let customerName: string | undefined;
+    let userId: string | undefined;
     try {
         const token = (await cookies()).get(COOKIE_NAMES.ACCESS)?.value;
         if (token) {
             const p = await verifyAccessToken(token);
+            if (typeof p.sub === "string") userId = p.sub;
             if (p.bid) {
                 customerRef = p.bid;
                 const [row] = await db.select({ name: businesses.name }).from(businesses).where(eq(businesses.id, p.bid)).limit(1);
@@ -71,6 +75,22 @@ export async function POST(req: NextRequest) {
             data: { topic: String(b.topic ?? "other"), userAgent: req.headers.get("user-agent")?.slice(0, 200) },
             screenshot,
         });
+        // "We got your problem report" to the person who sent it (signed-in users only, once per 10 minutes).
+        if (userId) {
+            try {
+                const [u] = await db
+                    .select({ email: users.email, firstName: users.firstName })
+                    .from(users)
+                    .where(eq(users.id, userId))
+                    .limit(1);
+                const ack = u?.email ? await rateLimitKey(`zf-report:ack:${userId}`, 1, 600) : { ok: false as const };
+                if (u?.email && ack.ok) {
+                    await sendMessageReceivedEmail({ to: u.email, firstName: u.firstName, topic: topic.label, message: note, source: "report" });
+                }
+            } catch {
+                /* the report itself was sent; a missing confirmation email is not an error for the shop */
+            }
+        }
         return NextResponse.json({ ok: true });
     }
 
