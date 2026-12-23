@@ -1,4 +1,4 @@
-import { BILLING_EMAIL, SUPPORT_EMAIL } from "@/app/lib/contact-emails";
+import { BILLING_EMAIL, SUPPORT_EMAIL, tagSubject } from "@/app/lib/contact-emails";
 import { CYCLE_LABELS, type BillingCycle } from "@/config/plans";
 import { Resend } from "resend";
 import { env } from "../config/env";
@@ -19,7 +19,7 @@ export async function sendOtpEmail({ to, firstName, code, verificationLink }: Se
       from: getResendFromEmail(),
       replyTo: SUPPORT_EMAIL,
       to: [to],
-      subject: "Your VentraPOS Verification Code",
+      subject: tagSubject("Your verification code"),
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
           <h1 style="color: #003527; margin-bottom: 24px;">Verify your email</h1>
@@ -87,7 +87,7 @@ export async function sendPasswordResetEmail({ to, firstName, resetLink }: SendP
       from: getResendFromEmail(), // replace in prod
       replyTo: SUPPORT_EMAIL,
       to: [to],
-      subject: "Reset your VentraPOS password",
+      subject: tagSubject("Reset your password"),
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
           <h1 style="color: #003527; margin-bottom: 24px;">Password Reset</h1>
@@ -146,7 +146,7 @@ export async function sendSubscriptionEmail({
 }: SendSubscriptionEmailProps) {
   try {
     const greeting = firstName ? `Hi ${firstName},` : "Hello,";
-    const subject = `Receipt for your VentraPOS ${planName} Plan`;
+    const subject = tagSubject(`Receipt for your ${planName} plan`);
 
     const { data, error } = await resend.emails.send({
       from: getResendFromEmail(),
@@ -242,7 +242,7 @@ export async function sendBroadcastEmail({
       from: getResendFromEmail(),
       replyTo: SUPPORT_EMAIL,
       to: recipients,
-      subject,
+      subject: tagSubject(subject),
       html: `
 <!DOCTYPE html>
 <html lang="en">
@@ -402,7 +402,7 @@ export async function sendContactEmail({
     const { data, error } = await resend.emails.send({
       from: getResendFromEmail("VentraPOS Contact Form"),
       to: ["support@ventrapos.com"],
-      subject: `[Contact Form] ${contactSubject}`,
+      subject: tagSubject(`Contact form: ${contactSubject.replace(/[\r\n]+/g, " ")}`),
       replyTo: senderEmail,
       html: `
         <div style="font-family: 'Inter', sans-serif; max-width: 600px; margin: 0 auto; color: #111827;">
@@ -474,7 +474,7 @@ export async function sendWeeklyReportEmail({
       from: getResendFromEmail("VentraPOS Reports"),
       replyTo: SUPPORT_EMAIL,
       to: [to],
-      subject: `Weekly Performance Report: ${businessName} (${reportDate})`,
+      subject: tagSubject(`Weekly report: ${businessName} (${reportDate})`),
       attachments: [
         {
           filename: `VentraPOS_Weekly_Report_${businessName.replace(/\s+/g, '_')}_${reportDate}.xlsx`,
