@@ -10,3 +10,14 @@ export const BILLING_EMAIL = "billing@zeofex.com";
 export const HELLO_EMAIL = "hello@ventrapos.com";
 /** Job applications and feedback to applicants. */
 export const CAREERS_EMAIL = "careers@zeofex.com";
+
+/**
+ * Product tag at the start of every email subject that can reach a shared inbox
+ * (support@, hello@, billing@), so the team can sort mail by product. Ventra Food uses "[Ventra Food]".
+ */
+export const PRODUCT_TAG = "[VentraPOS]";
+
+export function tagSubject(subject: string): string {
+    const s = subject.trim();
+    return s.startsWith(PRODUCT_TAG) ? s : `${PRODUCT_TAG} ${s}`;
+}
