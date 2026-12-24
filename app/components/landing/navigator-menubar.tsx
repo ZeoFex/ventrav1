@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { ArrowRight, Check, Search, X } from "lucide-react";
+import { ArrowRight, Check, Search, ShoppingCart, X, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NAVIGATOR_SHORTCUT, openNavigator } from "@/app/components/navigator/navigator-events";
 import { BrandMark } from "@/app/components/brand-mark";
@@ -32,7 +32,16 @@ type Item =
     };
 
 /** A menu either drops down `items`, or (with `action`) runs straight away when clicked. */
-type Menu = { id: string; label: string; items: Item[]; action?: () => void; title?: string };
+type Menu = {
+  id: string;
+  label: string;
+  items: Item[];
+  action?: () => void;
+  title?: string;
+  icon?: LucideIcon;
+  /** The action goes to another page rather than opening a dialog. */
+  link?: boolean;
+};
 
 type DialogId = "about" | "quickstart" | "shortcuts" | "find" | null;
 
@@ -140,8 +149,7 @@ export function NavigatorMenubar({ isAuthenticated }: { isAuthenticated: boolean
         id: "window",
         label: "Window",
         items: [
-          { kind: "item", label: "New Navigator window", run: () => openWindow("/navigator", "public") },
-          { kind: "item", label: "Point of Sale in its own window", hint: "for the till", run: () => openWindow("/dashboard/pos/sale", "account", "popup,width=1280,height=820") },
+          { kind: "item", label: "Point of Sale window", hint: "for the till", run: () => openWindow("/dashboard/pos/sale", "account", "popup,width=1280,height=820") },
           { kind: "item", label: "Dashboard in a new window", run: () => openWindow("/dashboard", "account") },
           { kind: "sep" },
           { kind: "item", label: "Online Shop in a new tab", run: () => openWindow("/shop", "public") },
@@ -155,6 +163,15 @@ export function NavigatorMenubar({ isAuthenticated }: { isAuthenticated: boolean
         action: openNavigator,
       },
       {
+        id: "shop",
+        label: "Shop",
+        title: "Open the VentraPOS online shop",
+        items: [],
+        icon: ShoppingCart,
+        link: true,
+        action: () => go("/shop"),
+      },
+      {
         id: "help",
         label: "Help",
         items: [
@@ -165,7 +182,7 @@ export function NavigatorMenubar({ isAuthenticated }: { isAuthenticated: boolean
           { kind: "item", label: "Keyboard shortcuts", shortcut: "?", run: () => setDialog("shortcuts") },
           { kind: "sep" },
           { kind: "item", label: "Contact support", run: () => go("/contact") },
-          { kind: "item", label: "What's new", run: () => go("/blog") },
+          { kind: "item", label: "What's new", run: () => go("/changelog") },
           { kind: "item", label: "About VentraPOS", run: () => setDialog("about") },
         ],
       },
@@ -272,7 +289,7 @@ export function NavigatorMenubar({ isAuthenticated }: { isAuthenticated: boolean
                 type="button"
                 role="menuitem"
                 aria-expanded={m.action ? undefined : isOpen}
-                aria-haspopup={m.action ? "dialog" : "menu"}
+                aria-haspopup={m.link ? undefined : m.action ? "dialog" : "menu"}
                 title={m.title}
                 onClick={() => {
                   if (m.action) {
@@ -285,13 +302,14 @@ export function NavigatorMenubar({ isAuthenticated }: { isAuthenticated: boolean
                   if (open && open !== m.id && !m.action) openMenu(m.id);
                 }}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95d3ba]",
+                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95d3ba]",
                   m.id === "app" ? "font-semibold" : "font-medium",
                   isOpen
                     ? "bg-[#006c49] text-white dark:bg-[#6ffbbe] dark:text-[#003527]"
                     : "text-foreground/80 hover:bg-[#006c49]/[0.08] hover:text-foreground dark:hover:bg-white/[0.08]",
                 )}
               >
+                {m.icon ? <m.icon className="size-3.5" aria-hidden /> : null}
                 {m.label}
               </button>
               {isOpen && !m.action ? (

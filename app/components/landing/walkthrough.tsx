@@ -19,28 +19,28 @@ const tabs: TabItem[] = [
         label: "Selling",
         icon: LayoutDashboard,
         description: "Scan or tap the items, add a discount if you need one, take payment and print the receipt.",
-        image: "/landing/ventra.jpg", // Reusing hero image as placeholder for now
+        image: "/aboutventrapos/productList.webp",
     },
     {
         id: "inventory",
         label: "Stock",
         icon: Package,
         description: "See how many of each item you have in every branch. Set a reorder level and VentraPOS warns you when stock falls below it.",
-        image: "/landing/ventra.jpg",
+        image: "/aboutventrapos/suplieritemsrecords.webp",
     },
     {
         id: "staff",
         label: "Staff",
         icon: Users,
         description: "Give each worker a role and their own login. Every sale shows who made it.",
-        image: "/landing/ventra.jpg",
+        image: "/aboutventrapos/dashboardhomepage.webp",
     },
     {
         id: "reports",
         label: "Reports",
         icon: BarChart3,
         description: "Daily reports on sales, expenses and profit that you can download and share with your accountant.",
-        image: "/landing/ventra.jpg",
+        image: "/aboutventrapos/summaryReport.webp",
     },
 ];
 
@@ -127,7 +127,7 @@ export function LandingWalkthrough() {
                                     src={active.image}
                                     alt={active.label}
                                     fill
-                                    className="object-cover opacity-90 transition-opacity duration-500 group-hover:opacity-100"
+                                    className="object-contain p-4 sm:p-8 opacity-95 transition-opacity duration-500 group-hover:opacity-100"
                                     sizes="(max-width: 1024px) 100vw, 1024px"
                                     priority
                                 />
