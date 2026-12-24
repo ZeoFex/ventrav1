@@ -122,7 +122,7 @@ export function CatalogAddProductModal({
         } else {
             setLookupInfo(null);
             setError(
-                "Barcode not found online — enter product name manually. Image will not be auto-filled."
+                "We could not find this barcode online. Type the product name. There will be no photo."
             );
         }
     };
@@ -223,7 +223,7 @@ export function CatalogAddProductModal({
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!name.trim()) {
-            setError("Product name is required — scan again or type manually");
+            setError("Add a product name. Scan again or type it.");
             return;
         }
         const priceNum = parseAmountInput(priceGhs);
@@ -462,7 +462,7 @@ export function CatalogAddProductModal({
                                     className="rounded-lg border border-input bg-background px-3 py-2"
                                 />
                                 <span className="text-[11px] text-muted-foreground">
-                                    Master catalog stores no price — shop only
+                                    The master catalogue has no prices. Each shop sets its own.
                                 </span>
                             </label>
                             <label className="grid gap-1 text-sm">

@@ -40,7 +40,7 @@ function generateGrnReference(): string {
 }
 
 function labelForPaymentMethod(v: string | null | undefined): string {
-    if (!v) return "—";
+    if (!v) return "Not set";
     const hit = SUPPLY_PAYMENT_METHODS.find((m) => m.value === v);
     return hit ? hit.label : v;
 }
@@ -864,7 +864,7 @@ export function SupplierDetailView({ supplierId }: { supplierId: string }) {
                                                         <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">
                                                             {o.orderedAt
                                                                 ? new Date(String(o.orderedAt)).toLocaleDateString()
-                                                                : "—"}
+                                                                : "Not set"}
                                                         </td>
                                                         <td className="max-w-[10rem] truncate px-3 py-2.5 font-medium">
                                                             {String(o.reference ?? "")}
@@ -910,8 +910,8 @@ export function SupplierDetailView({ supplierId }: { supplierId: string }) {
 
             {/* Printable draft (browser print / Save as PDF) */}
             <div className="hidden print:block p-6 text-black">
-                <h1 className="text-xl font-bold">Supply draft — {s.name}</h1>
-                <p className="mt-1 text-sm">Reference: {reference || "—"}</p>
+                <h1 className="text-xl font-bold">Supply draft: {s.name}</h1>
+                <p className="mt-1 text-sm">Reference: {reference || "None"}</p>
                 <p className="text-sm">Printed: {new Date().toLocaleString()}</p>
                 <table className="mt-4 w-full border-collapse text-sm">
                     <thead>

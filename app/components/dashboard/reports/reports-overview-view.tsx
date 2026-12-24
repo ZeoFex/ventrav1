@@ -65,8 +65,8 @@ export function ReportsOverviewView() {
 
     return (
         <ProductsPageShell
-            title="Report Center"
-            description="Real-time analytics, charts, and insights across your business."
+            title="Reports"
+            description="Sales, stock and profit for your whole business, updated as you sell."
         >
             <div className="mb-8 flex flex-col gap-4">
                 {isLoading ? (
@@ -120,7 +120,7 @@ export function ReportsOverviewView() {
                                 value={
                                     inventory?.summary
                                         ? formatReportGhs(inventory.summary.retailValue)
-                                        : "—"
+                                        : "…"
                                 }
                                 subtitle={
                                     inventory?.summary?.lowStockCount

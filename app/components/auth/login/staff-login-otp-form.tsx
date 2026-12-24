@@ -64,7 +64,7 @@ export function StaffLoginOtpForm({
             <>
               Enter the verification code for{" "}
               <span className="font-medium text-foreground">{maskPhone(phone)}</span>.
-              SMS is not configured — use the code shown below (development only).
+              SMS is not set up here. Use the test code shown below.
             </>
           )}
         </p>

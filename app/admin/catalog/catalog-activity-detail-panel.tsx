@@ -68,13 +68,13 @@ function snapshotFromFallback(
         subtitle: fallback.detail ?? null,
         source: fallback.source ?? "shop",
         actionLabel: fallback.actionLabel || "Activity",
-        resourceLabel: fallback.resourceLabel || "—",
+        resourceLabel: fallback.resourceLabel || "None",
         shopName: fallback.shopName ?? null,
         actorName: fallback.actorName ?? null,
         actorEmail: fallback.actorEmail ?? null,
         createdAt: fallback.createdAt || new Date(0).toISOString(),
         fields: [
-            { label: "Summary", value: fallback.detail || "—" },
+            { label: "Summary", value: fallback.detail || "None" },
         ],
         sections: [],
     };
@@ -203,16 +203,16 @@ function ActivityDetailBody({ detail }: { detail: ActivityDetailPayload }) {
     return (
         <div className="space-y-5 text-sm">
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                <Meta label="Action" value={detail.actionLabel || "—"} />
-                <Meta label="Type" value={detail.resourceLabel || "—"} />
-                <Meta label="Shop" value={detail.shopName || "—"} />
+                <Meta label="Action" value={detail.actionLabel || "None"} />
+                <Meta label="Type" value={detail.resourceLabel || "None"} />
+                <Meta label="Shop" value={detail.shopName || "None"} />
                 <Meta
                     label="When"
                     value={formatWhen(detail.createdAt)}
                     className="sm:col-span-2 lg:col-span-1"
                 />
-                <Meta label="By" value={detail.actorName || "—"} />
-                <Meta label="Email" value={detail.actorEmail || "—"} />
+                <Meta label="By" value={detail.actorName || "None"} />
+                <Meta label="Email" value={detail.actorEmail || "None"} />
                 <Meta
                     label="Source"
                     value={detail.source === "platform" ? "Platform admin" : "Shop"}

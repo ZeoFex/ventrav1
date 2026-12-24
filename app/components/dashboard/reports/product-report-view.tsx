@@ -606,7 +606,7 @@ export function ProductReportView() {
                                                         {product.sku}
                                                     </td>
                                                     <td className="px-4 py-3 font-mono text-[13px] text-muted-foreground lg:px-6 lg:py-4">
-                                                        {product.barcode || "—"}
+                                                        {product.barcode || "None"}
                                                     </td>
                                                     <td className="px-4 py-3 text-right tabular-nums text-foreground lg:px-6 lg:py-4">
                                                         {product.qtySold}
@@ -621,10 +621,10 @@ export function ProductReportView() {
                                                         {formatGhs(product.priceGhs)}
                                                     </td>
                                                     <td className="px-4 py-3 text-right tabular-nums text-muted-foreground lg:px-6 lg:py-4">
-                                                        {product.qtySold > 0 ? formatGhs(product.revenue) : "—"}
+                                                        {product.qtySold > 0 ? formatGhs(product.revenue) : "No sales"}
                                                     </td>
                                                     <td className="px-4 py-3 text-right tabular-nums text-muted-foreground lg:px-6 lg:py-4">
-                                                        {product.qtySold > 0 ? formatGhs(product.profit) : "—"}
+                                                        {product.qtySold > 0 ? formatGhs(product.profit) : "No sales"}
                                                     </td>
                                                 </tr>
                                             ))}

@@ -600,8 +600,8 @@ function SaleDetailBody({ detail }: { detail: SaleDetail }) {
         <div className="space-y-4 text-sm">
             <div className="grid gap-2 sm:grid-cols-3">
                 <Meta label="Customer" value={sale.customerName || "Walk-in"} />
-                <Meta label="Cashier" value={sale.staffName || "—"} />
-                <Meta label="Branch" value={sale.branchName || "—"} />
+                <Meta label="Cashier" value={sale.staffName || "None"} />
+                <Meta label="Branch" value={sale.branchName || "None"} />
             </div>
 
             <div>

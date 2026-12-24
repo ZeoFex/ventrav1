@@ -110,7 +110,7 @@ export function StaffDetailView({ staffId }: { staffId: string }) {
                     <dl className="mt-6 space-y-4">
                         <div>
                             <dt className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Phone</dt>
-                            <dd className="mt-1 text-[15px] text-foreground">{staff.phone || "—"}</dd>
+                            <dd className="mt-1 text-[15px] text-foreground">{staff.phone || "None"}</dd>
                         </div>
                         <div>
                             <dt className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Role</dt>
@@ -118,7 +118,7 @@ export function StaffDetailView({ staffId }: { staffId: string }) {
                         </div>
                         <div>
                             <dt className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Branch</dt>
-                            <dd className="mt-1 text-[15px] text-foreground">{staff.branchName || "—"}</dd>
+                            <dd className="mt-1 text-[15px] text-foreground">{staff.branchName || "None"}</dd>
                         </div>
                     </dl>
                 </div>

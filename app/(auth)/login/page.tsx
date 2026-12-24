@@ -5,9 +5,9 @@ import { isSafeNextPath } from "@/app/components/landing/module-gateway-config";
 export const metadata: Metadata = {
   title: "Sign In",
   description:
-    "Sign in to your VentraPOS account. Manage sales, inventory, and staff — all from one place.",
+    "Sign in to your VentraPOS account. Manage sales, stock and staff from one place.",
   openGraph: {
-    title: "Sign In — VentraPOS",
+    title: "Sign in | VentraPOS",
     description: "Access your store dashboard. Cloud POS for growing retailers.",
   },
 };

@@ -65,9 +65,9 @@ export function UpgradeTooltip({ featureId, children }: UpgradeTooltipProps) {
                 <Lock className="size-5" />
               </div>
               <div className="min-w-0 pt-0.5">
-                <p className="font-bold text-[14px] leading-tight text-foreground">Premium Feature</p>
+                <p className="font-bold text-[14px] leading-tight text-foreground">On a higher plan</p>
                 <p className="text-[12px] text-muted-foreground mt-1.5 leading-relaxed">
-                  Upgrade to the <span className="font-semibold text-[#006c49] dark:text-[#6ffbbe]">{planName}</span> plan to unlock this advanced feature.
+                  Upgrade to the <span className="font-semibold text-[#006c49] dark:text-[#6ffbbe]">{planName}</span> plan to use this.
                 </p>
               </div>
             </div>

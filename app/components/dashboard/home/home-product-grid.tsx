@@ -75,7 +75,7 @@ export function HomeProductGrid({
               All products
             </h2>
             <p className="mt-0.5 text-[12px] text-muted-foreground">
-              Tap + to add — full catalog for quick selling
+              Tap + to add any product to the sale
             </p>
           </div>
           <Link

@@ -121,7 +121,7 @@ export function CatalogActivityPanel({ token }: { token: string }) {
                     All shops &amp; admin actions
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                    Live trail from every shop — each sale and walk-in, saved customers and
+                    What is happening in every shop: each sale and walk-in, saved customers and
                     payments, plus important staff actions (products, stock, expenses, returns,
                     settings). Click a row for full details.
                 </p>
@@ -268,11 +268,11 @@ export function CatalogActivityPanel({ token }: { token: string }) {
                                                 </p>
                                             </div>
                                             <p className="truncate text-sm text-foreground">
-                                                {row.shopName || "—"}
+                                                {row.shopName || "None"}
                                             </p>
                                             <div className="min-w-0">
                                                 <p className="truncate text-sm text-foreground">
-                                                    {row.actorName || "—"}
+                                                    {row.actorName || "None"}
                                                 </p>
                                                 {row.actorEmail ? (
                                                     <p className="truncate text-xs text-muted-foreground">

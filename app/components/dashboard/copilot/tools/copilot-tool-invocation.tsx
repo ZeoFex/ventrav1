@@ -37,7 +37,7 @@ export function CopilotToolInvocation({ tool }: { tool: ToolRowState }) {
             <span className="text-red-600 dark:text-red-400">{tool.errorText}</span>
           ) : (
             <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-words">
-              {tool.summary ?? "—"}
+              {tool.summary ?? "None"}
             </pre>
           )}
         </div>

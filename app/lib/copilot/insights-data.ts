@@ -39,7 +39,7 @@ export async function computeCopilotInsights(
     out.push({
       id: "sales-vs-yesterday",
       title: "Sales vs yesterday",
-      body: `Today is ${home.vsYesterdayPercent}% below yesterday — review promotions or foot traffic.`,
+      body: `Today is ${home.vsYesterdayPercent}% below yesterday. Check your offers and how many customers came in.`,
       tone: "warning",
     });
   } else if (home.vsYesterdayPercent > 0) {
@@ -56,7 +56,7 @@ export async function computeCopilotInsights(
     out.push({
       id: "low-stock",
       title: "Low stock",
-      body: `${low} product(s) at or below 5 units — check Inventory.`,
+      body: `${low} product(s) at 5 units or fewer. Check Inventory.`,
       tone: "warning",
     });
   }
@@ -66,14 +66,14 @@ export async function computeCopilotInsights(
     out.push({
       id: "billing",
       title: "Subscription",
-      body: "Your subscription is past due — open Billing in Settings.",
+      body: "Your plan has ended. Pay in Settings, then Billing.",
       tone: "warning",
     });
   } else if (b?.plan === "starter") {
     out.push({
       id: "plan",
       title: "Plan",
-      body: "You are on Starter — upgrade when you need more capacity.",
+      body: "You are on Starter. Move up a plan when you need more.",
       tone: "info",
     });
   }

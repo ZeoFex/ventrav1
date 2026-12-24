@@ -7,7 +7,7 @@ import { HelpSearchPanel } from "./help-search-panel";
 export const metadata: Metadata = {
     title: "Help Centre",
     description:
-        "Merchant guides for VentraPOS — POS, inventory, staff, billing, reports, and troubleshooting.",
+        "How-to guides for VentraPOS: selling, stock, staff, billing, reports and fixing problems.",
 };
 
 export default async function HelpCentrePage({

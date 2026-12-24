@@ -80,8 +80,8 @@ export function CopilotChat() {
               Ask anything about your store
             </p>
             <p className="text-[13px] text-muted-foreground">
-              I&apos;m <strong className="font-medium text-foreground">Zuri</strong> — ask about your shop; I use your
-              data when the tools can reach it.
+              I&apos;m <strong className="font-medium text-foreground">Zuri</strong>. Ask me about your shop and I will
+              answer from your records where I can.
             </p>
             <p className="mt-2 text-[13px] text-muted-foreground">
               Trends, top products, slow movers, and ideas for promotions grounded in your

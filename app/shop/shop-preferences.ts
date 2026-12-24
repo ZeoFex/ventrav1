@@ -32,7 +32,7 @@ const FOOD =
   /\b(food|snack|snacks|cereal|porridge|custard|formula|biscuit|biscuits|puree|oats|tom\s*brown|koko|flour|breakfast)\b/i;
 
 const ADULT_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
-const BABY_SIZES = ["0–3 months", "3–6 months", "6–12 months", "1–2 years", "2–3 years"];
+const BABY_SIZES = ["0 to 3 months", "3 to 6 months", "6 to 12 months", "1 to 2 years", "2 to 3 years"];
 const SHOE_SIZES = ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"];
 const BABY_SHOE_SIZES = ["16", "17", "18", "19", "20", "21", "22"];
 const COLORS = ["Black", "White", "Blue", "Pink", "Red", "Yellow", "Green", "Cream", "Grey", "Brown"];

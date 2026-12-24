@@ -216,11 +216,11 @@ export function HourlySalesChart({ data }: { data: { time: string; sales: number
 
     const peak = data.reduce(
         (best, d) => (d.sales > best.sales ? d : best),
-        { time: "—", sales: 0 },
+        { time: "", sales: 0 },
     );
 
     return (
-        <ChartCard title="Today's hourly sales" subtitle="Accra time — live register activity">
+        <ChartCard title="Today's hourly sales" subtitle="Ghana time, updated as you sell">
             {data.length === 0 ? (
                 <div className="flex h-[280px] items-center justify-center text-sm text-muted-foreground">
                     No sales recorded today yet.
@@ -923,10 +923,10 @@ export function MarginGaugeChart({ percent }: { percent: number }) {
                 </div>
                 <p className="mt-4 max-w-xs text-center text-[13px] text-muted-foreground">
                     {clamped >= 30
-                        ? "Healthy margin — stock is priced well above cost."
+                        ? "Good margin. Your prices are well above cost."
                         : clamped >= 15
-                          ? "Moderate margin — review pricing on low-margin categories."
-                          : "Thin margin — consider repricing or renegotiating supplier costs."}
+                          ? "Fair margin. Check prices in the categories that make the least."
+                          : "Low margin. Raise prices or ask suppliers for a better price."}
                 </p>
             </div>
         </ChartCard>

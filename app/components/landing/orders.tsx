@@ -31,14 +31,14 @@ export function LandingOrders() {
 
                         {/* Heading */}
                         <h2 className="mb-6 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-foreground md:text-5xl lg:text-[56px] lg:leading-[1.1]">
-                            Efficiently Manage<br className="hidden sm:block" /> Your Orders
+                            All your orders<br className="hidden sm:block" /> in one list
                         </h2>
 
                         {/* Description */}
                         <p className="mb-8 text-lg leading-relaxed text-muted-foreground">
-                            VentraPOS makes it easy for you to manage all orders from one place.
-                            Improve customer satisfaction with a fast and efficient ordering
-                            Process scaling with your business.
+                            Orders from your online shop page land next to your till sales.
+                            Accept them, pack them and mark them done, and the customer
+                            knows where their order is.
                         </p>
 
                         {/* CTA */}

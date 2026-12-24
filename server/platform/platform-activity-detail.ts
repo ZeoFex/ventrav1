@@ -90,12 +90,12 @@ function iso(d: Date | string | null | undefined): string {
 
 function money(v: string | number | null | undefined): string {
     const n = Number(v ?? NaN);
-    if (!Number.isFinite(n)) return "—";
+    if (!Number.isFinite(n)) return "Not set";
     return `GHS ${n.toFixed(2)}`;
 }
 
 function pretty(v: string | null | undefined): string {
-    if (!v) return "—";
+    if (!v) return "Not set";
     return v.replace(/_/g, " ");
 }
 
@@ -117,7 +117,7 @@ function metadataFields(meta: unknown): ActivityDetailField[] {
                 .trim(),
             value:
                 value == null
-                    ? "—"
+                    ? "Not set"
                     : typeof value === "object"
                       ? JSON.stringify(value)
                       : String(value),
@@ -229,9 +229,9 @@ async function detailSale(id: string): Promise<ActivityDetailPayload | null> {
         createdAt: iso(row.createdAt),
         fields: [
             { label: "Customer", value: row.customerName || "Walk-in" },
-            { label: "Phone", value: row.customerPhone || "—" },
-            { label: "Cashier", value: row.actorName || "—" },
-            { label: "Branch", value: row.branchName || "—" },
+            { label: "Phone", value: row.customerPhone || "None" },
+            { label: "Cashier", value: row.actorName || "None" },
+            { label: "Branch", value: row.branchName || "None" },
             { label: "Status", value: pretty(row.status) },
             { label: "Items", value: String(row.itemCount) },
             { label: "Subtotal", value: money(row.subtotalGhs) },
@@ -315,10 +315,10 @@ async function detailCustomer(id: string): Promise<ActivityDetailPayload | null>
         actorEmail: null,
         createdAt: iso(row.createdAt),
         fields: [
-            { label: "Phone", value: row.phone || "—" },
-            { label: "Email", value: row.email || "—" },
+            { label: "Phone", value: row.phone || "None" },
+            { label: "Email", value: row.email || "None" },
             { label: "Status", value: pretty(row.status) },
-            { label: "Branch", value: row.branchName || "—" },
+            { label: "Branch", value: row.branchName || "None" },
             { label: "Amount owed", value: money(row.ar) },
         ],
         sections: [
@@ -371,10 +371,10 @@ async function detailProduct(id: string): Promise<ActivityDetailPayload | null> 
         actorEmail: null,
         createdAt: iso(row.createdAt),
         fields: [
-            { label: "SKU", value: row.sku || "—" },
-            { label: "Barcode", value: row.barcode || "—" },
-            { label: "Category", value: row.categoryName || "—" },
-            { label: "Branch", value: row.branchName || "—" },
+            { label: "SKU", value: row.sku || "None" },
+            { label: "Barcode", value: row.barcode || "None" },
+            { label: "Category", value: row.categoryName || "None" },
+            { label: "Branch", value: row.branchName || "None" },
             { label: "Price", value: money(row.priceGhs) },
             { label: "Cost", value: money(row.costPriceGhs) },
             { label: "Stock", value: `${row.stock} ${row.unit || "pcs"}` },
@@ -418,12 +418,12 @@ async function detailExpense(id: string): Promise<ActivityDetailPayload | null> 
         actorEmail: null,
         createdAt: iso(row.createdAt),
         fields: [
-            { label: "Category", value: row.category || "—" },
-            { label: "Vendor", value: row.vendor || "—" },
+            { label: "Category", value: row.category || "None" },
+            { label: "Vendor", value: row.vendor || "None" },
             { label: "Amount", value: money(row.amountGhs) },
             { label: "Status", value: pretty(row.status) },
             { label: "Payment", value: pretty(row.paymentMethod) },
-            { label: "Branch", value: row.branchName || "—" },
+            { label: "Branch", value: row.branchName || "None" },
             { label: "Expense date", value: iso(row.date) },
         ],
         sections: [],
@@ -468,8 +468,8 @@ async function detailReturn(id: string): Promise<ActivityDetailPayload | null> {
             { label: "Product", value: row.productName },
             { label: "Quantity", value: String(row.quantity) },
             { label: "Original invoice", value: row.invoiceId },
-            { label: "Staff", value: row.actorName || "—" },
-            { label: "Branch", value: row.branchName || "—" },
+            { label: "Staff", value: row.actorName || "None" },
+            { label: "Branch", value: row.branchName || "None" },
         ],
         sections: [],
     };
@@ -521,10 +521,10 @@ async function detailStockTake(id: string): Promise<ActivityDetailPayload | null
         createdAt: iso(row.completedAt ?? row.createdAt),
         fields: [
             { label: "Status", value: pretty(row.status) },
-            { label: "Branch", value: row.branchName || "—" },
-            { label: "Counted by", value: row.actorName || "—" },
+            { label: "Branch", value: row.branchName || "None" },
+            { label: "Counted by", value: row.actorName || "None" },
             { label: "Lines", value: String(lines.length) },
-            { label: "Note", value: row.note?.trim() || "—" },
+            { label: "Note", value: row.note?.trim() || "None" },
         ],
         sections: [
             {
@@ -612,9 +612,9 @@ async function detailCustomerOrder(id: string): Promise<ActivityDetailPayload | 
         createdAt: iso(row.createdAt),
         fields: [
             { label: "Customer", value: row.customerName },
-            { label: "Phone", value: row.customerPhone || "—" },
-            { label: "Staff", value: row.actorName || "—" },
-            { label: "Branch", value: row.branchName || "—" },
+            { label: "Phone", value: row.customerPhone || "None" },
+            { label: "Staff", value: row.actorName || "None" },
+            { label: "Branch", value: row.branchName || "None" },
             { label: "Status", value: pretty(row.status) },
             { label: "Total", value: money(row.totalGhs) },
             { label: "Amount paid", value: money(row.amountPaidGhs) },
@@ -702,9 +702,9 @@ async function detailSupply(id: string): Promise<ActivityDetailPayload | null> {
             { label: "Payment", value: pretty(row.paymentMethod) },
             { label: "Units", value: String(row.totalUnitsSupplied) },
             { label: "Line items", value: String(row.totalLineItems) },
-            { label: "Branch", value: row.branchName || "—" },
+            { label: "Branch", value: row.branchName || "None" },
             { label: "Ordered", value: iso(row.orderedAt) },
-            { label: "Notes", value: row.notes?.trim() || "—" },
+            { label: "Notes", value: row.notes?.trim() || "None" },
         ],
         sections: [
             {
@@ -766,11 +766,11 @@ async function detailStaff(id: string): Promise<ActivityDetailPayload | null> {
         createdAt: iso(row.createdAt),
         fields: [
             { label: "Email", value: row.email },
-            { label: "Phone", value: row.phone || "—" },
+            { label: "Phone", value: row.phone || "None" },
             { label: "Status", value: pretty(row.status) },
-            { label: "Role", value: roleRows.map((r) => r.name).join(", ") || "—" },
-            { label: "City", value: row.city || "—" },
-            { label: "Last sign-in", value: row.lastLoginAt ? iso(row.lastLoginAt) : "—" },
+            { label: "Role", value: roleRows.map((r) => r.name).join(", ") || "None" },
+            { label: "City", value: row.city || "None" },
+            { label: "Last sign-in", value: row.lastLoginAt ? iso(row.lastLoginAt) : "Never" },
         ],
         sections: [],
     };
@@ -810,11 +810,11 @@ async function detailPayment(id: string): Promise<ActivityDetailPayload | null> 
         createdAt: iso(row.createdAt),
         fields: [
             { label: "Customer", value: row.customerName },
-            { label: "Phone", value: row.customerPhone || "—" },
+            { label: "Phone", value: row.customerPhone || "None" },
             { label: "Amount", value: money(row.amountGhs) },
             { label: "Type", value: pretty(row.kind) },
-            { label: "Linked invoice", value: row.invoiceId || "—" },
-            { label: "Note", value: row.note?.trim() || "—" },
+            { label: "Linked invoice", value: row.invoiceId || "None" },
+            { label: "Note", value: row.note?.trim() || "None" },
         ],
         sections: [],
     };
@@ -856,9 +856,9 @@ async function detailAudit(id: string): Promise<ActivityDetailPayload | null> {
         fields: [
             { label: "Action", value: activityActionLabel(row.action) },
             { label: "Resource", value: platformResourceLabel(row.resource) },
-            { label: "Record id", value: row.resourceId || "—" },
-            { label: "IP address", value: row.ipAddress || "—" },
-            { label: "Device", value: row.userAgent || "—" },
+            { label: "Record id", value: row.resourceId || "None" },
+            { label: "IP address", value: row.ipAddress || "None" },
+            { label: "Device", value: row.userAgent || "None" },
             ...metadataFields(row.metadata),
         ],
         sections: [],
@@ -913,9 +913,9 @@ async function detailPlatform(id: string): Promise<ActivityDetailPayload | null>
         fields: [
             { label: "Action", value: activityActionLabel(row.action) },
             { label: "Resource", value: platformResourceLabel(row.resource) },
-            { label: "Record id", value: row.resourceId || "—" },
-            { label: "IP address", value: row.ipAddress || "—" },
-            { label: "Device", value: row.userAgent || "—" },
+            { label: "Record id", value: row.resourceId || "None" },
+            { label: "IP address", value: row.ipAddress || "None" },
+            { label: "Device", value: row.userAgent || "None" },
             ...metadataFields(row.metadata),
         ],
         sections: [],

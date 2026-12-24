@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "VentraPOS — Run your store from one place",
+    name: "VentraPOS: run your shop from one place",
     short_name: "VentraPOS",
     description:
       "Cloud POS and business operations for supermarkets, pharmacies, restaurants, and growing retailers.",

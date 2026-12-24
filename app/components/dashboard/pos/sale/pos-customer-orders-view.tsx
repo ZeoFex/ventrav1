@@ -225,7 +225,7 @@ export function PosCustomerOrdersView() {
             const res = await fetch(`/api/customer-orders/${selectedId}/finalize`, { method: "POST" });
             const body = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(typeof body.error === "string" ? body.error : "Finalize failed");
-            toast.success("Pickup complete — sale recorded");
+            toast.success("Picked up. The sale is recorded");
             setSelectedId(null);
             await mutateList();
         } catch (err: unknown) {
@@ -434,7 +434,7 @@ export function PosCustomerOrdersView() {
                                                     </p>
                                                 ) : (
                                                     <p className="font-medium text-[#006c49] dark:text-[#6ffbbe]">
-                                                        Paid — ready for pickup
+                                                        Paid, ready for pickup
                                                     </p>
                                                 )}
                                             </div>
@@ -522,7 +522,7 @@ export function PosCustomerOrdersView() {
                                             createdAt: string;
                                         }[]
                                     ).length === 0 ? (
-                                        <li>—</li>
+                                        <li>None</li>
                                     ) : null}
                                     {(
                                         detailData.payments as {

@@ -8,19 +8,19 @@ import { motion, AnimatePresence } from "motion/react";
 const faqs = [
     {
         question: "What is VentraPOS?",
-        answer: "VentraPOS is a cloud-based POS (Point of Sale) dashboard app designed to help businesses efficiently manage sales, inventory, customers, and financial reports in real-time. It streamlines business operations by providing a centralized platform for all POS-related activities.",
+        answer: "VentraPOS is software for running a shop. You use it at the till to sell, and in the dashboard to manage stock, suppliers, staff, expenses and reports. It runs in a browser and as a desktop app.",
     },
     {
         question: "How does VentraPOS work?",
-        answer: "VentraPOS works by connecting your sales terminals, inventory database, and management dashboards through our secure cloud infrastructure. This ensures that every transaction is instantly synced across all your store locations and devices.",
+        answer: "Sign up, add your products, and start selling from a phone, tablet or computer. Every sale updates your stock and reports straight away, on every device you use. If the internet drops, the till keeps working and catches up when you are back online.",
     },
     {
         question: "What are the main features of VentraPOS?",
-        answer: "Key features include real-time inventory tracking, staff performance monitoring, secure employee login, detailed financial analytics, multi-location support, and seamless payment processing.",
+        answer: "Selling at the till with barcode scanning, stock and expiry tracking, supplier orders, customer records, staff logins and roles, expenses, profit reports, more than one branch, and your own online shop page.",
     },
     {
         question: "Is VentraPOS right for my business?",
-        answer: "Whether you run a single retail shop or a growing chain of stores, VentraPOS scales to meet your needs. Our flexible architecture and customizable modules ensure it fits perfectly into any retail workflow.",
+        answer: "It is built for shops that sell goods: provision shops, mini marts, supermarkets, pharmacies, boutiques, cosmetics, hardware and electronics shops. Start on the free plan and see if it suits you before paying anything.",
     },
 ];
 
@@ -45,18 +45,17 @@ export function LandingFaq() {
                         className="lg:col-span-5 flex flex-col"
                     >
                         <h2 className="mb-6 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-[56px] lg:leading-[1.1]">
-                            Frequently Asked<br className="hidden lg:block" /> Questions
+                            Questions shop<br className="hidden lg:block" /> owners ask
                         </h2>
 
                         <p className="mb-10 text-lg leading-relaxed text-muted-foreground w-full max-w-md">
-                            Have a question? Find answers to frequently asked questions
-                            about VentraPOS. If you still need assistance, our team is ready to
-                            help you.
+                            If your question is not here, send us a message and we will
+                            answer it.
                         </p>
 
                         <div className="flex items-center justify-between rounded-2xl bg-surface-elevated border border-border/40 p-5 shadow-sm max-w-md">
                             <span className="text-[15px] font-medium text-foreground">
-                                Have another questions?
+                                Still have a question?
                             </span>
                             <Link
                                 href="/contact"

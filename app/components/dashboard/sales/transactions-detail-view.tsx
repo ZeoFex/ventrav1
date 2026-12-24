@@ -480,7 +480,7 @@ export function TransactionsDetailView() {
                             <div>
                                 <p className="text-muted-foreground">Staff</p>
                                 <p className="font-medium text-foreground">
-                                    {(saleDetail.sale.staffName || "").trim() || "—"}
+                                    {(saleDetail.sale.staffName || "").trim() || "None"}
                                 </p>
                             </div>
                             <div>

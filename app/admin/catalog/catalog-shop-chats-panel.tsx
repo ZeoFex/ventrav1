@@ -154,7 +154,7 @@ function displayName(m: ChatMessage, customerName: string) {
 function transcriptText(t: Transcript) {
     const c = t.conversation;
     const lines = [
-        "VentraPOS — order chat record",
+        "VentraPOS order chat record",
         `Exported: ${new Date().toLocaleString()}`,
         "",
         `Shop:      ${c.shopName}`,
@@ -165,7 +165,7 @@ function transcriptText(t: Transcript) {
         `Started:   ${dateTime(c.createdAt)}`,
         `Messages:  ${t.messages.length}`,
         "",
-        "—".repeat(48),
+        "=".repeat(48),
         "",
     ];
     for (const m of t.messages) {
@@ -554,7 +554,7 @@ export function CatalogShopChatsPanel({ token, reloadKey = 0 }: { token: string;
                                         value={
                                             transcript.conversation.balanceDueGhs != null
                                                 ? `GHS ${transcript.conversation.balanceDueGhs}`
-                                                : "—"
+                                                : "None"
                                         }
                                     />
                                     <Fact label="Chat started" value={dateTime(transcript.conversation.createdAt)} />

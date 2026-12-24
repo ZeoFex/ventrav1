@@ -268,7 +268,7 @@ export async function completeCheckout(businessId: string, input: CheckoutInput,
 
         const notifyBody =
             balanceDue > 0.02
-                ? `Sale ${input.invoiceId} — GHS ${totalDue} (paid GHS ${amountAppliedToInvoice}, balance GHS ${balanceDue}).`
+                ? `Sale ${input.invoiceId}: GHS ${totalDue} (paid GHS ${amountAppliedToInvoice}, balance GHS ${balanceDue}).`
                 : `Sale ${input.invoiceId} for GHS ${input.totalGhs} has been recorded.`;
 
         await tx.insert(notifications).values({
@@ -860,7 +860,7 @@ function formatSalesSummaryPeriodLabel(fromKey: string, toKey: string, dayCount:
             timeZone: "Africa/Accra",
         });
     if (fromKey === toKey) return fmt(fromKey);
-    return `${fmt(fromKey)} – ${fmt(toKey)} (${dayCount} day${dayCount === 1 ? "" : "s"})`;
+    return `${fmt(fromKey)} to ${fmt(toKey)} (${dayCount} day${dayCount === 1 ? "" : "s"})`;
 }
 
 function resolveSalesSummaryPeriod(options?: SalesSummaryReportOptions) {

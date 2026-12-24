@@ -103,7 +103,7 @@ export function SignupAccountForm({
             </p>
             {isPaid && (
               <p className="mt-1 text-[12px] text-muted-foreground">
-                Payment received — plan activates after email verification.
+                Payment received. Your plan starts once you confirm your email.
               </p>
             )}
           </div>

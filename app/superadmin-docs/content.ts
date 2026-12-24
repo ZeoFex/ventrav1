@@ -33,7 +33,7 @@ export const platformSections: PlatformSection[] = [
         id: "start",
         title: "Start here",
         description:
-            "Read-heavy dashboards use GET list routes and /api/platform/overview. User suspension, user creation, and business plan/status updates use the Writes section (same X-Ventra-Platform-Key). For product or branch create/edit in a store, use the tenant API with act-as headers — see the Act-as section.",
+            "Read-heavy dashboards use GET list routes and /api/platform/overview. User suspension, user creation, and business plan/status updates use the Writes section (same X-Ventra-Platform-Key). For product or branch create/edit in a store, use the tenant API with act-as headers. See the Act-as section.",
         endpoints: [
             {
                 label: "Recommended first call",
@@ -140,7 +140,7 @@ export const platformSections: PlatformSection[] = [
                 label: "Create user in a business",
                 method: "POST",
                 path: "/api/platform/users",
-                note: 'Body JSON: { businessId, branchId, firstName, lastName?, email, phone, password, roleName, permissionKeys?[] } — same shape as owner POST /api/staff.',
+                note: 'Body JSON: { businessId, branchId, firstName, lastName?, email, phone, password, roleName, permissionKeys?[] }, the same shape as the owner POST /api/staff.',
             },
             {
                 label: "Get one user (role + branch)",
@@ -149,10 +149,10 @@ export const platformSections: PlatformSection[] = [
                 note: "Replace {id} with the user’s UUID. businessId is required in the query string.",
             },
             {
-                label: "Update user — suspend, or full staff row",
+                label: "Update user: suspend, or change the whole staff record",
                 method: "PATCH",
                 path: "/api/platform/users/{id}",
-                note: 'Status only: { "businessId", "status": "suspended" | "active" | "deactivated" | "pending_verification" } (exactly these two fields). Or full update with firstName, email, phone, roleName, branchId, businessId, optional password — same as PATCH /api/staff/[id].',
+                note: 'Status only: { "businessId", "status": "suspended" | "active" | "deactivated" | "pending_verification" } (exactly these two fields). Or full update with firstName, email, phone, roleName, branchId, businessId, optional password, the same as PATCH /api/staff/[id].',
             },
             {
                 label: "Delete user",
@@ -244,7 +244,7 @@ export const platformSections: PlatformSection[] = [
         id: "tenant-routes",
         title: "Act-as (optional)",
         description:
-            "Normal app APIs (e.g. /api/business, /api/branches, /api/products) are tenant-scoped. With automation, send X-Ventra-Platform-Key and X-Act-As-Business-Id: <uuid> — no end-user login. For cross-tenant list data, use /api/platform/… GET routes instead. See docs/API-SECURITY.md.",
+            "Normal app APIs (e.g. /api/business, /api/branches, /api/products) are tenant-scoped. With automation, send X-Ventra-Platform-Key and X-Act-As-Business-Id: <uuid>. No user sign-in is needed. For cross-tenant list data, use /api/platform/… GET routes instead. See docs/API-SECURITY.md.",
         endpoints: [],
     },
     {

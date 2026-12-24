@@ -46,7 +46,7 @@ const envSchema = z.object({
         .transform((s) => s.trim())
         .refine(
             (s) => !s || /^[a-zA-Z0-9]{3,11}$/.test(s),
-            "AGOO_SENDER_ID must be empty or 3–11 alphanumeric characters",
+            "AGOO_SENDER_ID must be empty or 3 to 11 letters or numbers",
         ),
 
     // Cookie

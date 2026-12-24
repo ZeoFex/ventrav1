@@ -109,7 +109,7 @@ export function BarcodeGridModal({
                                 {title}
                             </h2>
                             <p className="mt-0.5 text-sm text-muted-foreground">
-                                Set how many labels per product — they line up on one sheet for printing.
+                                Set how many labels you want for each product. They print together on one sheet.
                             </p>
                         </div>
                         <button

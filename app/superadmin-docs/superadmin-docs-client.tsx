@@ -221,7 +221,7 @@ export function SuperadminDocsClient() {
             const body = await r.text();
             setResText(`${r.status} ${r.statusText}\n\n${body}`);
             if (!r.ok) {
-                setResError("Non-2xx — see body above.");
+                setResError("The request failed. See the response above.");
             }
         } catch (e) {
             const isAbort = e && typeof e === "object" && (e as { name?: string }).name === "AbortError";
@@ -260,7 +260,7 @@ export function SuperadminDocsClient() {
                     <code className="rounded bg-muted/80 px-1.5 py-0.5 text-sm">X-Ventra-Platform-Key</code> (not
                     end-user login). Most tables are <span className="text-emerald-600 dark:text-emerald-400/90">GET</span>{" "}
                     <code className="rounded bg-muted/80 px-1.5 py-0.5 text-sm">/api/platform/…</code>; user and
-                    business updates use the same key — see <em>Writes</em> below. Start with{" "}
+                    business updates use the same key. See <em>Writes</em> below. Start with{" "}
                     <code className="rounded bg-muted/80 px-1.5 py-0.5 text-sm">/api/platform/overview</code>.
                 </p>
             </div>
@@ -301,7 +301,7 @@ export function SuperadminDocsClient() {
                             Paste the key you were given (same value as in{" "}
                             <code className="rounded bg-muted/70 px-1 py-0.5">VENTRA_PLATFORM_API_KEYS</code>). It
                             stays only in this browser tab via session storage. Never commit it. The sandbox only runs{" "}
-                            <strong>GET</strong> — use your HTTP client (or OpenAPI) for{" "}
+                            <strong>GET</strong>. Use your HTTP client (or OpenAPI) for{" "}
                             <span className="whitespace-nowrap">POST / PATCH / DELETE</span>.
                         </p>
                         <div className="mt-5 space-y-4">

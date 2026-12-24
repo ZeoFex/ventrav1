@@ -157,7 +157,7 @@ export function DiscountsView() {
         <div className="flex flex-col items-center py-20 text-center border-2 border-dashed rounded-3xl">
           <Megaphone className="size-12 text-muted-foreground mb-4 opacity-20" />
           <h3 className="text-lg font-semibold">No discounts yet</h3>
-          <p className="text-muted-foreground max-w-sm mx-auto">Create sales and promotions to boost your revenue. Apply them manually or automatically during checkout.</p>
+          <p className="text-muted-foreground max-w-sm mx-auto">Set up a sale or a discount for regular customers. Apply it yourself at the till, or let it apply on its own.</p>
           <button 
             onClick={() => setOpen(true)} 
             disabled={branchId === "all"}

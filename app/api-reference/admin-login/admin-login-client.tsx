@@ -238,7 +238,7 @@ export function AdminLoginClient() {
           </button>
 
           <h2 style={{ fontSize: "1rem", fontWeight: 600, margin: "0 0 0.75rem" }}>
-            Platforms ({total ?? "—"} tenants)
+            Platforms ({total ?? "None"} tenants)
           </h2>
           {busyList && <p style={{ opacity: 0.75 }}>Loading businesses…</p>}
           {!busyList && businesses && businesses.length === 0 && (

@@ -206,7 +206,7 @@ export function PaymentFlow({ plan, cycle, amountGHS, onSuccess, preSignupEmail 
       <div className="flex flex-col items-center justify-center p-8 space-y-4 text-center animate-in fade-in">
         <Loader2 className="size-10 animate-spin text-[#006c49] dark:text-[#6ffbbe]" />
         <h3 className="text-lg font-medium">Activating your plan…</h3>
-        <p className="text-sm text-muted-foreground">Just a moment while we unlock your features.</p>
+        <p className="text-sm text-muted-foreground">One moment while we switch your plan on.</p>
       </div>
     );
   }

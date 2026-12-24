@@ -20,7 +20,7 @@ import { ThemedSectionImage, type SectionImage } from "./system-shot";
 export const metadata: Metadata = {
   title: "About VentraPOS",
   description:
-    "VentraPOS is an all-in-one business management platform that helps businesses manage sales, inventory, expenses, customers, suppliers, and operations from a single, easy-to-use system.",
+    "VentraPOS is shop software made in Ghana by ZeoFex. Sell at the till, keep stock right, pay suppliers, track expenses and see your profit, all in one app.",
 };
 
 const featureItems: {
@@ -30,9 +30,9 @@ const featureItems: {
   image: SectionImage;
 }[] = [
   {
-    title: "Sales & Transactions",
+    title: "Sales",
     description:
-      "Track sales in real-time and manage transactions with accuracy and speed.",
+      "Every sale is recorded as it happens, with who sold it, how it was paid and what was given back.",
     icon: Receipt,
     image: {
       type: "single",
@@ -41,9 +41,9 @@ const featureItems: {
     },
   },
   {
-    title: "Inventory Management",
+    title: "Stock",
     description:
-      "Monitor stock levels, receive low-stock alerts, and track product movement effortlessly.",
+      "Stock goes down with each sale and up with each delivery. You get a warning before an item runs out.",
     icon: Package,
     image: {
       type: "theme",
@@ -53,9 +53,9 @@ const featureItems: {
     },
   },
   {
-    title: "Supplier Management",
+    title: "Suppliers",
     description:
-      "Manage supplier records, purchase history, deliveries, and inventory updates from one place.",
+      "Keep each supplier's details, what you ordered, what arrived and what you still owe.",
     icon: Truck,
     image: {
       type: "theme",
@@ -67,7 +67,7 @@ const featureItems: {
   {
     title: "Expense Tracking",
     description:
-      "Keep track of business expenses, utility bills, salaries, and operational costs.",
+      "Record rent, light bills, salaries and transport, so your profit figure is the real one.",
     icon: Wallet,
     image: {
       type: "single",
@@ -78,7 +78,7 @@ const featureItems: {
   {
     title: "Customer Management",
     description:
-      "Build stronger customer relationships with organized customer records and purchase histories.",
+      "Know your regular customers, what they buy and who owes you money.",
     icon: Users,
     image: {
       type: "single",
@@ -89,7 +89,7 @@ const featureItems: {
   {
     title: "Business Insights",
     description:
-      "Access reports and analytics that help you make better business decisions.",
+      "Daily sales, profit by product and stock value, ready to download.",
     icon: BarChart3,
     image: {
       type: "single",
@@ -106,24 +106,24 @@ const whyChooseItems: {
   image?: SectionImage;
 }[] = [
   {
-    title: "Easy to Use",
-    description: "Designed for everyone, regardless of technical experience.",
+    title: "Easy to learn",
+    description: "A new cashier can make a sale after a few minutes of showing.",
     icon: Sparkles,
   },
   {
-    title: "Reliable & Secure",
-    description: "Your business data is protected with modern security practices.",
+    title: "Safe with your data",
+    description: "Each worker has their own login, passwords are never stored as text, and each shop's records are kept apart.",
     icon: ShieldCheck,
   },
   {
-    title: "Cloud-Powered",
-    description: "Access your business information anytime and from anywhere.",
+    title: "Open it anywhere",
+    description: "Check today's sales from your phone while you are away from the shop.",
     icon: Cloud,
   },
   {
-    title: "Scalable",
+    title: "Grows with you",
     description:
-      "Whether you manage one shop or multiple branches, VentraPOS grows with your business.",
+      "Start with one shop on the free plan and add branches when you open them.",
     icon: Layers,
     image: {
       type: "theme",
@@ -133,8 +133,8 @@ const whyChooseItems: {
     },
   },
   {
-    title: "Dedicated Support",
-    description: "Our team is committed to helping you succeed every step of the way.",
+    title: "People you can call",
+    description: "Our team is in Ghana. Call, email or chat with us from the dashboard.",
     icon: Headphones,
     image: {
       type: "single",
@@ -214,12 +214,11 @@ export default function AboutPage() {
                 About VentraPOS
               </div>
               <h1 className="mx-auto mb-4 max-w-[22ch] font-[family-name:var(--font-display)] text-[clamp(1.75rem,6.5vw,3.5rem)] font-semibold leading-[1.12] tracking-tight text-foreground sm:mb-6 sm:max-w-4xl lg:mx-0 lg:max-w-none lg:text-6xl lg:font-extrabold">
-                Simplifying Business Management for Modern Businesses
+                Shop software made in Ghana
               </h1>
               <p className="mx-auto max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:max-w-2xl sm:text-lg md:max-w-3xl md:text-xl lg:mx-0">
-                VentraPOS is an all-in-one business management platform designed to help
-                businesses manage sales, inventory, expenses, customers, suppliers, and
-                operations from a single, easy-to-use system.
+                VentraPOS helps shops sell, keep stock right, pay suppliers, track expenses
+                and see their profit. It is made by ZeoFex, a software company in Ghana.
               </p>
             </div>
 
@@ -264,18 +263,19 @@ export default function AboutPage() {
                 </h2>
                 <div className="space-y-4 text-[14px] leading-[1.65] text-white/90 sm:text-[15px] lg:text-base lg:leading-relaxed">
                   <p>
-                    VentraPOS was created with a simple goal: to make powerful business
-                    management tools accessible to businesses of all sizes.
+                    We started VentraPOS because most shops around us still ran on exercise
+                    books and memory.
                   </p>
                   <p>
-                    Many businesses struggle with manual record keeping, inventory tracking,
-                    sales monitoring, and financial management. VentraPOS was built to
-                    eliminate these challenges by providing a smart, centralized platform that
-                    simplifies daily operations and helps businesses make informed decisions.
+                    Owners could not say how much they made last month, which items were
+                    running out, or how much a supplier was owed. Big supermarkets have
+                    software for this. Small shops could not afford it, or it did not fit how
+                    they work.
                   </p>
                   <p>
-                    Today, VentraPOS continues to evolve with modern technology, helping
-                    businesses operate more efficiently, reduce errors, and focus on growth.
+                    So we built one for them: priced in cedis, with a free plan, mobile money,
+                    and a till that keeps working when the internet goes off. We keep
+                    improving it based on what shop owners tell us.
                   </p>
                 </div>
               </div>
@@ -288,10 +288,10 @@ export default function AboutPage() {
       <section className="border-y border-border/40 bg-[#f0faf6]/60 py-12 dark:bg-[#003527]/10 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <SectionHeading title="Our Features" centered />
+            <SectionHeading title="What it does" centered />
             <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-              Everything you need to run your business, from sales and inventory to
-              suppliers, expenses, customers, and actionable insights.
+              Sales, stock, suppliers, expenses, customers and reports, in one
+              place.
             </p>
           </div>
 
@@ -306,7 +306,7 @@ export default function AboutPage() {
       {/* Why Businesses Choose VentraPOS */}
       <section className="border-t border-border/40 bg-muted/30 py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading title="Why Businesses Choose VentraPOS" centered />
+          <SectionHeading title="Why shops choose VentraPOS" centered />
 
           <ul className="mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
             {whyChooseItems.map((item) => (
@@ -326,11 +326,10 @@ export default function AboutPage() {
         />
         <div className="relative z-10 mx-auto max-w-2xl lg:max-w-3xl">
           <h2 className="mb-4 font-[family-name:var(--font-display)] text-[clamp(1.5rem,5.5vw,2.25rem)] font-semibold leading-tight sm:mb-6 lg:text-4xl">
-            More than a POS system. VentraPOS is your smart business companion.
+            Know what your shop is doing, even when you are not there.
           </h2>
           <p className="text-[15px] leading-relaxed text-white/85 sm:text-lg">
-            Helping businesses streamline operations, improve decision-making, and grow with
-            confidence.
+            Start free today, and talk to us if you get stuck.
           </p>
         </div>
       </section>

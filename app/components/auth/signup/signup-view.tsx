@@ -347,7 +347,7 @@ function SignupViewContent() {
           <AuthSplitVisual
             lightSrc={SECURITY_IMAGE_LIGHT}
             darkSrc={SECURITY_IMAGE_DARK}
-            alt="Secure verification — enter your one-time code"
+            alt="Enter the code we sent you"
             subtitle="Bank-grade security for your business data."
           />
           <SignupOtpForm

@@ -120,8 +120,8 @@ export function OnboardingStepContent({
                 Set up your store
               </h1>
               <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-                A few quick steps tailored for businesses in{" "}
-                <span className="text-foreground">Ghana</span>—currency in{" "}
+                A few quick steps to set up your shop in{" "}
+                <span className="text-foreground">Ghana</span>, with prices in{" "}
                 <span className="font-medium text-foreground">cedis (GHS)</span>,
                 local addressing, and receipts your customers understand.
               </p>
@@ -349,7 +349,7 @@ export function OnboardingStepContent({
               Business address
             </h2>
             <p className="mt-2 text-[15px] text-muted-foreground">
-              Street and city—no map pin for now. We can add GPS later.
+              Street and town. You can add a map pin later.
             </p>
           </div>
           <div className="space-y-3">
@@ -446,7 +446,7 @@ export function OnboardingStepContent({
                   }
                   className={fieldSelect}
                 >
-                  <option value="GHS">GHS — Ghana Cedi</option>
+                  <option value="GHS">GHS (Ghana cedi)</option>
                   <option value="USD" disabled>
                     USD (coming soon)
                   </option>
@@ -496,7 +496,7 @@ export function OnboardingStepContent({
                 }}
                 className={fieldSelect}
               >
-                <option value="none">No Tax — Unregistered</option>
+                <option value="none">No tax (not VAT registered)</option>
                 <option value="standard_21_9">Standard GRA VAT (21.9%)</option>
                 <option value="flat_4">Flat Rate VAT (4%)</option>
                 <option value="flat_3">Flat Rate scheme (3%)</option>
@@ -544,7 +544,7 @@ export function OnboardingStepContent({
               Logo &amp; receipt text
             </h2>
             <p className="mt-2 text-[15px] text-muted-foreground">
-              Optional for now—defaults work until you add artwork. Preview
+              You can skip this. The default look works until you add your own. Preview
               updates as you type (thermal-style, ~58mm).
             </p>
           </div>
@@ -713,7 +713,7 @@ export function OnboardingStepContent({
               How do you operate?
             </h2>
             <p className="mt-2 text-[15px] text-muted-foreground">
-              One shop today, or several branches—you can add branches next.
+              One shop today, or several branches. You can add branches next.
             </p>
             {!multiBranchLocked ? (
               <p className="mt-2 text-[13px] font-medium text-[#006c49] dark:text-[#6ffbbe]">
@@ -801,8 +801,8 @@ export function OnboardingStepContent({
               Complete your subscription
             </h2>
             <p className="mt-2 text-base text-muted-foreground">
-              You selected the {planDetails?.name ?? data.plan} plan ({CYCLE_LABELS[data.cycle]?.short ?? data.cycle}). Please complete
-              your payment to unlock these features.
+              You selected the {planDetails?.name ?? data.plan} plan ({CYCLE_LABELS[data.cycle]?.short ?? data.cycle}). Pay to
+              switch these features on.
             </p>
           </div>
 
@@ -864,7 +864,7 @@ export function OnboardingStepContent({
               data.structure != null,
               "Structure",
               data.structure === "multi"
-                ? `Multi-branch — ${data.branches.length} outlet(s)`
+                ? `${data.branches.length} branches`
                 : "Single location",
             )}
           </div>
@@ -884,7 +884,7 @@ export function OnboardingStepContent({
             </h2>
             <p className="mt-2 text-[15px] text-muted-foreground">
               Short intros to the areas you&apos;ll use most after setup. You
-              can dive in from the home dashboard—no need to finish everything
+              can start from the home dashboard. You do not need to finish everything
               today.
             </p>
           </div>
@@ -901,7 +901,7 @@ export function OnboardingStepContent({
                 },
                 {
                   t: "Finance",
-                  d: "Daily totals, tax lines, and payouts—aligned with GHS receipts.",
+                  d: "Daily totals, tax and payments, in cedis, matching your receipts.",
                 },
                 {
                   t: "POS",
@@ -922,7 +922,7 @@ export function OnboardingStepContent({
           </div>
           <div className="rounded-xl border border-dashed border-[#bfc9c3]/35 bg-surface-elevated/50 px-4 py-3 text-[13px] text-muted-foreground dark:border-white/[0.12]">
             <span className="font-medium text-foreground">First sale: </span>
-            add at least one product and open the POS when you&apos;re ready—your
+            add at least one product and open the till when you&apos;re ready. Your
             receipt template is already tuned for Ghana.
           </div>
         </div>

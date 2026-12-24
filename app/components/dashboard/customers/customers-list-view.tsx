@@ -271,7 +271,7 @@ export function CustomersListView() {
                       <td className="px-4 py-3 text-foreground">{c.phone}</td>
 
                       <td className="px-4 py-3 text-muted-foreground">
-                        {c.email ?? "—"}
+                        {c.email ?? "None"}
                       </td>
 
                       <td className="px-4 py-3">{statusBadge(c.status)}</td>
@@ -282,7 +282,7 @@ export function CustomersListView() {
                             {new Intl.NumberFormat("en-GH", { style: "currency", currency: "GHS" }).format(owes)}
                           </span>
                         ) : (
-                          "—"
+                          "Nothing"
                         )}
                       </td>
 

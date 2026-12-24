@@ -294,7 +294,7 @@ export const TAB_META: Record<TabId, { title: string; description: string }> = {
     },
     chats: {
         title: "Order chats",
-        description: "Every conversation between shops and their online customers, grouped by shop and order — a read-only record for resolving disputes.",
+        description: "Every conversation between shops and their online customers, grouped by shop and order. Read only, for settling disputes.",
     },
     catalog: {
         title: "Product Catalog",

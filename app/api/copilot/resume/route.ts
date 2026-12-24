@@ -65,7 +65,7 @@ export async function POST(req: Request) {
         kind: "resume",
         toolName: verified.kind,
         ok: true,
-        summary: "Confirmed export request — generate file in product follow-up",
+        summary: "Export request confirmed. The file will be made in a later step",
         idempotencyKey: body.idempotencyKey,
       });
       return { completed: true as const };

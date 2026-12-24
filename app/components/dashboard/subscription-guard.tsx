@@ -31,9 +31,9 @@ export function SubscriptionGuard({ children }: { children: React.ReactNode }) {
                 <div className="rounded-full bg-destructive/10 p-4 mb-4">
                     <Lock className="h-8 w-8 text-destructive" />
                 </div>
-                <h2 className="text-2xl font-bold tracking-tight mb-2">Subscription Expired</h2>
+                <h2 className="text-2xl font-bold tracking-tight mb-2">Your plan has ended</h2>
                 <p className="text-muted-foreground max-w-md mb-6">
-                    Your free trial or subscription has ended. Please renew your plan to unlock all features and continue managing your business.
+                    Your free trial or paid time has run out. Pay for your plan to use these features again. Your records are safe.
                 </p>
                 <Link
                     href="/dashboard/settings/billing"

@@ -221,7 +221,7 @@ export function PosPaymentStep({
               <p className="mt-1 hidden max-w-xl text-[13px] leading-relaxed text-muted-foreground @xl:block">
                 {layawayMode
                   ? "Pay in full, split tender, collect a partial amount, or reserve stock for later."
-                  : "Choose how the customer is paying — one method, a split, or a deposit with balance on account."}
+                  : "How is the customer paying? One method, split across two, or a deposit with the rest on account."}
               </p>
             </div>
 
@@ -275,10 +275,10 @@ export function PosPaymentStep({
 
           {mode === "deposit" && !allowCreditDeposit ? (
             <p className="mt-2 rounded-lg border border-amber-200/80 bg-amber-50 px-2.5 py-1.5 text-[11px] leading-snug text-amber-950 @xl:mt-4 @xl:rounded-xl @xl:px-3.5 @xl:py-2.5 @xl:text-[12px] dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
-              Choose a <strong>customer</strong> in the cart first —{" "}
+              Choose a <strong>customer</strong> in the cart first.{" "}
               {layawayMode
-                ? "required for customer orders and partial payments."
-                : "the balance is tracked on their account."}
+                ? "You need one for customer orders and part payments."
+                : "The balance goes on their account."}
             </p>
           ) : null}
           {mode === "reserve_only" && !allowCreditDeposit ? (
@@ -299,8 +299,7 @@ export function PosPaymentStep({
           {mode === "reserve_only" ? (
             <div className="rounded-2xl border border-dashed border-[#d7dce0] bg-[#fafafa] px-5 py-6 dark:border-white/[0.1] dark:bg-[#141414]">
               <p className="text-[14px] leading-relaxed text-muted-foreground">
-                Units will be reserved so other sales cannot use them. No payment is recorded yet —
-                add payments from <strong className="text-foreground">Customer orders</strong> or
+                Units will be reserved so other sales cannot use them. No payment is recorded yet. Add payments from <strong className="text-foreground">Customer orders</strong> or
                 the customer profile, then complete pickup when paid.
               </p>
             </div>

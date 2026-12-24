@@ -286,7 +286,7 @@ export function LoginView({
 
       if (data._devOtp) {
         setStaffDevOtp(data._devOtp);
-        toast.message("SMS not configured — use the dev code shown on screen", {
+        toast.message("SMS is not set up here. Use the test code shown on screen.", {
           description: `Code: ${data._devOtp}`,
         });
       } else {

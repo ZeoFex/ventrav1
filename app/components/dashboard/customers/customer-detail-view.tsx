@@ -32,7 +32,7 @@ function formatGhs(n: number): string {
 }
 
 function formatWhen(iso: string | null | undefined): string {
-    if (!iso) return "—";
+    if (!iso) return "Never";
     return new Date(iso).toLocaleString("en-GH", {
         day: "2-digit",
         month: "short",
@@ -270,7 +270,7 @@ export function CustomerDetailView({ customerId }: { customerId: string }) {
                     <Stat label="Visits" value={String(stats.visits)} />
                     <Stat label="Spent" value={formatGhs(stats.spentGhs)} />
                     <Stat label="Avg" value={formatGhs(stats.avgSaleGhs)} />
-                    <Stat label="Last" value={stats.lastVisitAt ? formatWhen(stats.lastVisitAt) : "—"} />
+                    <Stat label="Last" value={stats.lastVisitAt ? formatWhen(stats.lastVisitAt) : "Never"} />
                 </section>
 
                 <div className="grid shrink-0 grid-cols-3 gap-1 rounded-xl bg-muted/70 p-1">
@@ -401,7 +401,7 @@ export function CustomerDetailView({ customerId }: { customerId: string }) {
                                                 <td className="px-4 py-2.5 text-right text-muted-foreground">
                                                     {p.lastBoughtAt
                                                         ? new Date(p.lastBoughtAt).toLocaleDateString("en-GH")
-                                                        : "—"}
+                                                        : "Never"}
                                                 </td>
                                             </tr>
                                         ))}

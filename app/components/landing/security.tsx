@@ -68,14 +68,14 @@ export function LandingSecurity() {
 
                         {/* Heading */}
                         <h2 className="mb-6 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-foreground md:text-5xl lg:text-[56px] lg:leading-[1.1]">
-                            Secure and Easy<br className="hidden sm:block" /> Employee Login
+                            A login for<br className="hidden sm:block" /> every worker
                         </h2>
 
                         {/* Description */}
                         <p className="mb-8 text-lg leading-relaxed text-muted-foreground">
-                            Each employee has secure login access to monitor their tasks.
-                            Ensure the security of your business data with our reliable
-                            employee login feature that tracks every action.
+                            Each worker signs in with their own account and sees only what
+                            their role allows. You can check who made each sale, refund or
+                            price change.
                         </p>
 
                         {/* CTA */}
@@ -84,7 +84,7 @@ export function LandingSecurity() {
                                 href="/features#security"
                                 className="inline-flex h-12 items-center justify-center rounded-full bg-gradient-to-br from-[#003527] to-[#064e3b] px-8 text-[15px] font-medium text-white shadow-[0_24px_48px_-12px_rgba(0,53,39,0.18)] transition-[filter] hover:brightness-110 dark:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.45)]"
                             >
-                                Learn More
+                                How roles work
                             </Link>
                         </div>
                     </motion.div>

@@ -34,7 +34,7 @@ export function SupportView({
                         How can we help you?
                     </h1>
                     <p className="mt-4 text-lg text-muted-foreground">
-                        Search our Help Centre or contact the team — same guides as{" "}
+                        Search the Help Centre or contact us. These are the same guides as{" "}
                         <Link
                             href="/help"
                             className="font-medium text-[#006c49] underline-offset-4 hover:underline dark:text-[#6ffbbe]"
@@ -87,7 +87,7 @@ export function SupportView({
                                 href="/contact"
                                 icon={<MessageSquare className="size-6" />}
                                 title="Message us"
-                                description="Describe your issue — we reply by email as soon as we can."
+                                description="Tell us what went wrong and someone from our team will email you back as soon as possible."
                                 status="Available"
                                 action="Open contact form"
                                 highlight
@@ -103,7 +103,7 @@ export function SupportView({
                             <ContactCard
                                 icon={<Phone className="size-6" />}
                                 title="Phone support"
-                                description="Scheduled phone support for eligible plans — request via contact form."
+                                description="Phone calls at a set time, on plans that include it. Ask through the contact form."
                                 status="By request"
                                 action="Request a call"
                                 disabled

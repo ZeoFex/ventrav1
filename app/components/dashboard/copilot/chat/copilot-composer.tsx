@@ -181,7 +181,7 @@ export function CopilotComposer({
             {uploading
               ? "Sending…"
               : useKhaya
-                ? `${khayaLabel} — recording…`
+                ? `${khayaLabel}: recording…`
                 : "Listening…"}
           </div>
         ) : null}
@@ -195,8 +195,8 @@ export function CopilotComposer({
               ? uploading
                 ? "Transcribing your voice…"
                 : useKhaya
-                  ? `Speak ${khayaLabel} — tap stop when finished`
-                  : "Speak now — text appears as you talk"
+                  ? `Speak ${khayaLabel}, then tap stop`
+                  : "Speak now. Your words appear as you talk"
               : "Type or tap the mic to speak…"
           }
           disabled={disabled || listening}

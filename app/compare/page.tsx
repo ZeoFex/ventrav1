@@ -4,7 +4,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Compare Plans",
-  description: "Identify the best VentraPOS plan for your business. Compare Features, Staff Management, and Reporting across all our subscription tiers.",
+  description: "Compare the VentraPOS plans side by side: what each one includes, how many staff and branches, and the price.",
 };
 
 export default function ComparePage() {

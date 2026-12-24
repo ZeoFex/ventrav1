@@ -256,7 +256,7 @@ export function HomeQuickSaleProducts({
             </h2>
             {!isRetail ? (
               <p className="mt-0.5 text-[12px] text-muted-foreground">
-                Best sellers — swipe the row or tap + to add
+                Best sellers. Swipe the row or tap + to add
               </p>
             ) : null}
           </div>

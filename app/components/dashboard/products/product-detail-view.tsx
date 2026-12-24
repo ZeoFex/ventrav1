@@ -33,7 +33,7 @@ function qty(v: unknown): number {
 }
 
 function formatWhen(iso: string | null | undefined): string {
-    if (!iso) return "—";
+    if (!iso) return "Not set";
     return new Date(iso).toLocaleString("en-GH", {
         day: "2-digit",
         month: "short",
