@@ -810,7 +810,7 @@ export function ImportProductsModal({ isOpen, onClose, onImport }: ImportProduct
                                                                     onKeyDown={(e) => handleSheetKeyDown(e, rowIndex)}
                                                                     className="h-10 w-full bg-background px-2 text-foreground outline-none focus:bg-[#006c49]/8 focus:ring-2 focus:ring-inset focus:ring-[#006c49]/30 dark:bg-[#141414] dark:focus:bg-[#6ffbbe]/10"
                                                                 >
-                                                                    <option value="">—</option>
+                                                                    <option value="">Skip</option>
                                                                     {categories.map((c: { id: string; name: string }) => (
                                                                         <option key={c.id} value={c.id}>
                                                                             {c.name}

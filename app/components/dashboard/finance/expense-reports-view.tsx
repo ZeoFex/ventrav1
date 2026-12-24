@@ -89,7 +89,7 @@ export function ExpenseReportsView() {
     return (
         <ProductsPageShell
             title="Expense reports"
-            description="Summaries for the selected period (paid expenses only). Profit impact needs sales reports—use this to see cost pressure from spend."
+            description="Summaries for the selected period (paid expenses only). For profit, use the sales reports too. Use this to see cost pressure from spend."
             actions={
                 <Link
                     href="/dashboard/finance/expenses"

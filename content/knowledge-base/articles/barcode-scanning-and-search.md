@@ -6,7 +6,7 @@ excerpt: Use a scanner like a keyboard, search by name, and filter by category o
 order: 35
 ---
 
-- **Barcode scanner:** Most USB or wireless scanners type numbers into whatever box is active—click in the **barcode** or **search** field on the sale screen first, then scan. The line item should add straight away.
+- **Barcode scanner:** Most USB or wireless scanners type numbers into whatever box is active. Click in the **barcode** or **search** field on the sale screen first, then scan. The line item should add straight away.
 - **Search:** Type part of the product name or code; results filter as you type.
 - **Categories:** Tap a category to narrow the product grid; combine with search if the list is long.
 

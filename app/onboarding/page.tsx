@@ -9,9 +9,9 @@ import { db } from "@/server/db";
 import { businesses } from "@/server/db/schema/businesses";
 
 export const metadata: Metadata = {
-  title: "Set up your store — VentraPOS",
+  title: "Set up your shop | VentraPOS",
   description:
-    "First-time setup for your VentraPOS business—tailored for Ghana (GHS, regions, receipts).",
+    "Set up your VentraPOS shop for Ghana: cedis, regions and receipts.",
 };
 
 async function redirectIfAlreadyOnboarded() {

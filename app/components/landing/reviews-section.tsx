@@ -140,7 +140,7 @@ export function ReviewsSection({
                     ) : (
                         <div className="rounded-2xl border border-dashed border-border/50 bg-muted/20 px-6 py-12 text-center">
                             <p className="text-muted-foreground">
-                                No reviews yet. Be the first to share your experience!
+                                No reviews yet. Be the first to write one.
                             </p>
                         </div>
                     )}

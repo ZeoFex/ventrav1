@@ -94,7 +94,7 @@ function BranchCard({ branch }: { branch: Branch }) {
                         <span className="truncate">Contact</span>
                     </div>
                     <span className="truncate font-medium text-foreground">
-                        {branch.managerNote || "—"}
+                        {branch.managerNote || "None"}
                     </span>
                 </div>
 

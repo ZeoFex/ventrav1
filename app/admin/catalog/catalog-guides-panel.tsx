@@ -472,7 +472,7 @@ function GuideEditor({
                                 onClick={() => set("isPublished", !d.isPublished)}
                                 className="flex h-[38px] w-full items-center justify-between rounded-lg border px-3 text-sm"
                             >
-                                <span>{d.isPublished ? "Published — shops can watch it" : "Draft — only admins see it"}</span>
+                                <span>{d.isPublished ? "Published. Shops can watch it" : "Draft. Only admins can see it"}</span>
                                 <span className={cn("relative h-5 w-9 rounded-full", d.isPublished ? "bg-[#006c49] dark:bg-[#57c398]" : "bg-muted-foreground/30")}>
                                     <span className={cn("absolute top-0.5 size-4 rounded-full bg-white shadow transition-transform", d.isPublished ? "translate-x-[1.125rem]" : "translate-x-0.5")} />
                                 </span>
@@ -549,7 +549,7 @@ function GuideEditor({
                                     <div className="flex items-center gap-3 text-[12.5px] text-muted-foreground">
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
                                         <img src={autoThumb} alt="" className="aspect-video w-32 rounded-md object-cover" />
-                                        YouTube video found — its thumbnail is used automatically.
+                                        YouTube video found. Its thumbnail is used as the picture.
                                     </div>
                                 ) : null}
                             </div>

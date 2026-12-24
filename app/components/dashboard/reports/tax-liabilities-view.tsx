@@ -197,7 +197,7 @@ export function TaxLiabilitiesView() {
                                 <Scale className="mt-0.5 size-5 shrink-0 text-[#006c49] dark:text-[#6ffbbe]" />
                                 <p className="text-[13px] leading-relaxed text-muted-foreground">
                                     Tax figures are sourced from completed sales. Levy splits follow Ghana composite
-                                    rate estimates — verify with your accountant before filing.
+                                    rate estimates. Check them with your accountant before you file.
                                 </p>
                             </div>
                             <div className="mt-4 grid grid-cols-2 gap-3 text-[13px]">

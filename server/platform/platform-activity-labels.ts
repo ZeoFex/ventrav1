@@ -131,7 +131,7 @@ export function platformActionLabel(action: string | null | undefined): string {
 }
 
 export function platformResourceLabel(resource: string | null | undefined): string {
-    if (!resource) return "—";
+    if (!resource) return "Unknown";
     return RESOURCE_LABELS[resource] ?? titleFromKey(resource);
 }
 
@@ -145,6 +145,6 @@ export function tenantAuditActionLabel(action: string | null | undefined): strin
 }
 
 export function catalogSyncActionLabel(action: string | null | undefined): string {
-    if (!action) return "—";
+    if (!action) return "Unknown";
     return SYNC_ACTION_LABELS[action] ?? titleFromKey(action);
 }

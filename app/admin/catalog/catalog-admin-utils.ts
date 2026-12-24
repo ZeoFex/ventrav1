@@ -28,7 +28,7 @@ export async function readResponseJson<T = Record<string, unknown>>(
 }
 
 export function formatWhen(iso: string | null | undefined) {
-    if (!iso) return "—";
+    if (!iso) return "Not set";
     try {
         return new Date(iso).toLocaleString(undefined, {
             dateStyle: "medium",
@@ -40,7 +40,7 @@ export function formatWhen(iso: string | null | undefined) {
 }
 
 export function formatDate(iso: string | null | undefined) {
-    if (!iso) return "—";
+    if (!iso) return "Not set";
     try {
         return new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" });
     } catch {
@@ -155,7 +155,7 @@ export function writeAdminToken(token: string | null) {
 
 export function formatGhs(n: string | number | null | undefined): string {
     const value = Number(n ?? NaN);
-    if (!Number.isFinite(value)) return "GHS —";
+    if (!Number.isFinite(value)) return "GHS 0.00";
     return new Intl.NumberFormat("en-GH", {
         style: "currency",
         currency: "GHS",

@@ -370,9 +370,9 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
           >
             {os === "ios"
               ? "Add VentraPOS to your Home Screen from Safari. It opens full screen like an app and works offline for up to 3 days."
-              : "Install the desktop app for a focused POS experience."}{" "}
+              : "Install the desktop app to use VentraPOS in its own window."}{" "}
             {os === "ios" ? null : <> Use the same VentraPOS account as the
-            web app — sign in after install and you are ready to sell.</>}
+            website. Sign in after you install it and you are ready to sell.</>}
           </motion.p>
 
           <motion.div
@@ -489,7 +489,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
               {os === "windows" ? (
                 <>
                   If Windows SmartScreen shows a warning, choose &quot;More info&quot; and then &quot;Run
-                  anyway&quot; — common for new apps until the installer is code-signed.
+                  anyway&quot;. Windows does this for new apps until the installer is signed.
                 </>
               ) : os === "macos" ? (
                 <>

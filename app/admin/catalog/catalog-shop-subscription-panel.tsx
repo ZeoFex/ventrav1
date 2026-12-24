@@ -202,8 +202,8 @@ export function CatalogShopSubscriptionPanel({ token, shop, onUpdated, onDeleted
                     <h4 className="font-semibold text-foreground">Grant free days</h4>
                 </div>
                 <p className="mb-4 text-sm text-muted-foreground">
-                    Extend this shop&apos;s subscription from today or their current period end — ideal
-                    for trials, goodwill credits, or promotional discounts.
+                    Extend this shop&apos;s subscription from today or from the end of their current period.
+                    Use it for trials, goodwill credit or promotions.
                 </p>
                 <div className="flex flex-wrap gap-2">
                     {FREE_DAY_PRESETS.map((d) => (

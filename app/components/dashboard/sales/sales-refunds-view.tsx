@@ -187,7 +187,7 @@ export function SalesRefundsView() {
                     })),
                 );
             }
-            toast.success("Return recorded — stock restored and sale updated.");
+            toast.success("Return recorded. Stock is back on the shelf and the sale is updated.");
             const nextStatus = (data as { sale?: { status?: string } }).sale?.status;
             if (nextStatus === "refunded") {
                 resetToInvoice();
@@ -299,7 +299,7 @@ export function SalesRefundsView() {
                     <div className="space-y-3">
                         <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">
                             <Package className="size-3.5" aria-hidden />
-                            Lines — return qty
+                            Items to return
                         </p>
                         <ul className="divide-y divide-[#eef0f2] rounded-xl border border-[#eef0f2] dark:divide-white/[0.06] dark:border-white/[0.08]">
                             {lines.map((line) => {

@@ -98,7 +98,7 @@ export function BillingSettingsView() {
                         <div className="min-w-0">
                             <h3 className="font-semibold text-foreground">Referrals</h3>
                             <p className="mt-0.5 text-sm text-muted-foreground">
-                                Your link, activity, and subscription rewards — open Referrals to manage.
+                                Your referral link and rewards are in Referrals.
                             </p>
                         </div>
                     </div>
@@ -118,7 +118,7 @@ export function BillingSettingsView() {
                             Ventra {currentPlan}
                         </h2>
                         <p className="mt-3 text-[16px] text-white/70 max-w-sm">
-                            {currentPlanDetails?.description || "The essentials you need to start your retail journey."}
+                            {currentPlanDetails?.description || "What you need to start selling."}
                         </p>
 
                         {/* Dynamic feature chips from the plan config */}

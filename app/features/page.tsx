@@ -8,7 +8,7 @@ import { ReviewsSection } from "@/app/components/landing/reviews-section";
 
 export const metadata: Metadata = {
   title: "Features",
-  description: "Explore the powerful features of VentraPOS — from inventory tracking and analytics to secure payments and multi-location management.",
+  description: "What VentraPOS can do: selling at the till, stock and expiry tracking, suppliers, expenses, reports, staff and more than one branch.",
 };
 
 export default function FeaturesPage() {

@@ -302,13 +302,13 @@ export function CustomerHome() {
         <div className="rounded-2xl border border-[#e7e0d4] bg-white p-4 dark:border-white/10 dark:bg-[#141414]">
           <p className="text-xs font-medium uppercase tracking-wide text-[#8a8478]">Items being ordered</p>
           <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tabular-nums">
-            {loading ? "—" : itemsBeingOrdered}
+            {loading ? "…" : itemsBeingOrdered}
           </p>
         </div>
         <div className="rounded-2xl border border-[#e7e0d4] bg-white p-4 dark:border-white/10 dark:bg-[#141414]">
           <p className="text-xs font-medium uppercase tracking-wide text-[#8a8478]">Open orders</p>
           <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tabular-nums">
-            {loading ? "—" : openOrders}
+            {loading ? "…" : openOrders}
           </p>
         </div>
         <button
@@ -318,7 +318,7 @@ export function CustomerHome() {
         >
           <p className="text-xs font-medium uppercase tracking-wide text-[#8a8478]">Notifications</p>
           <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tabular-nums">
-            {loading ? "—" : unread}
+            {loading ? "…" : unread}
           </p>
         </button>
       </div>

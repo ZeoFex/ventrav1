@@ -37,7 +37,7 @@ export async function sendOtpEmail({ to, firstName, code, verificationLink }: Se
             Hi ${firstName},
           </p>
           <p style="color: #374151; font-size: 16px; line-height: 24px;">
-            Here is your verification code to complete your VentraPOS setup:
+            Here is your code to finish setting up VentraPOS:
           </p>
           <div style="background-color: #f3f4f6; border-radius: 12px; padding: 24px; text-align: center; margin: 32px 0;">
             <span style="font-size: 32px; font-weight: bold; letter-spacing: 6px; color: #003527;">
@@ -48,7 +48,7 @@ export async function sendOtpEmail({ to, firstName, code, verificationLink }: Se
             verificationLink
               ? `
           <p style="color: #374151; font-size: 16px; line-height: 24px;">
-            Or verify instantly with one click:
+            Or confirm with one click:
           </p>
           <div style="text-align: center; margin: 24px 0 32px;">
             <a href="${verificationLink}" style="background-color: #003527; color: white; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
@@ -176,7 +176,7 @@ export async function sendSubscriptionEmail({
           </p>
           
           <p style="font-size: 16px; line-height: 1.6; margin-bottom: 32px;">
-            Thank you for choosing VentraPOS. Your subscription is now active, and you have full access to all the premium features of your plan.
+            Thank you for paying. Your plan is now active and every feature it includes is switched on.
           </p>
           
           <div style="background-color: #f9fafb; border-radius: 16px; padding: 32px; border: 1px solid #f3f4f6; margin-bottom: 32px;">
@@ -206,7 +206,7 @@ export async function sendSubscriptionEmail({
             </p>
             <p style="color: #9ca3af; font-size: 14px;">
               &copy; 2026 VentraPOS. All rights reserved.<br>
-              Modern Retail Operating System.
+              Shop software made in Ghana.
             </p>
           </div>
         </div>
@@ -372,7 +372,7 @@ export async function sendBroadcastEmail({
         <p class="footer-text">
           Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}" style="color: #006c49;">${SUPPORT_EMAIL}</a>.<br>
           &copy; 2026 VentraPOS. All rights reserved.<br>
-          Modern Retail Operating System.
+          Shop software made in Ghana.
         </p>
         <a href="#" class="unsubscribe">Unsubscribe from future updates</a>
       </div>
@@ -554,7 +554,7 @@ export async function sendWeeklyReportEmail({
     <div class="footer">
       Questions about this report? Write to <a href="mailto:${SUPPORT_EMAIL}" style="color: #006c49;">${SUPPORT_EMAIL}</a>.<br>
       &copy; 2026 VentraPOS Reports. All rights reserved.<br>
-      This is an automated performance audit.
+      VentraPOS sends this report every week.
     </div>
   </div>
 </body>

@@ -15,7 +15,6 @@ const partners = [
   "K&A Enterprise",
   "Food Hub",
   "Krabz",
-  "Logitech",
 ] as const;
 
 export function LandingHero({ isAuthenticated }: { isAuthenticated?: boolean }) {
@@ -44,7 +43,7 @@ export function LandingHero({ isAuthenticated }: { isAuthenticated?: boolean }) 
             aria-hidden
           />
           <span className="font-[family-name:var(--font-display)]">
-            Introducing VentraPOS - Public Beta
+            VentraPOS public beta
           </span>
         </motion.div>
 
@@ -134,7 +133,7 @@ export function LandingHero({ isAuthenticated }: { isAuthenticated?: boolean }) 
           className="relative z-10 mt-12 flex w-full max-w-5xl flex-col items-center px-2 pb-4 md:mt-14 md:pb-8"
         >
           <p className="text-center text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
-            Trusted by thriving Businesses and Retailers
+            Shops already using VentraPOS
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 opacity-[0.42] grayscale dark:opacity-50">
             {partners.map((name) => (

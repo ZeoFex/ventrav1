@@ -91,7 +91,7 @@ function formatWeekRange(dateKey: string): string {
         year: "numeric",
         timeZone: "Africa/Accra",
     });
-    return `${fmt(start)} – ${endFmt}`;
+    return `${fmt(start)} to ${endFmt}`;
 }
 
 function formatMonthLabel(dateKey: string): string {

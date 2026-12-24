@@ -6,7 +6,7 @@ excerpt: Record money out-of-pocket, match the cash drawer to sales, and catch m
 order: 20
 ---
 
-Enter **supplier bills**, **shop rent**, **utilities**, **transport**, and other spends under **Expenses**—even small amounts. Missing expenses make your profit picture look wrong.
+Enter **supplier bills**, **shop rent**, **utilities**, **transport**, and other spends under **Expenses**, even small amounts. Missing expenses make your profit picture look wrong.
 
 **End of day with cash**
 

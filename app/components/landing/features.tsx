@@ -7,27 +7,27 @@ import { motion, Variants } from "motion/react";
 
 const features = [
     {
-        title: "Secure Payment Processing",
+        title: "Take every kind of payment",
         description:
-            "Process payments quickly and securely with Ventra's integrated payment solutions. Protect your transactions and provide a smooth checkout.",
+            "Cash, mobile money and card at the same till. Split one bill across two payment methods when a customer asks.",
         icon: CreditCard,
     },
     {
         title: "Inventory Tracking",
         description:
-            "Keep track of all your inventory in real-time. Avoid stockouts and overstocks with accurate inventory tracking and automated alerts.",
+            "Stock goes down with every sale. You get a warning when an item is running low, so you reorder before the shelf is empty.",
         icon: Tag,
     },
     {
-        title: "Multi-Location Support",
+        title: "More than one branch",
         description:
-            "Manage multiple business locations from a single dashboard. Centralize your operations and maintain consistency across all your outlets.",
+            "See every branch from one login. Compare their sales and move stock between them.",
         icon: Globe,
     },
     {
-        title: "Fast POS Checkout",
+        title: "Quick checkout",
         description:
-            "Process sales lightning fast with our intuitive Point of Sale interface. Supports barcode scanning, digital receipts, and split payments effortlessly.",
+            "Scan a barcode or tap a picture tile, take payment and print the receipt. A busy queue moves fast.",
         icon: ShoppingCart,
     },
 ];
@@ -75,14 +75,13 @@ export function LandingFeatures() {
 
                         {/* Heading */}
                         <h2 className="mb-6 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-foreground md:text-5xl lg:text-[56px] lg:leading-[1.1]">
-                            Unleashing Power<br className="hidden lg:block" /> Through Features
+                            What you can do<br className="hidden lg:block" /> with VentraPOS
                         </h2>
 
                         {/* Description */}
                         <p className="mb-8 text-lg leading-relaxed text-muted-foreground">
-                            Ventra comes with a variety of advanced features designed to
-                            help you manage your business better and more efficiently. Discover
-                            our top features that will transform the way you operate.
+                            These are the parts shop owners use every day. There is a lot
+                            more inside, from supplier orders to staff shifts.
                         </p>
 
                         {/* CTA */}
@@ -91,7 +90,7 @@ export function LandingFeatures() {
                                 href="/features"
                                 className="inline-flex h-12 items-center justify-center rounded-full bg-gradient-to-br from-[#003527] to-[#064e3b] px-8 text-[15px] font-medium text-white shadow-[0_24px_48px_-12px_rgba(0,53,39,0.18)] transition-[filter] hover:brightness-110 dark:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.45)]"
                             >
-                                View All Features
+                                See all features
                             </Link>
                         </div>
                     </motion.div>
@@ -136,7 +135,7 @@ export function LandingFeatures() {
                         })}
                     </motion.div>
 
-                    {/* View All Features Link (Mobile/Bottom) */}
+                    {/* See all features Link (Mobile/Bottom) */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         whileInView={{ opacity: 1 }}
@@ -148,7 +147,7 @@ export function LandingFeatures() {
                             href="/features"
                             className="inline-flex items-center gap-2 text-sm font-semibold text-[#006c49] transition-colors hover:text-[#003527] dark:text-[#6ffbbe] dark:hover:text-white"
                         >
-                            Explore all platform features
+                            See all features
                             <ArrowRight className="h-4 w-4" />
                         </Link>
                     </motion.div>

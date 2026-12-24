@@ -68,14 +68,14 @@ export function LandingAnalytics() {
 
                         {/* Heading */}
                         <h2 className="mb-6 font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight text-foreground md:text-5xl lg:text-[56px] lg:leading-[1.1]">
-                            Monitor Your Sales<br className="hidden sm:block" /> Statistics
+                            See how your<br className="hidden sm:block" /> shop is doing
                         </h2>
 
                         {/* Description */}
                         <p className="mb-8 text-lg leading-relaxed text-muted-foreground">
-                            With VentraPOS, you can view real-time sales statistics. Gain deep
-                            insights into your business performance and make smarter
-                            decisions based on accurate, verifiable data.
+                            Today&apos;s sales, this week against last week, and which products
+                            bring in the most profit. The numbers update as you sell, so you
+                            can decide what to restock and what to drop.
                         </p>
 
                         {/* CTA */}
@@ -84,7 +84,7 @@ export function LandingAnalytics() {
                                 href="/features#analytics"
                                 className="inline-flex h-12 items-center justify-center rounded-full bg-gradient-to-br from-[#003527] to-[#064e3b] px-8 text-[15px] font-medium text-white shadow-[0_24px_48px_-12px_rgba(0,53,39,0.18)] transition-[filter] hover:brightness-110 dark:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.45)]"
                             >
-                                Learn More
+                                See the reports
                             </Link>
                         </div>
                     </motion.div>

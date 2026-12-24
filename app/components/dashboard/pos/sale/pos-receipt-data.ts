@@ -159,7 +159,7 @@ export function buildCustomerOrderAdvancePaymentReceiptData(opts: {
   let paymentLines: PosReceiptData["paymentLines"] | undefined;
 
   if (normalizedPay.length === 0) {
-    paymentMethodLabel = "—";
+    paymentMethodLabel = "Not recorded";
     amountTenderedGhs = 0;
     changeGhs = 0;
   } else if (normalizedPay.length === 1) {
@@ -182,7 +182,7 @@ export function buildCustomerOrderAdvancePaymentReceiptData(opts: {
 
   const headerExtras = [
     opts.receiptHeader?.trim(),
-    "Customer order — advance payment",
+    "Customer order: advance payment",
   ]
     .filter(Boolean)
     .join("\n");
@@ -205,7 +205,7 @@ export function buildCustomerOrderAdvancePaymentReceiptData(opts: {
     branchName: opts.branchName,
     branchLocation: opts.branchLocation,
     receiptHeader: headerExtras || undefined,
-    receiptFooter: opts.receiptFooter || "Thank you — VentraPOS",
+    receiptFooter: opts.receiptFooter || "Thank you for shopping with us",
     operatorName: opts.operatorName,
     currencySymbol: symbol,
     saleId: undefined,

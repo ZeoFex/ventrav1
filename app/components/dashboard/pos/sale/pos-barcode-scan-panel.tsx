@@ -301,7 +301,7 @@ export function PosBarcodeScanPanel({
                     Scan from the register
                   </p>
                   <p className="text-[13px] leading-relaxed text-muted-foreground">
-                    Your scanner works on the sale page — point at a barcode and it adds to the cart. You
+                    Your scanner works on the sale page. Scan a barcode and the item goes into the cart. You
                     don’t need to open this window.
                   </p>
                 </div>
@@ -331,7 +331,7 @@ export function PosBarcodeScanPanel({
               <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2">
                 {mobileCart.lines.length === 0 ? (
                   <p className="py-6 text-center text-[13px] text-muted-foreground">
-                    Scanned products appear here — keep the camera open.
+                    Scanned products appear here. Keep the camera open.
                   </p>
                 ) : (
                   <ul className="space-y-2.5 pb-1">

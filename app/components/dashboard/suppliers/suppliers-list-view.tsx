@@ -82,7 +82,7 @@ export function SuppliersListView() {
                                     <td className="px-4 py-3 font-medium">{s.name}</td>
                                     <td className="px-4 py-3 capitalize text-muted-foreground">{s.type}</td>
                                     <td className="px-4 py-3 text-muted-foreground">
-                                        {(s.phones || []).join(", ") || "—"}
+                                        {(s.phones || []).join(", ") || "None"}
                                     </td>
                                     <td className="px-4 py-3 text-right font-medium tabular-nums text-amber-800 dark:text-amber-200">
                                         ₵{Number(s.outstandingGhs ?? 0).toFixed(2)}

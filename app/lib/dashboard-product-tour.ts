@@ -83,12 +83,12 @@ const NAV_TOUR_POPOVER: Partial<
   home: {
     title: "Home",
     description:
-      "Return here for Today’s KPIs, quick shortcuts, and recent activity tailored to your business.",
+      "Come back here for today's numbers, shortcuts and what happened recently in your shop.",
   },
   pos: {
     title: "Point of sale",
     description:
-      "Start checkout and manage held tabs. POS needs a branch selected—all branches disables this.",
+      "Start checkout and manage held tabs. The till needs one branch picked. It is off while All branches is selected.",
   },
   products: {
     title: "Products",
@@ -153,7 +153,7 @@ export function buildDashboardTourSteps(opts: BuildTourStepsOpts): DriveStep[] {
       popover: {
         title: "Welcome to VentraPOS",
         description:
-          "Take a quick tour of your dashboard. You can skip anytime—the tour will not restart automatically.",
+          "Take a quick tour of your dashboard. You can skip it at any time, and it will not start again by itself.",
         side: "over",
         align: "center",
       },
@@ -173,7 +173,7 @@ export function buildDashboardTourSteps(opts: BuildTourStepsOpts): DriveStep[] {
       popover: {
         title: "Today’s numbers",
         description:
-          "Key metrics at a glance—tap through for detail pages as you grow into the product.",
+          "Your main numbers. Tap any of them to see more.",
         side: "bottom",
         align: "start",
       },
@@ -216,7 +216,7 @@ export function buildDashboardTourSteps(opts: BuildTourStepsOpts): DriveStep[] {
       popover: {
         title: "Navigation menu",
         description:
-          "On mobile, open this menu to reach every section— we will expand it for the next steps.",
+          "On mobile, open this menu to reach every section. We will open it for the next steps.",
         side: "bottom",
         align: "end",
       },
@@ -255,7 +255,7 @@ export function buildDashboardTourSteps(opts: BuildTourStepsOpts): DriveStep[] {
       popover: {
         title: "Zuri assistant",
         description:
-          "Open Zuri on Growth and Pro—insights, summaries, and in-panel help grounded in your shop.",
+          "Zuri, on Growth and Pro, answers questions about your shop and sums up how it is doing.",
         side: "right",
         align: "center",
       },

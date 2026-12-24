@@ -106,7 +106,7 @@ export function HomeOwnerAlerts() {
           pickupCount === 1
             ? "1 layaway order is ready for pickup"
             : `${pickupCount} layaway orders are ready for pickup`,
-        subtitle: "Paid in full — complete pickup in customer orders",
+        subtitle: "Paid in full. Finish the pickup in Customer orders",
         href: "/dashboard/pos/customer-orders",
         cta: "Open orders",
         count: pickupCount,

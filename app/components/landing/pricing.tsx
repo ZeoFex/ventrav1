@@ -619,7 +619,7 @@ export function LandingPricing({
                         : "text-[#006c49] dark:text-[#6ffbbe]"
                     }`}
                   >
-                    + {plan.features.length - FEATURE_PREVIEW_COUNT} more — see full comparison
+                    + {plan.features.length - FEATURE_PREVIEW_COUNT} more. See the full comparison
                   </button>
                 ) : (
                   <div className="mb-5" />
@@ -658,13 +658,13 @@ export function LandingPricing({
             <div className="flex items-center gap-3 mb-3">
               <Building2 className="h-6 w-6 text-secondary" />
               <h3 className="text-2xl font-bold font-[family-name:var(--font-display)]">
-                Custom / Enterprise
+                Custom systems
               </h3>
             </div>
             <p className="text-muted-foreground leading-relaxed max-w-2xl">
-              Need tailored workflows, deep accounting/ERP integrations, custom
-              branding, or a dedicated deployment for a large chain? We build custom
-              systems starting from GHS 15,000.
+              Running a large chain, or need VentraPOS to work with your accounting
+              software, carry your own brand, or follow the way your business already
+              works? We build custom systems from GHS 15,000.
             </p>
           </div>
           <Link

@@ -57,7 +57,7 @@ export function CatalogPagination({
             <p className="text-sm text-muted-foreground">
                 Showing{" "}
                 <span className="font-medium tabular-nums text-foreground">
-                    {from}–{to}
+                    {from} to {to}
                 </span>{" "}
                 of <span className="font-medium tabular-nums text-foreground">{total}</span>
             </p>

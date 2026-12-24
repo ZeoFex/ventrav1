@@ -277,7 +277,7 @@ export async function createCustomerOrder(
             businessId,
             branchId,
             title: "Customer order created",
-            body: `${invoiceId} — GHS ${totalDue} (${initialStatus === "ready_for_pickup" ? "paid, awaiting pickup" : `GHS ${balanceDue} balance`}).`,
+            body: `${invoiceId}: GHS ${totalDue} (${initialStatus === "ready_for_pickup" ? "paid, awaiting pickup" : `GHS ${balanceDue} balance`}).`,
             icon: "receipt",
         });
 
@@ -430,7 +430,7 @@ export async function finalizeCustomerOrder(
                 if (!vr) throw new Error("Variation missing");
                 if (Number(vr.stock) < qty || Number(vr.stockReserved) < qty) {
                     throw new Error(
-                        `Stock mismatch for ${line.productName} — cannot complete pickup`,
+                        `Not enough ${line.productName} in stock to complete the pickup`,
                     );
                 }
                 await tx
@@ -458,7 +458,7 @@ export async function finalizeCustomerOrder(
                 if (!pr) throw new Error("Product missing");
                 if (Number(pr.stock) < qty || Number(pr.stockReserved) < qty) {
                     throw new Error(
-                        `Stock mismatch for ${line.productName} — cannot complete pickup`,
+                        `Not enough ${line.productName} in stock to complete the pickup`,
                     );
                 }
                 await tx
@@ -531,7 +531,7 @@ export async function finalizeCustomerOrder(
             businessId,
             branchId: order.branchId,
             title: "Customer order completed",
-            body: `${order.invoiceId} fulfilled — sale ${saleInvoice}.`,
+            body: `${order.invoiceId} done. Sale ${saleInvoice}.`,
             icon: "receipt",
         });
 

@@ -80,7 +80,7 @@ function formatPeriodLabel(fromKey: string, toKey: string): string {
             timeZone: "Africa/Accra",
         });
     if (fromKey === toKey) return fmt(fromKey);
-    return `${fmt(fromKey)} – ${fmt(toKey)}`;
+    return `${fmt(fromKey)} to ${fmt(toKey)}`;
 }
 
 export function resolveReportPeriod(
@@ -402,7 +402,7 @@ async function fetchSaleLineProductFallbacks(
         out.push({
             id: row.productId,
             name: row.productName,
-            sku: "—",
+            sku: "",
             barcode: null,
             imageSrc: null,
             categoryId: null,

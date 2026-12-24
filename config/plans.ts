@@ -94,7 +94,7 @@ export const PLANS: Plan[] = [
     name: "Starter",
     badge: "Free Forever",
     description:
-      "Digital POS for small shops — free, no monthly fee.",
+      "A free till for small shops. No monthly fee.",
     bestFor: "Small businesses moving from manual records to digital operations.",
     priceMonthly: 0,
     priceSemiannual: 0,
@@ -209,9 +209,9 @@ export function getPlanById(id: PlanId): Plan {
 
 export function getPlanSignupLabel(planId: PlanId): string {
   const plan = getPlanById(planId);
-  if (plan.custom) return `${plan.name} — Custom`;
-  if (planId === "starter") return `${plan.name} — Free Forever`;
-  return `${plan.name} — ${plan.trialDays}-Day Free Trial`;
+  if (plan.custom) return `${plan.name}: custom`;
+  if (planId === "starter") return `${plan.name}: free for good`;
+  return `${plan.name}: ${plan.trialDays} days free`;
 }
 
 export function getPlanCtaLabel(planId: PlanId): string {

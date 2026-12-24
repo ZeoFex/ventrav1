@@ -2,7 +2,7 @@
 title: Held sales (park and resume carts)
 slug: held-sales-explained
 category: pos
-excerpt: Pause a checkout when the customer steps away—open it again from Held sales.
+excerpt: Pause a checkout when the customer steps away, and open it again from Held sales.
 order: 25
 ---
 

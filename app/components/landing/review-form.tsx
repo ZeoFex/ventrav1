@@ -209,7 +209,7 @@ export function ReviewForm({
     return (
         <div className="rounded-2xl border border-border/40 bg-card/40 p-6 backdrop-blur-xl dark:border-white/5 dark:bg-white/[0.02] sm:p-8">
             <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold text-foreground sm:text-2xl">
-                {isEditing ? "Edit Your Review" : "Share Your Experience"}
+                {isEditing ? "Edit Your Review" : "Write a review"}
             </h3>
             <p className="mt-2 text-sm text-muted-foreground">
                 {isEditing

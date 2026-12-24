@@ -68,11 +68,11 @@ export const metadata: Metadata = {
 
   // ── Core ──
   title: {
-    default: "VentraPOS — Run your store from one place",
+    default: "VentraPOS: run your shop from one place",
     template: "%s | VentraPOS",
   },
   description:
-    "Cloud POS and business operations for supermarkets, pharmacies, restaurants, and growing retailers. Manage sales, inventory, staff, and analytics — anywhere, on any device.",
+    "Shop software for supermarkets, pharmacies, boutiques and mini marts in Ghana. Sell at the till, keep stock right and see your profit, on a phone, tablet or computer.",
   keywords: [
     "POS",
     "point of sale",
@@ -97,7 +97,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: "VentraPOS",
-    title: "VentraPOS — Run your store from one place",
+    title: "VentraPOS: run your shop from one place",
     description:
       "Cloud POS and business operations for supermarkets, pharmacies, restaurants, and growing retailers.",
     images: [
@@ -105,7 +105,7 @@ export const metadata: Metadata = {
         url: OG_IMAGE,
         width: 1556,
         height: 750,
-        alt: "VentraPOS dashboard — products, cart, and real-time inventory",
+        alt: "VentraPOS dashboard with products, cart and stock",
         type: "image/png",
       },
     ],
@@ -114,7 +114,7 @@ export const metadata: Metadata = {
   // ── Twitter ──
   twitter: {
     card: "summary_large_image",
-    title: "VentraPOS — Run your store from one place",
+    title: "VentraPOS: run your shop from one place",
     description:
       "Cloud POS for supermarkets, pharmacies, restaurants, and growing retailers.",
     images: [OG_IMAGE],

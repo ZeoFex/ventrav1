@@ -498,7 +498,7 @@ const QUICK_STEPS: { title: string; body: string; href?: string; access?: "publi
   },
   {
     title: "Read the Navigator left to right",
-    body: "Each coloured band is one area of the shop: Point of Sale, Inventory, Money and Team. Arrows show the usual order of work — for example Customer Orders → Make a Sale → Sales History.",
+    body: "Each coloured band is one area of the shop: Point of Sale, Inventory, Money and Team. Arrows show the usual order of work, for example Customer Orders → Make a Sale → Sales History.",
   },
   {
     title: "Use “I want to…” for daily jobs",

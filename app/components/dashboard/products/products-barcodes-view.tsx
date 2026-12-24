@@ -597,7 +597,7 @@ export function ProductsBarcodesView() {
                         </div>
                       ) : nameSuggestions.length === 0 ? (
                         <p className="px-4 py-3 text-[13px] text-muted-foreground">
-                          No matches yet — keep typing to add a new product.
+                          No matches yet. Keep typing to add a new product.
                         </p>
                       ) : (
                         <ul className="max-h-64 overflow-y-auto py-1">
@@ -657,8 +657,8 @@ export function ProductsBarcodesView() {
                   ) : null}
                 </div>
                 <p className="ml-1 text-[12px] text-muted-foreground">
-                  After 2 characters, matching products from your branch and across Ventra appear —
-                  select one to avoid duplicates, or keep typing to add something new.
+                  After 2 characters, matching products from your branch and other VentraPOS shops appear.
+                  Pick one to avoid duplicates, or keep typing to add something new.
                 </p>
               </div>
 
@@ -862,7 +862,7 @@ export function ProductsBarcodesView() {
             />
           </div>
           <p className="text-[13px] text-muted-foreground">
-            Search labels saved by any Ventra shop. If a match exists, set print quantity and print — no need to generate a duplicate barcode.
+            Search labels saved by any Ventra shop. If a match exists, set how many to print and print them. There is no need to make a second label barcode.
           </p>
 
           {debouncedCatalogQuery.length < 2 ? (

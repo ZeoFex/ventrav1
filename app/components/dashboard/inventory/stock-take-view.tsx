@@ -85,7 +85,7 @@ export function StockTakeView() {
             setSessionId(j.id);
             initCountsFromCatalog();
             await mutateRecent();
-            toast.success("Stock take started — adjust counted quantities, then save.");
+            toast.success("Stock take started. Enter what you count, then save.");
         } catch (e) {
             toast.error(e instanceof Error ? e.message : "Could not start");
         } finally {
@@ -135,7 +135,7 @@ export function StockTakeView() {
             });
             const j = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(j.error || "Complete failed");
-            toast.success("Stock take completed — inventory updated.");
+            toast.success("Stock take finished. Stock is updated.");
             setSessionId(null);
             setCounts({});
             await mutateRecent();
@@ -269,7 +269,7 @@ export function StockTakeView() {
                         {recentSessions.map((s: any) => (
                             <li key={s.id} className="flex justify-between rounded-xl border px-3 py-2 dark:border-white/[0.08]">
                                 <span>
-                                    {new Date(s.createdAt).toLocaleString()} —{" "}
+                                    {new Date(s.createdAt).toLocaleString()} ·{" "}
                                     <span className="font-medium capitalize">{s.status}</span>
                                 </span>
                             </li>

@@ -89,7 +89,7 @@ export function SalesSummaryView() {
         return (
             <ProductsPageShell
                 title="Sales Summary"
-                description="Comprehensive analysis of your gross sales, profit margins, and performance."
+                description="Your sales, profit and margins for the dates you pick."
                 actions={<div />}
             >
                 <div className="flex h-[400px] w-full items-center justify-center">
@@ -103,7 +103,7 @@ export function SalesSummaryView() {
         return (
             <ProductsPageShell
                 title="Sales Summary"
-                description="Comprehensive analysis of your gross sales, profit margins, and performance."
+                description="Your sales, profit and margins for the dates you pick."
                 actions={<div />}
             >
                 <div className="flex h-48 items-center justify-center text-sm text-red-600 dark:text-red-400">
@@ -175,7 +175,7 @@ export function SalesSummaryView() {
     return (
         <ProductsPageShell
             title="Sales Summary"
-            description="Comprehensive analysis of your gross sales, profit margins, and performance."
+            description="Your sales, profit and margins for the dates you pick."
             actions={
                 <div className="flex flex-wrap items-center gap-3">
                     <Link

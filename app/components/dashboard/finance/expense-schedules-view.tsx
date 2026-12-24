@@ -200,7 +200,7 @@ export function ExpenseSchedulesView() {
                             </select>
                         </div>
                         <div>
-                            <label className="mb-1 block text-[13px] font-medium">Day of month (1–28)</label>
+                            <label className="mb-1 block text-[13px] font-medium">Day of the month (1 to 28)</label>
                             <input
                                 type="number"
                                 min={1}

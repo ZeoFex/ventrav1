@@ -171,7 +171,7 @@ export function CatalogCreateAccountModal({ token, open, onClose, onCreated }: P
                             Create shop account
                         </h2>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Set the login now. The owner can sign in immediately — no verification code.
+                            Set the login now. The owner can sign in straight away, with no code.
                         </p>
                     </div>
                     <Button type="button" variant="ghost" size="icon-sm" onClick={close} aria-label="Close">

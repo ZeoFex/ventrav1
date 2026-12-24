@@ -680,8 +680,8 @@ export function CatalogAdminClient() {
                                 rows={syncLogs.map((log) => [
                                     formatWhen(log.createdAt),
                                     catalogSyncActionLabel(log.action),
-                                    log.productName ?? "—",
-                                    log.shopType ?? "—",
+                                    log.productName ?? "None",
+                                    log.shopType ?? "None",
                                     log.status,
                                 ])}
                                 statusCol={4}

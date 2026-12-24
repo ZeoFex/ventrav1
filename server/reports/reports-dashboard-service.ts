@@ -71,7 +71,7 @@ export function buildSalesInsights(input: {
         insights.push({
             type: "neutral",
             title: "Peak sales day",
-            detail: `${input.bestDay.date} generated ${input.bestDay.revenue.toLocaleString("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 0 })} — your strongest day in this period.`,
+            detail: `${input.bestDay.date} generated ${input.bestDay.revenue.toLocaleString("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 0 })}, your best day in this period.`,
         });
     }
 
@@ -350,7 +350,7 @@ export async function getTaxLiabilitiesReport(
         insights.push({
             type: taxTrend >= 0 ? "neutral" : "positive",
             title: "Tax collection trend",
-            detail: `Collected ${totalTax.toLocaleString("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 0 })} in taxes — ${taxTrend >= 0 ? "+" : ""}${taxTrend.toFixed(1)}% vs prior ${periodDays} days.`,
+            detail: `Collected ${totalTax.toLocaleString("en-GH", { style: "currency", currency: "GHS", maximumFractionDigits: 0 })} in tax, ${taxTrend >= 0 ? "+" : ""}${taxTrend.toFixed(1)}% vs prior ${periodDays} days.`,
         });
         const effectiveRate = taxableSales > 0 ? (totalTax / taxableSales) * 100 : 0;
         insights.push({

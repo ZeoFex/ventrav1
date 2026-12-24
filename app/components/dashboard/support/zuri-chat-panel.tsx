@@ -62,7 +62,7 @@ export function ZuriChatPanel() {
                     <div>
                         <p className="text-[16px] font-bold tracking-tight text-foreground">Ask Zuri</p>
                         <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
-                            Talk it through safely from our docs — Zuri doesn&apos;t see your till or database. Wrong total,
+                            Zuri answers from our help guides. It cannot see your till or your records. Wrong total,
                             glitch, billing? We&apos;ll nudge you to {" "}
                             <Link href="/contact" className="font-semibold text-[#006c49] underline-offset-4 hover:underline dark:text-[#6ffbbe]">
                                 Contact
@@ -104,7 +104,7 @@ export function ZuriChatPanel() {
                     <div className="mb-3 max-h-[min(22rem,50vh)] space-y-3 overflow-y-auto rounded-xl border border-border/60 bg-muted/20 p-3 dark:bg-black/20">
                         {messages.length === 0 ? (
                             <p className="px-1 py-6 text-center text-[14px] text-muted-foreground">
-                                Example: &ldquo;My cash drawer doesn&apos;t match yesterday — what should I check?&rdquo;
+                                Example: &ldquo;My cash drawer doesn&apos;t match yesterday. What should I check?&rdquo;
                             </p>
                         ) : (
                             messages.map((m) => {
@@ -186,7 +186,7 @@ export function ZuriChatPanel() {
                         >
                             Help Centre
                         </Link>
-                        . Still stuck —{" "}
+                        . Still stuck?{" "}
                         <Link
                             href="/contact"
                             className="font-semibold text-[#006c49] underline-offset-4 hover:underline dark:text-[#6ffbbe]"

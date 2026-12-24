@@ -16,30 +16,30 @@ interface TabItem {
 const tabs: TabItem[] = [
     {
         id: "pos",
-        label: "POS Checkout",
+        label: "Selling",
         icon: LayoutDashboard,
-        description: "Experience the fastest checkout flow for retail. Scan barcodes, apply discounts, and process payments in seconds.",
+        description: "Scan or tap the items, add a discount if you need one, take payment and print the receipt.",
         image: "/landing/ventra.jpg", // Reusing hero image as placeholder for now
     },
     {
         id: "inventory",
-        label: "Inventory Management",
+        label: "Stock",
         icon: Package,
-        description: "Keep track of every item across all branches. Set reorder points and get automated low-stock alerts.",
+        description: "See how many of each item you have in every branch. Set a reorder level and VentraPOS warns you when stock falls below it.",
         image: "/landing/ventra.jpg",
     },
     {
         id: "staff",
-        label: "Staff Monitoring",
+        label: "Staff",
         icon: Users,
-        description: "Assign roles and track individual performance. Secure logins ensure every transaction is auditable.",
+        description: "Give each worker a role and their own login. Every sale shows who made it.",
         image: "/landing/ventra.jpg",
     },
     {
         id: "reports",
-        label: "Business Reports",
+        label: "Reports",
         icon: BarChart3,
-        description: "Turn sales data into growth strategies. Export daily reports on revenue, expenses, and net profit.",
+        description: "Daily reports on sales, expenses and profit that you can download and share with your accountant.",
         image: "/landing/ventra.jpg",
     },
 ];
@@ -65,11 +65,11 @@ export function LandingWalkthrough() {
                         How it works
                     </div>
                     <h2 className="max-w-2xl font-[family-name:var(--font-display)] text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-                        Learn How to Use Our App
+                        How VentraPOS works
                     </h2>
                     <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-                        Get started quickly and easily. Follow simple steps to
-                        integrate Ventra with your business and start selling today.
+                        Add your products, invite your staff and make your first sale
+                        the same day.
                     </p>
                 </motion.div>
 

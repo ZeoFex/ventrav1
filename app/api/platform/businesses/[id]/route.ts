@@ -59,7 +59,7 @@ function invalidBusinessIdResponse() {
     return NextResponse.json(
         {
             error:
-                'Invalid business id: use a real UUID from GET /api/platform/businesses (OpenAPI "{id}" is a placeholder—set the id variable in Scalar).',
+                'Invalid business id: use a real UUID from GET /api/platform/businesses (OpenAPI "{id}" is a placeholder; set the id variable in Scalar).',
         },
         { status: 400 }
     );

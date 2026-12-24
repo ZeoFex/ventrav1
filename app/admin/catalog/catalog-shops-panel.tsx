@@ -947,7 +947,7 @@ export function CatalogShopsPanel({
                                                 />
                                             </td>
                                             <td className="max-w-[16rem] truncate px-3 py-3 text-muted-foreground" title={location}>
-                                                {location || "—"}
+                                                {location || "None"}
                                             </td>
                                             <td className="px-3 py-3 text-right tabular-nums">{shop.productCount}</td>
                                             <td className="px-3 py-3 text-right tabular-nums">{shop.branchCount}</td>

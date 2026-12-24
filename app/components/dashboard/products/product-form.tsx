@@ -624,7 +624,7 @@ export function ProductForm({
                   value={costPrice}
                   onChange={setCostPrice}
                   className="w-full p-3 pl-8 rounded-2xl border border-border bg-transparent text-[15px] outline-none focus:ring-4 focus:ring-[#003527]/5 focus:border-[#006c49]/40 transition-all dark:border-white/10"
-                  placeholder="Optional — for COGS"
+                  placeholder="Optional. What you paid for it"
                 />
               </div>
               <p className="ml-1 text-[11px] text-muted-foreground">
@@ -713,7 +713,7 @@ export function ProductForm({
                 />
               )}
               <p className="ml-1 text-[12px] text-muted-foreground">
-                Ideal for cold stores, bakeries and markets — sell by weight, volume or pack.
+                For cold stores, bakeries and market goods. Sell by weight, volume or pack.
               </p>
             </div>
             <div className="space-y-2">
@@ -803,7 +803,7 @@ export function ProductForm({
                 </button>
               </div>
               <p className="ml-1 text-[12px] text-muted-foreground">
-                Scanned retail barcode — stored separately from your internal SKU.
+                The barcode printed on the item. It is kept apart from your own product code.
               </p>
             </div>
           </div>

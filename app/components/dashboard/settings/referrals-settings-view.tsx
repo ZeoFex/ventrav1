@@ -164,11 +164,11 @@ export function ReferralsSettingsView() {
                         <span className="text-xs font-semibold uppercase tracking-wide">Next payment</span>
                     </div>
                     <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tabular-nums">
-                        {reservedPercent > 0 ? `${reservedPercent.toFixed(0)}%` : "—"}
+                        {reservedPercent > 0 ? `${reservedPercent.toFixed(0)}%` : "None"}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                         {reservedPercent > 0
-                            ? "Reserved — pay via Billing to apply"
+                            ? "Saved for your next payment in Billing"
                             : "Claim below to apply on your next charge"}
                     </p>
                 </div>
@@ -177,11 +177,11 @@ export function ReferralsSettingsView() {
             <div className="rounded-2xl border border-border bg-surface-elevated p-6">
                 <h3 className="font-semibold text-foreground">Your referral link</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                    Your code is created automatically. Copy the link or code to share — new businesses who sign up with it count toward your rewards after their first paid subscription.
+                    Your code is created automatically. Copy the link or code and share it. New businesses who sign up with it count toward your rewards after their first paid subscription.
                 </p>
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 font-mono text-sm break-all">
-                        {summary?.shareUrl ?? "—"}
+                        {summary?.shareUrl ?? "None"}
                     </div>
                     <button
                         type="button"
@@ -194,7 +194,7 @@ export function ReferralsSettingsView() {
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                     <span className="text-xs text-muted-foreground">Code:</span>
                     <code className="rounded-lg bg-muted px-2 py-1 text-sm font-semibold">
-                        {summary?.referralCode ?? "—"}
+                        {summary?.referralCode ?? "None"}
                     </code>
                     <button
                         type="button"
@@ -224,7 +224,7 @@ export function ReferralsSettingsView() {
                         {claimLoading ? (
                             <Loader2 className="size-4 animate-spin" />
                         ) : summary.reservedBps > 0 ? (
-                            "Discount ready — pay in Billing"
+                            "Discount ready. Use it in Billing"
                         ) : (
                             "Claim for next payment"
                         )}
@@ -262,7 +262,7 @@ export function ReferralsSettingsView() {
                                               dateStyle: "medium",
                                               timeStyle: "short",
                                           })
-                                        : "—"}
+                                        : "Not yet"}
                                 </p>
                             </li>
                         ))}
