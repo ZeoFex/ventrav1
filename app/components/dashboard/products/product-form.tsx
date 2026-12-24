@@ -46,6 +46,8 @@ export type ProductFormInitialValues = {
   imageSrc: string | null;
   /** Unit of measure; omit to default to "piece". */
   unit?: string;
+  /** Optional expiry day, "YYYY-MM-DD"; blank means none. */
+  expiryDate?: string | null;
   variations: any[];
 };
 
@@ -114,6 +116,7 @@ export function ProductForm({
     initial.stock === 0 ? "" : initial.stock,
   );
   const [reorderAt, setReorderAt] = useState<number | "">(initial.reorderAt);
+  const [expiryDate, setExpiryDate] = useState<string>(initial.expiryDate ?? "");
   const [categoryId, setCategoryId] = useState(
     initial.categoryId === "all" ? "" : initial.categoryId,
   );
@@ -433,6 +436,7 @@ export function ProductForm({
       stock: stockNum,
       reorderAt: Number(reorderAt) || 0,
       unit: cleanUnit,
+      expiryDate: expiryDate || null,
       categoryId: categoryId || null,
       tagIds,
       status,
@@ -710,6 +714,33 @@ export function ProductForm({
               )}
               <p className="ml-1 text-[12px] text-muted-foreground">
                 Ideal for cold stores, bakeries and markets — sell by weight, volume or pack.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="product-expiry-date" className="text-sm font-semibold ml-1">
+                Expiry date <span className="font-normal text-muted-foreground">(optional)</span>
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="product-expiry-date"
+                  type="date"
+                  value={expiryDate}
+                  onChange={(e) => setExpiryDate(e.target.value)}
+                  className="w-full p-3 rounded-2xl border border-border bg-transparent text-[15px] outline-none focus:ring-4 focus:ring-[#003527]/5 focus:border-[#006c49]/40 transition-all dark:border-white/10 dark:[color-scheme:dark]"
+                />
+                {expiryDate ? (
+                  <button
+                    type="button"
+                    onClick={() => setExpiryDate("")}
+                    aria-label="Clear expiry date"
+                    className="shrink-0 rounded-2xl border border-border px-3 text-muted-foreground hover:text-foreground dark:border-white/10"
+                  >
+                    <X className="size-4" />
+                  </button>
+                ) : null}
+              </div>
+              <p className="ml-1 text-[12px] text-muted-foreground">
+                Leave blank if it doesn&apos;t expire. It shows on Expiring stock when the date gets close.
               </p>
             </div>
           </div>

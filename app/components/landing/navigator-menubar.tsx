@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { ArrowRight, Check, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { NAVIGATOR_SHORTCUT, openNavigator } from "@/app/components/navigator/navigator-events";
 import { BrandMark } from "@/app/components/brand-mark";
 import {
   NAVIGATOR_GROUPS,
@@ -30,7 +31,8 @@ type Item =
       run: () => void;
     };
 
-type Menu = { id: string; label: string; items: Item[] };
+/** A menu either drops down `items`, or (with `action`) runs straight away when clicked. */
+type Menu = { id: string; label: string; items: Item[]; action?: () => void; title?: string };
 
 type DialogId = "about" | "quickstart" | "shortcuts" | "find" | null;
 
@@ -138,12 +140,19 @@ export function NavigatorMenubar({ isAuthenticated }: { isAuthenticated: boolean
         id: "window",
         label: "Window",
         items: [
-          { kind: "item", label: "New Navigator window", run: () => openWindow("/", "public") },
+          { kind: "item", label: "New Navigator window", run: () => openWindow("/navigator", "public") },
           { kind: "item", label: "Point of Sale in its own window", hint: "for the till", run: () => openWindow("/dashboard/pos/sale", "account", "popup,width=1280,height=820") },
           { kind: "item", label: "Dashboard in a new window", run: () => openWindow("/dashboard", "account") },
           { kind: "sep" },
           { kind: "item", label: "Online Shop in a new tab", run: () => openWindow("/shop", "public") },
         ],
+      },
+      {
+        id: "navigator",
+        label: "Navigator",
+        title: `Open the Navigator from anywhere (${NAVIGATOR_SHORTCUT})`,
+        items: [],
+        action: openNavigator,
       },
       {
         id: "help",
@@ -262,11 +271,18 @@ export function NavigatorMenubar({ isAuthenticated }: { isAuthenticated: boolean
                 }}
                 type="button"
                 role="menuitem"
-                aria-haspopup="menu"
-                aria-expanded={isOpen}
-                onClick={() => (isOpen ? close() : openMenu(m.id))}
+                aria-expanded={m.action ? undefined : isOpen}
+                aria-haspopup={m.action ? "dialog" : "menu"}
+                title={m.title}
+                onClick={() => {
+                  if (m.action) {
+                    close();
+                    m.action();
+                  } else if (isOpen) close();
+                  else openMenu(m.id);
+                }}
                 onMouseEnter={() => {
-                  if (open && open !== m.id) openMenu(m.id);
+                  if (open && open !== m.id && !m.action) openMenu(m.id);
                 }}
                 className={cn(
                   "rounded-md px-2.5 py-1 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95d3ba]",
@@ -278,7 +294,7 @@ export function NavigatorMenubar({ isAuthenticated }: { isAuthenticated: boolean
               >
                 {m.label}
               </button>
-              {isOpen ? (
+              {isOpen && !m.action ? (
                 <div
                   role="menu"
                   aria-label={m.label}

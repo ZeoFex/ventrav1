@@ -42,6 +42,8 @@ export interface Product {
   status: "active" | "archived" | "out_of_stock" | string;
   /** Unit of measure (e.g. "piece", "kg", "g"). Defaults to "piece". */
   unit?: string | null;
+  /** Optional expiry day, "YYYY-MM-DD". */
+  expiryDate?: string | null;
   variations?: any[] | null;
   _offline?: boolean;
 }

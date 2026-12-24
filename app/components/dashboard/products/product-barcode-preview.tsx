@@ -44,11 +44,13 @@ export function BarcodeItem({
     <div className={`text-black ${className ?? ""}`}>
       {imageSrc ? (
         <div className="mb-2 flex justify-center">
-          <CatalogProductImage
-            src={imageSrc}
-            alt={name || "Product"}
-            className="h-12 w-12 rounded-lg object-cover"
-          />
+          <span className="relative block size-12 shrink-0 overflow-hidden rounded-lg">
+            <CatalogProductImage
+              src={imageSrc}
+              alt={name || "Product"}
+              className="size-full object-cover"
+            />
+          </span>
         </div>
       ) : null}
       {name ? (

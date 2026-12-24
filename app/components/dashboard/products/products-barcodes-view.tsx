@@ -156,11 +156,13 @@ function BarcodeListRow({
   return (
     <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-4">
-        <CatalogProductImage
-          src={row.imageSrc}
-          alt={row.labelName}
-          className="size-14 shrink-0 rounded-xl object-cover bg-white"
-        />
+        <span className="relative block size-14 shrink-0 overflow-hidden rounded-xl bg-white">
+          <CatalogProductImage
+            src={row.imageSrc}
+            alt={row.labelName}
+            className="size-full object-cover"
+          />
+        </span>
         <div className="min-w-0">
           <p className="font-semibold truncate">{row.labelName}</p>
           <p className="text-[13px] text-muted-foreground line-clamp-2">
@@ -607,11 +609,13 @@ export function ProductsBarcodesView() {
                                 className="flex w-full items-start gap-3 px-3 py-2.5 text-left transition-colors hover:bg-muted/60 dark:hover:bg-white/5"
                               >
                                 {suggestion.imageSrc ? (
-                                  <CatalogProductImage
-                                    src={suggestion.imageSrc}
-                                    alt=""
-                                    className="size-10 shrink-0 rounded-lg object-cover bg-white"
-                                  />
+                                  <span className="relative block size-10 shrink-0 overflow-hidden rounded-lg bg-white">
+                                    <CatalogProductImage
+                                      src={suggestion.imageSrc}
+                                      alt=""
+                                      className="size-full object-cover"
+                                    />
+                                  </span>
                                 ) : (
                                   <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-[11px] font-semibold uppercase text-muted-foreground">
                                     {suggestion.productName.charAt(0)}
@@ -673,11 +677,13 @@ export function ProductsBarcodesView() {
                   className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 transition-colors hover:border-[#006c49]/40 hover:bg-muted/30 dark:border-white/10"
                 >
                   {imagePreview ? (
-                    <CatalogProductImage
-                      src={imagePreview}
-                      alt="Label preview"
-                      className="h-24 w-24 rounded-xl object-cover bg-white"
-                    />
+                    <span className="relative block size-24 shrink-0 overflow-hidden rounded-xl bg-white">
+                      <CatalogProductImage
+                        src={imagePreview}
+                        alt="Label preview"
+                        className="size-full object-cover"
+                      />
+                    </span>
                   ) : (
                     <ImageIcon className="size-10 text-muted-foreground" />
                   )}
@@ -687,8 +693,10 @@ export function ProductsBarcodesView() {
                 </button>
                 <p className="ml-1 flex items-start gap-1.5 text-[12px] text-muted-foreground">
                   <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                  Use a photo with a <strong className="font-medium text-foreground">white background</strong> so
-                  the product shows clearly on printed labels and in your catalog later.
+                  <span>
+                    Use a photo with a <strong className="font-medium text-foreground">white background</strong> so
+                    the product shows clearly on printed labels and in your catalog later.
+                  </span>
                 </p>
               </div>
 
@@ -909,11 +917,13 @@ export function ProductsBarcodesView() {
                       className="w-[200px] shrink-0 snap-start rounded-2xl border border-border bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#111]"
                     >
                       <div className="mb-3 flex items-center gap-2">
-                        <CatalogProductImage
-                          src={row.imageSrc}
-                          alt={row.labelName}
-                          className="size-10 rounded-lg object-cover bg-white"
-                        />
+                        <span className="relative block size-10 shrink-0 overflow-hidden rounded-lg bg-white">
+                          <CatalogProductImage
+                            src={row.imageSrc}
+                            alt={row.labelName}
+                            className="size-full object-cover"
+                          />
+                        </span>
                         <div className="min-w-0">
                           <p className="truncate text-[13px] font-semibold">{row.labelName}</p>
                           <p className="truncate text-[11px] text-muted-foreground">

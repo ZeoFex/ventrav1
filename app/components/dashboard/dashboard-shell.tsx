@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { DashboardHeader } from "./header/dashboard-header";
+import { NavigatorOverlayHost } from "@/app/components/navigator/navigator-overlay";
 import {
   DashboardSidebar,
   DashboardSidebarMobileDrawer,
@@ -108,6 +109,7 @@ function DashboardShellFrame({
         </div>
       </div>
       <GlobalCartIndicator />
+      <NavigatorOverlayHost isAuthenticated />
       <CopilotPanel />
       <DashboardProductTour />
     </div>

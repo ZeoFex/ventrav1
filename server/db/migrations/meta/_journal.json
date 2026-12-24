@@ -248,6 +248,13 @@
       "breakpoints": true
     },
     {
+      "idx": 34,
+      "version": "7",
+      "when": 1781600000000,
+      "tag": "0035_product_expiry_date",
+      "breakpoints": true
+    },
+    {
       "idx": 35,
       "version": "7",
       "when": 1781700000000,

@@ -15,6 +15,7 @@ import {
 import { NAVIGATOR_PICTOGRAMS } from "./navigator-pictograms";
 import { NavigatorMenubar } from "./navigator-menubar";
 import { DownloadAppButton } from "./download-app-button";
+import { NavigatorOverlayHost } from "@/app/components/navigator/navigator-overlay";
 import {
   FeaturesIcon,
   HomepageIcon,
@@ -164,13 +165,13 @@ function Operations({ isAuthenticated }: { isAuthenticated: boolean }) {
   );
 }
 
-function TopBar({ isAuthenticated }: { isAuthenticated: boolean }) {
+export function TopBar({ isAuthenticated }: { isAuthenticated: boolean }) {
   const iconLink =
     "inline-flex size-9 items-center justify-center rounded-full transition-colors hover:bg-[#006c49]/10 dark:hover:bg-white/[0.08]";
   return (
     <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#e5e5e5] bg-white px-4 dark:border-white/[0.08] dark:bg-[#111]">
       <div className="flex items-center gap-4">
-        <Link href="/" className="inline-flex items-center gap-2" aria-label="VentraPOS Navigator">
+        <Link href="/" className="inline-flex items-center gap-2" aria-label="VentraPOS start page">
           <BrandMark size={26} />
           <span className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-tight">
             VentraPOS
@@ -328,7 +329,7 @@ function ShopBanner() {
 }
 
 /** Phones and small tablets: same groups, stacked, scrolling allowed. */
-function CompactNavigator({ isAuthenticated }: { isAuthenticated: boolean }) {
+export function CompactNavigator({ isAuthenticated }: { isAuthenticated: boolean }) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-3 lg:hidden">
       <div className="mb-3 grid grid-cols-2 gap-2">
@@ -439,6 +440,7 @@ export function ModuleGateway({ isAuthenticated }: { isAuthenticated: boolean })
   return (
     <main className="flex h-dvh flex-col overflow-hidden bg-[#f5f5f5] text-foreground dark:bg-[#0a0a0a]">
       <TopBar isAuthenticated={isAuthenticated} />
+      <NavigatorOverlayHost isAuthenticated={isAuthenticated} />
 
       <CompactNavigator isAuthenticated={isAuthenticated} />
 
