@@ -2,7 +2,7 @@
 title: Staff, roles, and navigation permissions
 slug: staff-roles-overview
 category: staff
-excerpt: Who sees which screens: cashiers on the till, managers on settings and money.
+excerpt: "Who sees which screens: cashiers on the till, managers on settings and money."
 order: 10
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: Making a sale: the basics for cashiers
+title: "Making a sale: the basics for cashiers"
 slug: new-sale-quick-start
 category: pos
 excerpt: Add items to the cart, fix quantities, take payment, and hand over a receipt.

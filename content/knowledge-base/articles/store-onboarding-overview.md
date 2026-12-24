@@ -2,7 +2,7 @@
 title: Finish store setup before opening the register
 slug: store-onboarding-overview
 category: getting-started
-excerpt: Work through the first-time checklist: shop, products, payments, and staff.
+excerpt: "Work through the first-time checklist: shop, products, payments, and staff."
 order: 20
 ---
 

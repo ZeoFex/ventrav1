@@ -1,5 +1,5 @@
 ---
-title: Finance: sales, downloads and scheduled reports
+title: "Finance: sales, downloads and scheduled reports"
 slug: finance-reports-overview
 category: reports
 excerpt: See sales, record expenses, and use exports or scheduled summaries for your books.

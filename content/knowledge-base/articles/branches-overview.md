@@ -2,7 +2,7 @@
 title: Branches across one business
 slug: branches-overview
 category: branches
-excerpt: Adding more shops under one VentraPOS business: stock, prices and what to watch for.
+excerpt: "Adding more shops under one VentraPOS business: stock, prices and what to watch for."
 order: 10
 ---
 

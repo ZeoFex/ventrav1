@@ -2,7 +2,7 @@
 title: Products, variations, pricing, and low-stock vigilance
 slug: products-stock-and-catalog
 category: inventory
-excerpt: Build a product list you can trust: codes, stock counts, sizes/colours, and low-stock signals.
+excerpt: "Build a product list you can trust: codes, stock counts, sizes/colours, and low-stock signals."
 order: 40
 ---
 
