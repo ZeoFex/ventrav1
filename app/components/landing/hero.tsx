@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
+import { LayoutGrid } from "lucide-react";
+import { openNavigator } from "@/app/components/navigator/navigator-events";
 
 /** Swap `public/hero-dashboard.png` — update width/height if dimensions change. */
 const DASHBOARD_IMAGE = "/landing/ventra.jpg";
@@ -53,7 +55,7 @@ export function LandingHero({ isAuthenticated }: { isAuthenticated?: boolean }) 
           transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
           className="max-w-[22ch] text-center font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,3.25rem)] font-semibold leading-[1.12] tracking-tight"
         >
-          Manage your sales and analytics in one place
+          Run your whole shop from one place
         </motion.h1>
         <motion.p
           initial={{ opacity: 0, y: 20 }}
@@ -61,10 +63,10 @@ export function LandingHero({ isAuthenticated }: { isAuthenticated?: boolean }) 
           transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
           className="mt-5 max-w-2xl text-center text-base leading-relaxed text-muted-foreground md:text-lg"
         >
-          Enhance efficiency and run your business with{" "}
-          <span className="font-semibold text-foreground">VentraPOS</span>, the
-          operations dashboard built for retail and growing SMEs. Start now and
-          feel the difference.
+          <span className="font-semibold text-foreground">VentraPOS</span> handles
+          your sales, stock, customers, staff and money, plus your own online shop.
+          It works on your computer, tablet or phone, and keeps selling when the
+          internet goes off.
         </motion.p>
 
         {/* CTAs */}
@@ -95,6 +97,14 @@ export function LandingHero({ isAuthenticated }: { isAuthenticated?: boolean }) 
           >
             Download Desktop App
           </Link>
+          <button
+            type="button"
+            onClick={openNavigator}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#006c49]/30 px-6 text-[15px] font-medium text-[#006c49] transition-colors hover:bg-[#006c49]/[0.06] dark:border-[#6ffbbe]/30 dark:text-[#6ffbbe] dark:hover:bg-white/[0.05]"
+          >
+            <LayoutGrid className="size-4" />
+            See every module
+          </button>
         </motion.div>
 
         {/* Dashboard — single surface (no nested bg = no seam / “border” in dark mode) */}

@@ -11,6 +11,7 @@ import { HeaderSearch } from "./header-search";
 import { HeaderPosCategories, HeaderPosProductSearch } from "./header-pos-product-search";
 import { HeaderUserMenu } from "./header-user-menu";
 import { DownloadAppButton } from "@/app/components/landing/download-app-button";
+import { NavigatorButton } from "@/app/components/navigator/navigator-overlay";
 import { usePosProductSearch } from "../pos/pos-product-search-context";
 
 export function DashboardHeader({
@@ -123,6 +124,7 @@ export function DashboardHeader({
           isOtherPos ? "col-start-3 lg:col-start-2" : "col-start-3 lg:col-start-3"
         }`}
       >
+        <NavigatorButton labelClassName="hidden xl:inline" />
         <div className="hidden lg:block">
           <HeaderSubscriptionProgress />
         </div>

@@ -52,6 +52,7 @@ export function ProductsEditView({ productId }: { productId: string }) {
     status: product.status,
     imageSrc: product.imageSrc || null,
     unit: product.unit ?? undefined,
+    expiryDate: product.expiryDate ?? null,
     variations: product.variations || [],
   };
 

@@ -7,6 +7,7 @@ import {
     integer,
     boolean,
     timestamp,
+    date,
     index,
     primaryKey,
     pgEnum,
@@ -138,6 +139,8 @@ export const products = pgTable(
          * other business sell by weight/volume as well as by count.
          */
         unit: varchar("unit", { length: 20 }).default("piece").notNull(),
+        /** Optional best-before / expiry day set on the product itself (Add product). */
+        expiryDate: date("expiry_date"),
 
         status: productStatusEnum("status").default("active").notNull(),
 

@@ -17,6 +17,7 @@ type ExpiringLine = {
   quantityTotal: number;
   batchNo: string | null;
   orderReference: string;
+  source?: "supply" | "product";
   daysUntilExpiry: number;
 };
 
@@ -197,7 +198,9 @@ export function ExpiringInventoryView() {
                             Expires {formatExpiryDate(line.expiryDate)}
                           </p>
                           <p className="text-[12px] text-muted-foreground">
-                            {line.quantityTotal} units
+                            {line.source === "product"
+                              ? `${line.quantityTotal} in stock · date set on the product`
+                              : `${line.quantityTotal} units`}
                             {line.batchNo ? ` · Batch ${line.batchNo}` : ""}
                             {line.orderReference ? ` · Order ${line.orderReference}` : ""}
                           </p>
