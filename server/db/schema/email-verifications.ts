@@ -24,6 +24,8 @@ export const emailVerifications = pgTable(
         codeHash: varchar("code_hash", { length: 128 }).notNull(),
         /** SHA-256 hash of one-click verification link token (optional). */
         linkTokenHash: varchar("link_token_hash", { length: 128 }),
+        /** "sms" when the code was sent by text to the saved phone number; typing it then also confirms the phone. */
+        sentVia: varchar("sent_via", { length: 10 }).default("email").notNull(),
         attempts: integer("attempts").default(0).notNull(),
         isUsed: boolean("is_used").default(false).notNull(),
         createdAt: timestamp("created_at", { withTimezone: true })

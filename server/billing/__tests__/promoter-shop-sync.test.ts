@@ -9,6 +9,7 @@ const row = {
     products: 120,
     sales: 160,
     emailConfirmed: true,
+    phoneConfirmed: true,
 };
 
 describe("promoter shop report", () => {
@@ -24,7 +25,7 @@ describe("promoter shop report", () => {
             shopName: "Labone Coffee",
             referralCode: "ZF-AMA-7Q2",
             registeredAt: "2026-12-01T09:00:00.000Z",
-            phoneConfirmed: false,
+            phoneConfirmed: true,
             emailConfirmed: true,
             products: 120,
             sales: 160,

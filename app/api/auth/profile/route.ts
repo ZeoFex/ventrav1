@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema/users";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { requireUserAuth } from "@/server/auth/api-request-auth";
 import { phoneNormalizedKey } from "@/server/auth/phone-utils";
 
@@ -71,6 +71,10 @@ export async function PATCH(req: NextRequest) {
               phoneNormalized: parsed.data.phone?.trim()
                 ? phoneNormalizedKey(parsed.data.phone)
                 : null,
+              // A new number has to be confirmed again.
+              phoneVerifiedAt: sql`case when ${users.phoneNormalized} is not distinct from ${
+                parsed.data.phone?.trim() ? phoneNormalizedKey(parsed.data.phone) : null
+              } then ${users.phoneVerifiedAt} else null end`,
             }),
         city: parsed.data.city,
         updatedAt: new Date(),

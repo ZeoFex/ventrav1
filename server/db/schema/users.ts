@@ -33,6 +33,8 @@ export const users = pgTable(
         lastName: varchar("last_name", { length: 100 }),
         phone: varchar("phone", { length: 30 }),
         phoneNormalized: varchar("phone_normalized", { length: 20 }),
+        /** When the owner proved this phone number with an SMS code (sign-up or dashboard). Cleared when the number changes. */
+        phoneVerifiedAt: timestamp("phone_verified_at", { withTimezone: true }),
         emailVerified: boolean("email_verified").default(false).notNull(),
         status: userStatusEnum("status")
             .default("pending_verification")

@@ -19,7 +19,7 @@ export type PromoterShopReport = {
     shopName: string;
     referralCode: string;
     registeredAt: string;
-    /** VentraPOS does not confirm phone numbers at sign-up yet, so this is false for now. */
+    /** The shop's account proved its phone with an SMS code (at sign-up or from the dashboard). */
     phoneConfirmed: boolean;
     /** Whether the shop's account email was confirmed with the sign-up code. */
     emailConfirmed: boolean;
@@ -57,6 +57,7 @@ type ShopRow = {
     products: number;
     sales: number;
     emailConfirmed: boolean;
+    phoneConfirmed: boolean;
 };
 
 export function toPromoterShopReport(r: ShopRow): PromoterShopReport | null {
@@ -67,7 +68,7 @@ export function toPromoterShopReport(r: ShopRow): PromoterShopReport | null {
         shopName: r.name,
         referralCode: code,
         registeredAt: r.createdAt.toISOString(),
-        phoneConfirmed: false,
+        phoneConfirmed: Boolean(r.phoneConfirmed),
         emailConfirmed: Boolean(r.emailConfirmed),
         products: Number(r.products) || 0,
         sales: Number(r.sales) || 0,
@@ -88,6 +89,7 @@ export async function loadPromoterShops(now = new Date()): Promise<PromoterShopR
                 and s.status in ('completed', 'partially_refunded')
                 and s.created_at < "businesses"."created_at" + interval '${sql.raw(String(FIRST_MONTH_DAYS))} days')`,
             emailConfirmed: sql<boolean>`coalesce((select bool_or(u.email_verified) from users u where u.business_id = "businesses"."id"), false)`,
+            phoneConfirmed: sql<boolean>`coalesce((select bool_or(u.phone_verified_at is not null) from users u where u.business_id = "businesses"."id"), false)`,
         })
         // Subqueries name the outer table in full: drizzle prints bare column names in a one-table select.
         .from(businesses)
