@@ -3,6 +3,7 @@
  * Targets "Instant Load" by hitting Redis first for business-scoped product lists.
  */
 import { eq, and, sql, inArray } from "drizzle-orm";
+import { normalizeExpiryDate } from "@/app/lib/expiry-date";
 import { db } from "../db";
 import { products, productTags, tags, categories, subcategories, productVariations } from "../db/schema/products";
 import { redis } from "../lib/redis";
@@ -61,6 +62,8 @@ export interface ProductInput {
     reorderAt: number;
     /** Unit of measure (e.g. "piece", "kg", "g", "lb", "ml"). */
     unit?: string;
+    /** Optional expiry day, "YYYY-MM-DD". */
+    expiryDate?: string | null;
     status?: "active" | "archived" | "out_of_stock";
     tagIds?: string[];
     variations?: ProductVariationInput[];
@@ -132,6 +135,7 @@ export async function getProducts(businessId: string, branchId?: string | null) 
             stock: products.stock,
             stockReserved: products.stockReserved,
             unit: products.unit,
+            expiryDate: products.expiryDate,
             status: products.status,
             description: products.description,
             imageSrc: products.imageSrc,
@@ -242,6 +246,7 @@ export async function saveProduct(input: ProductInput) {
                 stock: toStockQty(input.stock),
                 reorderAt: input.reorderAt,
                 unit: input.unit || "piece",
+                expiryDate: normalizeExpiryDate(input.expiryDate),
                 status: input.status || "active",
             })
             .returning({ id: products.id });

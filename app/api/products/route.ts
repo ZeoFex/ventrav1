@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { normalizeExpiryDate } from "@/app/lib/expiry-date";
 import { requireUserAuth, requireUserAuthFromContext } from "@/server/auth/api-request-auth";
 import { getActiveBranchIdFromContext } from "@/server/auth/get-branch-id";
 import { getProducts, saveProduct } from "@/server/products/product-service";
@@ -182,6 +183,7 @@ export async function PUT(req: Request) {
                     stock: data.stock,
                     reorderAt: data.reorderAt,
                     unit: data.unit || "piece",
+                    ...("expiryDate" in data ? { expiryDate: normalizeExpiryDate(data.expiryDate) } : {}),
                     status: data.status,
                     updatedAt: new Date(),
                 })

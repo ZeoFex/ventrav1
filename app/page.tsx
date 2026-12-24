@@ -1,17 +1,14 @@
-import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { ModuleGateway } from "./components/landing/module-gateway";
+import { HomeLanding } from "./components/landing/home-landing";
 import { verifyAccessToken } from "@/server/auth/token-service";
 
-export const metadata: Metadata = {
-  title: "Modules",
-  description:
-    "Choose a VentraPOS module. Shop tools ask you to sign in. Prices open the packages, and features open what each plan includes.",
-};
-
-export default async function GatewayPage() {
-  const cookieStore = await cookies();
-  const token = (await cookieStore).get("__ventra_at")?.value;
+/**
+ * "/" is the homepage for signed-out web visitors. Signed-in users and the
+ * desktop app (its window opens here) get the Navigator, so shops start working at once.
+ */
+export default async function StartPage() {
+  const token = (await cookies()).get("__ventra_at")?.value;
 
   let isAuthenticated = false;
   if (token) {
@@ -23,5 +20,10 @@ export default async function GatewayPage() {
     }
   }
 
-  return <ModuleGateway isAuthenticated={isAuthenticated} />;
+  const inDesktopApp = /\bElectron\//.test((await headers()).get("user-agent") ?? "");
+
+  if (isAuthenticated || inDesktopApp) {
+    return <ModuleGateway isAuthenticated={isAuthenticated} />;
+  }
+  return <HomeLanding isAuthenticated={false} />;
 }

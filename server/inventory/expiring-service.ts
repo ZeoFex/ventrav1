@@ -1,6 +1,7 @@
 import { db } from "@/server/db";
 import { supplyOrders, supplyOrderLines } from "@/server/db/schema/suppliers";
-import { and, eq, isNotNull, lte, sql } from "drizzle-orm";
+import { products } from "@/server/db/schema/products";
+import { and, eq, isNotNull, lte, ne, sql } from "drizzle-orm";
 
 export type ExpiringLine = {
     lineId: string;
@@ -11,6 +12,8 @@ export type ExpiringLine = {
     batchNo: string | null;
     orderReference: string;
     daysUntilExpiry: number;
+    /** "supply": a supplier delivery line; "product": the date typed on the product itself. */
+    source: "supply" | "product";
 };
 
 export async function getExpiringInventory(
@@ -47,14 +50,51 @@ export async function getExpiringInventory(
         .where(and(...filters))
         .orderBy(supplyOrderLines.expiryDate);
 
-    return rows.map((r) => ({
-        lineId: r.lineId,
-        productId: r.productId,
-        productName: r.productName,
-        expiryDate: r.expiryDate!,
-        quantityTotal: r.quantityTotal,
-        batchNo: r.batchNo,
-        orderReference: r.orderReference,
-        daysUntilExpiry: r.daysUntilExpiry,
-    }));
+    const productFilters = [
+        eq(products.businessId, businessId),
+        isNotNull(products.expiryDate),
+        lte(products.expiryDate, cutoff),
+        ne(products.status, "archived"),
+    ];
+    if (branchId && branchId !== "all") {
+        productFilters.push(eq(products.branchId, branchId));
+    }
+
+    const productRows = await db
+        .select({
+            productId: products.id,
+            productName: products.name,
+            expiryDate: products.expiryDate,
+            stock: products.stock,
+            daysUntilExpiry: sql<number>`(${products.expiryDate} - CURRENT_DATE)::int`,
+        })
+        .from(products)
+        .where(and(...productFilters));
+
+    const lines: ExpiringLine[] = [
+        ...rows.map((r) => ({
+            lineId: r.lineId,
+            productId: r.productId,
+            productName: r.productName,
+            expiryDate: r.expiryDate!,
+            quantityTotal: r.quantityTotal,
+            batchNo: r.batchNo,
+            orderReference: r.orderReference,
+            daysUntilExpiry: r.daysUntilExpiry,
+            source: "supply" as const,
+        })),
+        ...productRows.map((r) => ({
+            lineId: `product-${r.productId}`,
+            productId: r.productId,
+            productName: r.productName,
+            expiryDate: r.expiryDate!,
+            quantityTotal: r.stock,
+            batchNo: null,
+            orderReference: "",
+            daysUntilExpiry: r.daysUntilExpiry,
+            source: "product" as const,
+        })),
+    ];
+
+    return lines.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
 }
