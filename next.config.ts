@@ -69,6 +69,14 @@ const withPWA = pwaDefaults.default({
 const nextConfig: NextConfig = {
   // On Vercel, a client still running an older deploy does a full reload instead of mixing versions.
   deploymentId: process.env.VERCEL_DEPLOYMENT_ID,
+  async redirects() {
+    return [
+      { source: "/legal/privacy", destination: "/privacy", permanent: true },
+      { source: "/legal/terms", destination: "/terms", permanent: true },
+      { source: "/legal", destination: "/terms", permanent: false },
+      { source: "/refund-policy", destination: "/refunds", permanent: true },
+    ];
+  },
   async headers() {
     const noStore = [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }];
     return [

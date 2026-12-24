@@ -67,12 +67,11 @@ export function ContactView() {
           </div>
 
           <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight md:text-4xl lg:text-[45px] lg:leading-[1.1]">
-            Let’s Talk About Your Business
+            Talk to us
           </h1>
 
           <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-            Reach out to ZeoFex for services, support, or collaborations.
-            We respond with precision and clarity.
+            Questions about VentraPOS, help with your account, or an idea for working together. Send us a message and someone from our team will get back to you as soon as possible.
           </p>
         </div>
 
@@ -89,7 +88,7 @@ export function ContactView() {
                 Contact Information
               </h3>
               <p className="text-muted-foreground mb-6 text-sm">
-                Available anytime to support your needs.
+                Email, call or visit.
               </p>
 
               <div className="flex flex-col gap-5">
@@ -102,7 +101,7 @@ export function ContactView() {
                   <div>
                     <p className="font-medium">Location</p>
                     <p className="text-sm text-muted-foreground">
-                      Abuakwa-Tanoso, Despite & Kessben Street
+                      Abuakwa-Tanoso, Despite &amp; Kessben Street, Kumasi
                     </p>
                   </div>
                 </div>
@@ -159,7 +158,7 @@ export function ContactView() {
                   <div>
                     <p className="font-medium">Working Hours</p>
                     <p className="text-sm text-muted-foreground">
-                      Monday – Saturday: 24/7
+                      Monday to Saturday
                     </p>
                   </div>
                 </div>

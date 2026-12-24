@@ -357,14 +357,14 @@ export function SignupAccountForm({
             <span>
               I agree to the{" "}
               <Link
-                href="/legal/terms"
+                href="/terms"
                 className="font-medium text-[#006c49] underline-offset-2 hover:underline dark:text-[#6ffbbe]"
               >
                 Terms of Service
               </Link>{" "}
               and{" "}
               <Link
-                href="/legal/privacy"
+                href="/privacy"
                 className="font-medium text-[#006c49] underline-offset-2 hover:underline dark:text-[#6ffbbe]"
               >
                 Privacy Policy
