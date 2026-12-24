@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/dashboard/", "/api/", "/onboarding/"],
       },
     ],
-    sitemap: "https://ventrapos.vercel.app/sitemap.xml",
+    sitemap: "https://www.ventrapos.com/sitemap.xml",
   };
 }

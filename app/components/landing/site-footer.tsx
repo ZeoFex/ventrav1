@@ -2,11 +2,7 @@
 import { SUPPORT_EMAIL } from "@/app/lib/contact-emails";
 
 import Link from "next/link";
-import { Facebook, Instagram, Linkedin, Twitter } from "lucide-react";
-import React, { useState } from "react";
 import { motion } from "motion/react";
-import { ResponsiveModal } from "@/components/ui/responsive-modal";
-import { PrivacyPolicyContent, TermsOfServiceContent } from "./legal-content";
 import { BrandLockup } from "../brand-mark";
 
 const footerLinks = {
@@ -32,6 +28,8 @@ const footerLinks = {
     legal: [
         { name: "Privacy Policy", href: "/privacy" },
         { name: "Terms of Service", href: "/terms" },
+        { name: "Billing and Refunds", href: "/refunds" },
+        { name: "Cookies", href: "/cookies" },
         { name: "Help Center", href: "/help" },
     ],
 };
@@ -59,15 +57,6 @@ const itemVariants: any = {
 };
 
 export function SiteFooter() {
-    const [legalModalOpen, setLegalModalOpen] = useState(false);
-    const [legalType, setLegalType] = useState<"privacy" | "terms">("privacy");
-
-    const handleLegalClick = (e: React.MouseEvent, type: "privacy" | "terms") => {
-        e.preventDefault();
-        setLegalType(type);
-        setLegalModalOpen(true);
-    };
-
     return (
         <footer className="bg-background pt-20 pb-8 border-t border-border/40">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -88,7 +77,7 @@ export function SiteFooter() {
                             wordClassName="text-2xl font-extrabold"
                         />
                         <p className="mb-8 max-w-xs text-sm leading-relaxed text-muted-foreground">
-                            The cloud-based POS dashboard app designed to help businesses efficiently manage sales, inventory, customers, and reporting in real-time.
+                            Point of sale, stock, suppliers and reports for shops in Ghana. Works on a phone, a laptop or the till, even when the internet drops.
                         </p>
                         <p className="-mt-4 mb-8 text-sm text-muted-foreground">
                             Support:{" "}
@@ -96,24 +85,6 @@ export function SiteFooter() {
                                 {SUPPORT_EMAIL}
                             </a>
                         </p>
-                        <div className="flex items-center gap-4">
-                            <a href="#" className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest border border-border/40 text-muted-foreground transition-all hover:bg-[#6ffbbe]/10 hover:border-[#006c49]/30 hover:text-[#003527] dark:hover:text-[#6ffbbe]">
-                                <span className="sr-only">Twitter</span>
-                                <Twitter className="h-[18px] w-[18px]" />
-                            </a>
-                            <a href="#" className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest border border-border/40 text-muted-foreground transition-all hover:bg-[#6ffbbe]/10 hover:border-[#006c49]/30 hover:text-[#003527] dark:hover:text-[#6ffbbe]">
-                                <span className="sr-only">Facebook</span>
-                                <Facebook className="h-[18px] w-[18px]" />
-                            </a>
-                            <a href="#" className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest border border-border/40 text-muted-foreground transition-all hover:bg-[#6ffbbe]/10 hover:border-[#006c49]/30 hover:text-[#003527] dark:hover:text-[#6ffbbe]">
-                                <span className="sr-only">Instagram</span>
-                                <Instagram className="h-[18px] w-[18px]" />
-                            </a>
-                            <a href="#" className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-lowest border border-border/40 text-muted-foreground transition-all hover:bg-[#6ffbbe]/10 hover:border-[#006c49]/30 hover:text-[#003527] dark:hover:text-[#6ffbbe]">
-                                <span className="sr-only">LinkedIn</span>
-                                <Linkedin className="h-[18px] w-[18px]" />
-                            </a>
-                        </div>
                     </motion.div>
 
                     {/* Navigation Columns */}
@@ -157,21 +128,13 @@ export function SiteFooter() {
                         <motion.div variants={itemVariants}>
                             <h3 className="mb-6 text-sm font-semibold text-foreground">Legal</h3>
                             <ul className="flex flex-col gap-4">
-                                <li>
-                                    <button onClick={(e) => handleLegalClick(e, "privacy")} className="text-sm font-medium text-left text-muted-foreground transition-colors hover:text-[#006c49] dark:hover:text-[#6ffbbe] cursor-pointer">
-                                        Privacy Policy
-                                    </button>
-                                </li>
-                                <li>
-                                    <button onClick={(e) => handleLegalClick(e, "terms")} className="text-sm font-medium text-left text-muted-foreground transition-colors hover:text-[#006c49] dark:hover:text-[#6ffbbe] cursor-pointer">
-                                        Terms of Service
-                                    </button>
-                                </li>
-                                <li>
-                                    <Link href="/help" className="text-sm font-medium text-muted-foreground transition-colors hover:text-[#006c49] dark:hover:text-[#6ffbbe]">
-                                        Help Center
-                                    </Link>
-                                </li>
+                                {footerLinks.legal.map((link) => (
+                                    <li key={link.name}>
+                                        <Link href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-[#006c49] dark:hover:text-[#6ffbbe]">
+                                            {link.name}
+                                        </Link>
+                                    </li>
+                                ))}
                             </ul>
                         </motion.div>
                     </div>
@@ -202,14 +165,6 @@ export function SiteFooter() {
                 </motion.div>
 
             </div>
-
-            <ResponsiveModal
-                open={legalModalOpen}
-                onOpenChange={setLegalModalOpen}
-                title={legalType === "privacy" ? "Privacy Policy" : "Terms of Service"}
-            >
-                {legalType === "privacy" ? <PrivacyPolicyContent /> : <TermsOfServiceContent />}
-            </ResponsiveModal>
         </footer>
     );
 }
