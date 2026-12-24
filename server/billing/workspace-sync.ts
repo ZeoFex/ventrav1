@@ -31,11 +31,20 @@ export type WorkspacePaymentEvent = {
     vatPesewas: number;
     feePesewas: number;
     paidAt: string;
+    /** Months this payment pays for (pay-ahead plans): commission is spread month by month. */
+    coversMonths: number;
     referralCode?: string;
 };
 
+/** 12 for annual, 6 for semiannual, otherwise 1. Always within 1-36. */
+export function coversMonthsFor(cycle: string | null | undefined): number {
+    if (cycle === "annually") return 12;
+    if (cycle === "semiannual") return 6;
+    return 1;
+}
+
 export function toWorkspaceEvent(
-    p: { reference: string; businessId: string | null; email: string | null; amountPesewas: number; vatPesewas: number; feePesewas: number; paidAt: Date },
+    p: { reference: string; businessId: string | null; email: string | null; amountPesewas: number; vatPesewas: number; feePesewas: number; paidAt: Date; cycle?: string | null },
     biz: { name: string; broughtByCode: string | null } | null,
 ): WorkspacePaymentEvent {
     return {
@@ -48,6 +57,7 @@ export function toWorkspaceEvent(
         vatPesewas: p.vatPesewas,
         feePesewas: p.feePesewas,
         paidAt: p.paidAt.toISOString(),
+        coversMonths: coversMonthsFor(p.cycle),
         ...(biz?.broughtByCode ? { referralCode: biz.broughtByCode } : {}),
     };
 }

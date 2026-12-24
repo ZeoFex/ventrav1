@@ -205,15 +205,18 @@ export async function signup(input: SignupInput): Promise<SignupResult> {
     const { rawToken: linkRawToken, tokenHash: linkTokenHash } =
         generateVerificationLinkToken();
 
+    const signupPhone = input.phone?.trim();
+    const signupViaSms = input.otpChannel === "sms" && !!signupPhone;
+
     await db.insert(emailVerifications).values({
         userId: result.userId,
         codeHash,
         linkTokenHash,
+        sentVia: signupViaSms ? "sms" : "email",
         expiresAt: new Date(Date.now() + OTP_TTL * 1000),
     });
 
-    const signupPhone = input.phone?.trim();
-    if (input.otpChannel === "sms" && signupPhone) {
+    if (signupViaSms && signupPhone) {
         console.log(`[Signup API] OTP SMS queued for ${emailNormalized}`);
         sendOtpSms({ to: normalizeGhanaPhone(signupPhone), code }).catch((err) =>
             console.error("[Signup API] Failed to send SMS OTP:", err),
@@ -472,8 +475,8 @@ export async function verifyEmail(
         throw new AuthError("INVALID_OTP", "Invalid or expired verification code");
     }
 
-    // 5. Mark OTP used + activate user (transaction)
-    await activateVerifiedUser(user.id, user.businessId, emailNormalized, otpRecord.id);
+    // 5. Mark OTP used + activate user (transaction). A code that went by SMS also proves the phone.
+    await activateVerifiedUser(user.id, user.businessId, emailNormalized, otpRecord.id, otpRecord.sentVia === "sms");
 
     console.log(`[Verify API] Successfully verified OTP for ${emailNormalized}`);
 
@@ -579,6 +582,7 @@ async function activateVerifiedUser(
     businessId: string,
     emailNormalized: string,
     verificationId: string,
+    phoneProved = false,
 ): Promise<void> {
     await db.transaction(async (tx) => {
         await tx
@@ -591,6 +595,7 @@ async function activateVerifiedUser(
             .set({
                 emailVerified: true,
                 status: "active",
+                ...(phoneProved ? { phoneVerifiedAt: new Date() } : {}),
                 updatedAt: new Date(),
             })
             .where(eq(users.id, userId));
@@ -704,6 +709,7 @@ export async function resendOtp(
         userId: user.id,
         codeHash,
         linkTokenHash,
+        sentVia: channel === "sms" && user.phone ? "sms" : "email",
         expiresAt: new Date(Date.now() + OTP_TTL * 1000),
     });
 
@@ -1004,7 +1010,8 @@ export type AuthErrorCode =
     | "INVALID_REFERRAL"
     | "WEAK_PASSWORD"
     | "CANNOT_DELETE_SELF"
-    | "LAST_ADMIN";
+    | "LAST_ADMIN"
+    | "NO_PHONE";
 
 export class AuthError extends Error {
     code: AuthErrorCode;

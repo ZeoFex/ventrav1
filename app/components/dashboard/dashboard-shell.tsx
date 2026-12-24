@@ -18,6 +18,7 @@ import { GlobalCartProvider } from "./pos/global-cart-context";
 import { PosProductSearchProvider } from "./pos/pos-product-search-context";
 import { HomeCatalogFilterProvider } from "./home/home-catalog-filter-context";
 import { OfflineBanner } from "./offline-banner";
+import { PhoneConfirmBanner } from "./phone-confirm-banner";
 import { initOfflineSync } from "@/app/lib/offline/offline-sync";
 import { GlobalCartIndicator } from "./pos/global-cart-indicator";
 import { TrialBanner } from "./trial-banner";
@@ -95,6 +96,7 @@ function DashboardShellFrame({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
         <TrialBanner />
         <OfflineBanner />
+        <PhoneConfirmBanner />
         <DashboardHeader userDisplayName={userDisplayName} />
         <div
           className={
