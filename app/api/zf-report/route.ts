@@ -59,20 +59,20 @@ export async function POST(req: NextRequest) {
     if (kind === "REPORT") {
         const topic = TOPICS[String(b.topic)] ?? TOPICS.other!;
         const note = str(b.note, 2000)?.trim();
-        if (!note || note.length < 5) return NextResponse.json({ error: "Tell us what happened." }, { status: 422 });
+        if (!note || note.length < 10) return NextResponse.json({ error: "Tell us what you were doing and what went wrong." }, { status: 422 });
         let screenshot: { mime: string; base64: string } | undefined;
         const s = b.screenshot as { mime?: unknown; base64?: unknown } | undefined;
         if (s && typeof s.mime === "string" && SHOT_TYPES.includes(s.mime) && typeof s.base64 === "string" && s.base64.length < 1_400_000) screenshot = { mime: s.mime, base64: s.base64 };
         await reportIncident({
             kind: "REPORT",
             title: `${topic.label}: ${note.split("\n")[0]!.slice(0, 120)}`,
-            message: "Report a problem",
+            message: `Topic picked: ${topic.label}`,
             url: str(b.url, 500),
             category: topic.payment ? "PAYMENT" : "GENERAL",
             customerRef,
             customerName,
             userNote: note,
-            data: { topic: String(b.topic ?? "other"), userAgent: req.headers.get("user-agent")?.slice(0, 200) },
+            data: { topic: String(b.topic ?? "other"), signedIn: !!userId, userId, userAgent: req.headers.get("user-agent")?.slice(0, 200) },
             screenshot,
         });
         // "We got your problem report" to the person who sent it (signed-in users only, once per 10 minutes).
