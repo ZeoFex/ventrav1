@@ -31,7 +31,7 @@ export function ReportProblemButton({ isCollapsed = false }: { isCollapsed?: boo
     const [busy, setBusy] = useState(false);
 
     async function submit() {
-        if (note.trim().length < 5) return toast.error("Tell us a little about what happened.");
+        if (note.trim().length < 10) return toast.error("Tell us what you were doing and what went wrong.");
         if (file && file.size > 1_000_000) return toast.error("The screenshot is too big. Please use one under 1 MB.");
         setBusy(true);
         try {
@@ -83,7 +83,7 @@ export function ReportProblemButton({ isCollapsed = false }: { isCollapsed?: boo
                     </label>
                     <label className="block text-sm font-medium">
                         What happened?
-                        <textarea className="mt-1 min-h-28 w-full rounded-md border border-border bg-background px-3 py-2 text-sm" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="For example: after every sale the printer prints an empty page." />
+                        <textarea className="mt-1 min-h-28 w-full rounded-md border border-border bg-background px-3 py-2 text-sm" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What were you doing, and what went wrong? For example: after every sale the printer prints an empty page." />
                     </label>
                     <label className="block text-sm font-medium">
                         Screenshot (optional)

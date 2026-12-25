@@ -17,6 +17,11 @@ const TOPICS: Record<string, { label: string; payment: boolean }> = {
     other: { label: "Something else", payment: false },
 };
 const SHOT_TYPES = ["image/png", "image/jpeg", "image/webp"];
+/** "owner" -> "Owner", "branch_manager" -> "Branch manager". */
+const roleLabel = (role: string) => {
+    const words = role.replace(/[_-]+/g, " ").trim();
+    return words ? words[0]!.toUpperCase() + words.slice(1) : role;
+};
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : undefined);
 
 /**
@@ -40,11 +45,15 @@ export async function POST(req: NextRequest) {
     let customerRef: string | undefined;
     let customerName: string | undefined;
     let userId: string | undefined;
+    let reporterName: string | undefined;
+    let reporterRole: string | undefined;
     try {
         const token = (await cookies()).get(COOKIE_NAMES.ACCESS)?.value;
         if (token) {
             const p = await verifyAccessToken(token);
             if (typeof p.sub === "string") userId = p.sub;
+            if (typeof p.name === "string") reporterName = p.name;
+            if (typeof p.role === "string") reporterRole = roleLabel(p.role);
             if (p.bid) {
                 customerRef = p.bid;
                 const [row] = await db.select({ name: businesses.name }).from(businesses).where(eq(businesses.id, p.bid)).limit(1);
@@ -59,20 +68,22 @@ export async function POST(req: NextRequest) {
     if (kind === "REPORT") {
         const topic = TOPICS[String(b.topic)] ?? TOPICS.other!;
         const note = str(b.note, 2000)?.trim();
-        if (!note || note.length < 5) return NextResponse.json({ error: "Tell us what happened." }, { status: 422 });
+        if (!note || note.length < 10) return NextResponse.json({ error: "Tell us what you were doing and what went wrong." }, { status: 422 });
         let screenshot: { mime: string; base64: string } | undefined;
         const s = b.screenshot as { mime?: unknown; base64?: unknown } | undefined;
         if (s && typeof s.mime === "string" && SHOT_TYPES.includes(s.mime) && typeof s.base64 === "string" && s.base64.length < 1_400_000) screenshot = { mime: s.mime, base64: s.base64 };
         await reportIncident({
             kind: "REPORT",
             title: `${topic.label}: ${note.split("\n")[0]!.slice(0, 120)}`,
-            message: "Report a problem",
+            message: `Topic picked: ${topic.label}`,
             url: str(b.url, 500),
             category: topic.payment ? "PAYMENT" : "GENERAL",
             customerRef,
             customerName,
+            reporterName,
+            reporterRole,
             userNote: note,
-            data: { topic: String(b.topic ?? "other"), userAgent: req.headers.get("user-agent")?.slice(0, 200) },
+            data: { topic: String(b.topic ?? "other"), signedIn: !!userId, userId, userAgent: req.headers.get("user-agent")?.slice(0, 200) },
             screenshot,
         });
         // "We got your problem report" to the person who sent it (signed-in users only, once per 10 minutes).
