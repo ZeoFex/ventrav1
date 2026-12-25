@@ -17,6 +17,11 @@ const TOPICS: Record<string, { label: string; payment: boolean }> = {
     other: { label: "Something else", payment: false },
 };
 const SHOT_TYPES = ["image/png", "image/jpeg", "image/webp"];
+/** "owner" -> "Owner", "branch_manager" -> "Branch manager". */
+const roleLabel = (role: string) => {
+    const words = role.replace(/[_-]+/g, " ").trim();
+    return words ? words[0]!.toUpperCase() + words.slice(1) : role;
+};
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : undefined);
 
 /**
@@ -40,11 +45,15 @@ export async function POST(req: NextRequest) {
     let customerRef: string | undefined;
     let customerName: string | undefined;
     let userId: string | undefined;
+    let reporterName: string | undefined;
+    let reporterRole: string | undefined;
     try {
         const token = (await cookies()).get(COOKIE_NAMES.ACCESS)?.value;
         if (token) {
             const p = await verifyAccessToken(token);
             if (typeof p.sub === "string") userId = p.sub;
+            if (typeof p.name === "string") reporterName = p.name;
+            if (typeof p.role === "string") reporterRole = roleLabel(p.role);
             if (p.bid) {
                 customerRef = p.bid;
                 const [row] = await db.select({ name: businesses.name }).from(businesses).where(eq(businesses.id, p.bid)).limit(1);
@@ -71,6 +80,8 @@ export async function POST(req: NextRequest) {
             category: topic.payment ? "PAYMENT" : "GENERAL",
             customerRef,
             customerName,
+            reporterName,
+            reporterRole,
             userNote: note,
             data: { topic: String(b.topic ?? "other"), signedIn: !!userId, userId, userAgent: req.headers.get("user-agent")?.slice(0, 200) },
             screenshot,

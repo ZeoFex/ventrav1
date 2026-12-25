@@ -17,6 +17,9 @@ export type IncidentReport = {
     severity?: "CRITICAL" | "HIGH" | "NORMAL" | "LOW";
     customerRef?: string;
     customerName?: string;
+    /** Who pressed "Report a problem", and their role in the shop (Owner, Cashier...). */
+    reporterName?: string;
+    reporterRole?: string;
     userNote?: string;
     data?: Record<string, unknown>;
     fingerprint?: string;
