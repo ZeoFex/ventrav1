@@ -1,3 +1,17 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+/** Re-check the clock every minute so the greeting moves from morning to afternoon on its own. */
+function subscribeMinute(onChange: () => void) {
+  const id = window.setInterval(onChange, 60_000);
+  return () => window.clearInterval(id);
+}
+/** Minute-rounded so the snapshot stays the same between renders within a minute. */
+const clientMinute = () => Math.floor(Date.now() / 60_000);
+/** The server doesn't know the shop's local time, so it renders no time-based text (avoids React error 418). */
+const serverMinute = () => null;
+
 function greetingForHour(hour: number): string {
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";
@@ -11,13 +25,16 @@ export function HomeGreeting({
   compact?: boolean;
   name?: string | null;
 }) {
-  const now = new Date();
-  const greeting = greetingForHour(now.getHours());
-  const dateLabel = new Intl.DateTimeFormat("en-GH", {
-    weekday: compact ? "short" : "long",
-    day: "numeric",
-    month: compact ? "short" : "long",
-  }).format(now);
+  const minute = useSyncExternalStore(subscribeMinute, clientMinute, serverMinute);
+  const now = minute === null ? null : new Date(minute * 60_000);
+  const greeting = now ? greetingForHour(now.getHours()) : "Welcome";
+  const dateLabel = now
+    ? new Intl.DateTimeFormat("en-GH", {
+        weekday: compact ? "short" : "long",
+        day: "numeric",
+        month: compact ? "short" : "long",
+      }).format(now)
+    : "\u00a0";
   const title = name ? `${greeting}, ${name}` : greeting;
 
   return (
