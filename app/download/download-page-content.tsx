@@ -23,7 +23,10 @@ export type DownloadMatrix = {
   linux: { x64: string | null };
 };
 
-type OS = "windows" | "macos" | "linux" | "ios";
+type OS = "windows" | "macos" | "linux" | "ios" | "android";
+
+/** Phones install from the browser: nothing to download. */
+const isPhone = (os: OS) => os === "ios" || os === "android";
 
 type Props = {
   downloadMatrix: DownloadMatrix;
@@ -32,7 +35,7 @@ type Props = {
 };
 
 function osHasDownload(m: DownloadMatrix, os: OS): boolean {
-  if (os === "ios") return true; // installed from Safari, no file needed
+  if (isPhone(os)) return true; // installed from the browser, no file needed
   if (os === "windows") return Boolean(m.windows.x64 || m.windows.x86);
   if (os === "macos") return Boolean(m.macos.arm64 || m.macos.intel);
   return Boolean(m.linux.x64);
@@ -44,6 +47,7 @@ function detectOs(): OS | null {
   const ua = navigator.userAgent || "";
   const isIpadOs = /Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
   if (/iPhone|iPad|iPod/.test(ua) || isIpadOs) return "ios";
+  if (/Android/.test(ua)) return "android";
   if (/Windows/.test(ua)) return "windows";
   if (/Macintosh|Mac OS X/.test(ua)) return "macos";
   if (/Linux|X11/.test(ua) && !/Android/.test(ua)) return "linux";
@@ -95,6 +99,18 @@ function installSteps(os: OS, variant: string): { title: string; steps: Step[]; 
         { text: <>Open VentraPOS from the new icon on your Home Screen. It opens full screen, starts on the Modules page and keeps working offline for up to 3 days.</> },
       ],
       note: <>Apple only allows App Store apps to be downloaded as files, so iPhone and iPad install from Safari instead. Nothing is downloaded and there is no command to type.</>,
+    };
+  }
+  if (os === "android") {
+    return {
+      title: "Install on Android",
+      steps: [
+        { text: <>Open <b>Chrome</b> and go to <b>ventrapos.com</b>.</> },
+        { text: <>If a box says <b>Install VentraPOS</b>, tap <b>Install</b> and skip to step 4.</> },
+        { text: <>Otherwise tap the <b>⋮</b> menu at the top right and choose <b>Install app</b> (on some phones it says <b>Add to Home screen</b>, then <b>Install</b>).</> },
+        { text: <>Open VentraPOS from the new icon on your home screen or in your app list. It opens full screen, starts on the Modules page and keeps working offline for up to 3 days.</> },
+      ],
+      note: <>VentraPOS is not on the Play Store yet, so Android phones install it from Chrome. Nothing is downloaded and there is no APK file. Samsung Internet works too: tap the menu, then <b>Add page to</b>, then <b>Home screen</b>.</>,
     };
   }
   if (os === "linux") {
@@ -174,7 +190,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
     setOs(d);
     if (d === "macos") {
       setVariant(downloadMatrix.macos.arm64 ? "arm64" : "intel");
-    } else if (d !== "ios") {
+    } else if (!isPhone(d)) {
       setVariant(d === "windows" && !downloadMatrix.windows.x64 ? "x86" : "x64");
     }
   }, [downloadMatrix]);
@@ -193,13 +209,14 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
   }, [os, variant, downloadMatrix]);
 
   const headlineOs =
-    os === "windows" ? "Windows" : os === "macos" ? "macOS" : os === "ios" ? "iPhone and iPad" : "Linux";
+    os === "windows" ? "Windows" : os === "macos" ? "macOS" : os === "ios" ? "iPhone and iPad" : os === "android" ? "Android" : "Linux";
 
   const osOptions: { id: OS; label: string; icon: typeof Monitor }[] = [
     { id: "windows", label: "Windows", icon: Monitor },
     { id: "macos", label: "macOS", icon: Laptop },
     { id: "linux", label: "Linux", icon: Terminal },
     { id: "ios", label: "iPhone / iPad", icon: Smartphone },
+    { id: "android", label: "Android", icon: Smartphone },
   ];
 
   const archLabels: Record<string, string> = {
@@ -281,7 +298,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             </div>
           </motion.div>
 
-          {os !== "ios" && (
+          {!isPhone(os) && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -337,7 +354,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
           </motion.div>
           )}
 
-          {os !== "ios" && (
+          {!isPhone(os) && (
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -360,7 +377,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             transition={{ duration: 0.5, delay: 0.08 }}
             className="font-[family-name:var(--font-display)] text-[clamp(1.75rem,4vw,2.75rem)] font-semibold leading-tight tracking-tight"
           >
-            {os === "ios" ? "Install" : "Download"} VentraPOS {os === "ios" ? "on" : "for"} {headlineOs}
+            {isPhone(os) ? "Install" : "Download"} VentraPOS {isPhone(os) ? "on" : "for"} {headlineOs}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
@@ -370,8 +387,10 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
           >
             {os === "ios"
               ? "Add VentraPOS to your Home Screen from Safari. It opens full screen like an app and works offline for up to 3 days."
-              : "Install the desktop app to use VentraPOS in its own window."}{" "}
-            {os === "ios" ? null : <> Use the same VentraPOS account as the
+              : os === "android"
+                ? "Install VentraPOS from Chrome. It gets its own icon, opens full screen like an app and works offline for up to 3 days."
+                : "Install the desktop app to use VentraPOS in its own window."}{" "}
+            {isPhone(os) ? null : <> Use the same VentraPOS account as the
             website. Sign in after you install it and you are ready to sell.</>}
           </motion.p>
 
@@ -381,7 +400,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             transition={{ duration: 0.5, delay: 0.16 }}
             className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
           >
-            {os === "ios" ? (
+            {isPhone(os) ? (
               <a
                 href="#install-steps"
                 className="inline-flex min-h-12 w-full max-w-sm items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#003527] to-[#064e3b] px-8 text-[15px] font-semibold text-white shadow-[0_24px_48px_-12px_rgba(0,53,39,0.18)] transition-[filter] hover:brightness-110 sm:w-auto"
@@ -432,7 +451,7 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             </Link>
           </motion.div>
 
-          {currentUrl && os !== "ios" && (
+          {currentUrl && !isPhone(os) && (
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -472,6 +491,12 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
                 <li>Internet connection for the first visit and for syncing</li>
               </ul>
             )}
+            {os === "android" && (
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                <li>Android phone or tablet with Chrome (or Samsung Internet)</li>
+                <li>Internet connection for the first visit and for syncing</li>
+              </ul>
+            )}
             {os === "linux" && (
               <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                 <li>64-bit Linux, for example Ubuntu, Debian, Mint or Fedora</li>
@@ -497,9 +522,9 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
                   Applications and choose &quot;Open&quot;. If macOS still blocks it, open System Settings,
                   then Privacy &amp; Security, and click &quot;Open Anyway&quot;.
                 </>
-              ) : os === "ios" ? (
+              ) : isPhone(os) ? (
                 <>
-                  Nothing is downloaded to your iPhone or iPad. The app runs from ventrapos.com, so it is
+                  Nothing is downloaded to your {os === "ios" ? "iPhone or iPad" : "phone"}. The app runs from ventrapos.com, so it is
                   always the latest version and only asks for what the page needs.
                 </>
               ) : (
@@ -540,16 +565,25 @@ export function DownloadPageContent({ downloadMatrix, appVersion }: Props) {
             {guide.note}
           </p>
         ) : null}
-        {os !== "ios" ? (
+        {!isPhone(os) ? (
           <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted-foreground">
-            On an iPhone or iPad?{" "}
+            On a phone? See the{" "}
             <button
               type="button"
               onClick={() => setOs("ios")}
               className="font-medium text-[#006c49] underline-offset-4 hover:underline"
             >
-              See the iPhone / iPad steps
+              iPhone / iPad steps
+            </button>{" "}
+            or the{" "}
+            <button
+              type="button"
+              onClick={() => setOs("android")}
+              className="font-medium text-[#006c49] underline-offset-4 hover:underline"
+            >
+              Android steps
             </button>
+            .
           </p>
         ) : null}
 
