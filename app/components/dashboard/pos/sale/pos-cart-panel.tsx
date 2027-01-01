@@ -61,6 +61,7 @@ function CartQtyControl({
   onSetQuantity,
   disabled,
   compact,
+  small,
 }: {
   qty: number;
   maxQty?: number;
@@ -69,6 +70,8 @@ function CartQtyControl({
   onSetQuantity: (qty: number) => void;
   disabled?: boolean;
   compact?: boolean;
+  /** Desktop cart: shorter control so more lines fit. */
+  small?: boolean;
 }) {
   const [draft, setDraft] = useState(String(qty));
   const [syncedQty, setSyncedQty] = useState(qty);
@@ -95,12 +98,12 @@ function CartQtyControl({
     if (next !== qty) onSetQuantity(next);
   };
 
-  const sizeClass = compact
-    ? "h-8 lg:h-7"
-    : "h-10 lg:h-7";
-  const btnClass = compact
-    ? "flex size-8 items-center justify-center lg:size-7"
-    : "tap-target flex size-10 items-center justify-center lg:size-7";
+  const sizeClass = small ? "h-6" : compact ? "h-8 lg:h-7" : "h-10 lg:h-7";
+  const btnClass = small
+    ? "flex size-6 items-center justify-center"
+    : compact
+      ? "flex size-8 items-center justify-center lg:size-7"
+      : "tap-target flex size-10 items-center justify-center lg:size-7";
 
   return (
     <div className={`inline-flex items-center rounded-lg border border-[#e5e7eb] bg-[#fafafa] dark:border-white/[0.1] dark:bg-[#1a1a1a] lg:rounded-md ${sizeClass}`}>
@@ -134,8 +137,8 @@ function CartQtyControl({
             e.currentTarget.blur();
           }
         }}
-        className={`w-10 border-x border-[#e5e7eb] bg-transparent text-center font-semibold tabular-nums text-foreground outline-none dark:border-white/[0.1] lg:h-7 lg:text-[13px] ${
-          compact ? "h-8 text-[13px]" : "h-10 text-[15px]"
+        className={`w-10 border-x border-[#e5e7eb] bg-transparent text-center font-semibold tabular-nums text-foreground outline-none dark:border-white/[0.1] ${small ? "h-6 text-[12px]" : "lg:h-7 lg:text-[13px]"} ${
+          small ? "" : compact ? "h-8 text-[13px]" : "h-10 text-[15px]"
         }`}
         aria-label="Quantity"
       />
@@ -241,43 +244,39 @@ export function PosCartPanelContent({
           </div>
         </div>
       ) : (
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#e5e7eb] pb-3.5 dark:border-white/[0.1]">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#006c49]/12 text-[#006c49] dark:bg-[#6ffbbe]/15 dark:text-[#6ffbbe]">
-                <ShoppingBag className="size-4" strokeWidth={2} aria-hidden />
-              </div>
-              <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight text-foreground">
-                Transaction Details
-              </h2>
-              {itemCount > 0 ? (
-                <span className="inline-flex items-center rounded-full bg-[#006c49] px-2.5 py-0.5 text-[12px] font-semibold tabular-nums text-white dark:bg-[#6ffbbe] dark:text-[#003527]">
-                  {itemCount} item{itemCount === 1 ? "" : "s"}
-                </span>
-              ) : (
-                <span className="inline-flex items-center rounded-full border border-[#d1d5db] bg-[#f3f4f6] px-2.5 py-0.5 text-[12px] font-semibold text-muted-foreground dark:border-white/[0.12] dark:bg-[#1a1a1a]">
-                  Empty
-                </span>
-              )}
-            </div>
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#e5e7eb] pb-2 dark:border-white/[0.1]">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <ShoppingBag
+              className="size-4 shrink-0 text-[#006c49] dark:text-[#6ffbbe]"
+              strokeWidth={2}
+              aria-hidden
+            />
+            <h2 className="font-[family-name:var(--font-display)] text-[15px] font-semibold tracking-tight text-foreground">
+              Cart
+            </h2>
+            <span className="text-[12px] font-medium tabular-nums text-muted-foreground">
+              {itemCount > 0
+                ? `${itemCount} item${itemCount === 1 ? "" : "s"}${lines.length !== itemCount ? ` · ${lines.length} product${lines.length === 1 ? "" : "s"}` : ""}`
+                : "empty"}
+            </span>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-0.5">
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-red-200/80 bg-red-50/80 px-3 py-2 text-[12px] font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-500/25 dark:bg-red-950/30 dark:hover:bg-red-950/50"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12px] font-medium text-red-600 transition-colors hover:bg-red-50 dark:hover:bg-red-950/40"
             >
               <Trash2 className="size-3.5" strokeWidth={2} aria-hidden />
-              Reset Order
+              Reset
             </button>
             {onCloseSheet ? (
               <button
                 type="button"
                 onClick={onCloseSheet}
-                className="flex size-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted dark:hover:bg-[#1a1a1a]"
+                className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted dark:hover:bg-[#1a1a1a]"
                 aria-label="Close cart"
               >
-                <X className="size-5" strokeWidth={2} aria-hidden />
+                <X className="size-4" strokeWidth={2} aria-hidden />
               </button>
             ) : null}
           </div>
@@ -287,8 +286,8 @@ export function PosCartPanelContent({
       <div
         className={
           variant === "drawer"
-            ? "mt-3 flex shrink-0 flex-col gap-3"
-            : "mt-3 flex shrink-0 flex-col gap-3 px-0"
+            ? "mt-2 flex shrink-0 flex-col gap-2"
+            : "mt-2 flex shrink-0 flex-col gap-2 px-0"
         }
       >
         <div className={variant === "sheet" ? "px-3" : undefined}>
@@ -298,7 +297,7 @@ export function PosCartPanelContent({
           />
 
           {discounts.length > 0 && (
-            <div className="mt-3 flex items-center justify-between gap-2 text-[13px]">
+            <div className="mt-2 flex items-center justify-between gap-2 text-[13px]">
               <span className="flex items-center gap-1.5 font-medium text-muted-foreground">
                 <Percent className="size-3.5" /> Discount
               </span>
@@ -325,7 +324,7 @@ export function PosCartPanelContent({
 
       <div
         ref={linesScrollRef}
-        className={`mt-3 min-h-0 min-w-0 ${
+        className={`mt-2 min-h-0 min-w-0 ${
           isPinnedLayout
             ? "flex-1 overflow-y-auto overscroll-contain pr-0.5"
             : variant === "sheet"
@@ -365,10 +364,10 @@ export function PosCartPanelContent({
                 <li
                   key={lineKey}
                   ref={isNewest ? linesTopRef : undefined}
-                  className="px-2.5 py-2"
+                  className="px-2 py-1.5"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <div className="relative size-11 shrink-0 overflow-hidden rounded-xl bg-[#f3f6f4] ring-1 ring-[#e4ebe6] dark:bg-[#1a1a1a] dark:ring-white/[0.08]">
+                  <div className="flex items-center gap-2">
+                    <div className="relative size-9 shrink-0 overflow-hidden rounded-lg bg-[#f3f6f4] ring-1 ring-[#e4ebe6] dark:bg-[#1a1a1a] dark:ring-white/[0.08]">
                       {p.imageSrc ? (
                         <CatalogProductImage
                           src={p.imageSrc}
@@ -386,45 +385,45 @@ export function PosCartPanelContent({
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate font-[family-name:var(--font-display)] text-[14px] font-semibold leading-tight tracking-tight text-[#14261e] dark:text-white">
-                            {p.name}
-                          </p>
-                          <p className="mt-0.5 truncate text-[11px] font-medium text-[#7a8c84] dark:text-muted-foreground">
-                            {variation?.name ? `${variation.name} · ` : ""}
-                            {formatGhs(unitPrice)} × {line.qty}
-                          </p>
-                        </div>
-                        <p className="shrink-0 font-[family-name:var(--font-display)] text-[15px] font-bold tabular-nums leading-tight tracking-tight text-[#006c49] dark:text-[#6ffbbe]">
+                        <p className="min-w-0 truncate font-[family-name:var(--font-display)] text-[13px] font-semibold leading-tight tracking-tight text-[#14261e] dark:text-white">
+                          {p.name}
+                        </p>
+                        <p className="shrink-0 font-[family-name:var(--font-display)] text-[14px] font-bold tabular-nums leading-tight tracking-tight text-[#006c49] dark:text-[#6ffbbe]">
                           {formatGhs(lineTotal)}
                         </p>
                       </div>
-
-                      <div className="mt-1.5 flex items-center justify-between gap-2">
-                        <CartQtyControl
-                          qty={line.qty}
-                          compact={compactChrome}
-                          onIncrement={() =>
-                            onIncrement(line.productId, line.variationId)
-                          }
-                          onDecrement={() =>
-                            onDecrement(line.productId, line.variationId)
-                          }
-                          onSetQuantity={(qty) =>
-                            onSetQuantity(line.productId, qty, line.variationId)
-                          }
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onRemove(line.productId, line.variationId)
-                          }
-                          className="tap-target flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400"
-                          aria-label={`Remove ${p.name}`}
-                          title="Remove item"
-                        >
-                          <Trash2 className="size-3.5" strokeWidth={2} />
-                        </button>
+                      <div className="mt-1 flex items-center justify-between gap-2">
+                        <p className="min-w-0 truncate text-[11px] font-medium text-[#7a8c84] dark:text-muted-foreground">
+                          {variation?.name ? `${variation.name} · ` : ""}
+                          {formatGhs(unitPrice)} each
+                        </p>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <CartQtyControl
+                            qty={line.qty}
+                            compact={compactChrome}
+                            small={isPinnedLayout}
+                            onIncrement={() =>
+                              onIncrement(line.productId, line.variationId)
+                            }
+                            onDecrement={() =>
+                              onDecrement(line.productId, line.variationId)
+                            }
+                            onSetQuantity={(qty) =>
+                              onSetQuantity(line.productId, qty, line.variationId)
+                            }
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onRemove(line.productId, line.variationId)
+                            }
+                            className="tap-target flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-400"
+                            aria-label={`Remove ${p.name}`}
+                            title="Remove item"
+                          >
+                            <Trash2 className="size-3.5" strokeWidth={2} />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -435,7 +434,7 @@ export function PosCartPanelContent({
         )}
       </div>
 
-      <div className={`mt-3 shrink-0 space-y-2 rounded-xl border border-[#e5e7eb] bg-[#f7f8f9] dark:border-white/[0.1] dark:bg-[#0c0c0c] ${compactChrome ? "mx-3 p-2.5" : "space-y-3 p-3"}`}>
+      <div className={`mt-3 shrink-0 space-y-2 rounded-xl border border-[#e5e7eb] bg-[#f7f8f9] dark:border-white/[0.1] dark:bg-[#0c0c0c] ${compactChrome ? "mx-3 p-2.5" : "p-2.5"}`}>
         {discount > 0 ? (
           <div className="flex items-center justify-between gap-4 text-[13px] text-muted-foreground">
             <span>
@@ -464,11 +463,12 @@ export function PosCartPanelContent({
             className={`tap-target flex w-full items-center justify-center bg-gradient-to-br from-[#003527] to-[#064e3b] font-semibold text-white shadow-[0_8px_24px_-8px_rgba(0,53,39,0.45)] transition-[filter] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.5)] ${
               compactChrome
                 ? "h-10 rounded-xl text-[13px]"
-                : "min-h-[48px] rounded-2xl py-3.5 text-[15px]"
+                : "h-11 rounded-xl text-[15px]"
             }`}
           >
             Continue to payment
           </button>
+          <div className={compactChrome ? "flex flex-col gap-1.5" : "grid grid-cols-2 gap-1.5"}>
           {onCustomerOrder && (
             <button
               type="button"
@@ -482,10 +482,10 @@ export function PosCartPanelContent({
               className={`tap-target flex w-full items-center justify-center gap-2 border border-[#006c49]/30 bg-white font-semibold text-[#006c49] transition-colors hover:bg-[#006c49]/10 disabled:cursor-not-allowed disabled:opacity-45 dark:border-[#6ffbbe]/30 dark:bg-transparent dark:text-[#6ffbbe] dark:hover:bg-[#6ffbbe]/12 ${
                 compactChrome
                   ? "h-9 rounded-xl text-[12px]"
-                  : "min-h-[48px] rounded-2xl py-3 text-[14px]"
+                  : "h-9 rounded-xl text-[12px]"
               }`}
             >
-              Customer order (pay &amp; hold)
+              {compactChrome ? "Customer order (pay & hold)" : "Pay & hold"}
             </button>
           )}
           {onHoldSale && (
@@ -496,13 +496,14 @@ export function PosCartPanelContent({
               className={`tap-target flex w-full items-center justify-center gap-2 border border-[#d1d5db] bg-white font-semibold text-foreground transition-colors hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/[0.12] dark:bg-transparent dark:hover:bg-white/[0.04] ${
                 compactChrome
                   ? "h-9 rounded-xl text-[12px]"
-                  : "min-h-[48px] rounded-2xl py-3 text-[14px]"
+                  : "h-9 rounded-xl text-[12px]"
               }`}
             >
               <PauseCircle className="size-4" strokeWidth={2} aria-hidden />
               Hold sale
             </button>
           )}
+          </div>
         </div>
       </div>
     </div>
@@ -549,7 +550,7 @@ export function PosCartPanel({
 
       {open ? (
         <aside
-          className="absolute inset-y-0 right-0 z-20 hidden w-[min(400px,42vw)] flex-col overflow-hidden rounded-[1.35rem] border border-[#006c49]/25 bg-white p-4 shadow-[0_16px_48px_-12px_rgba(0,53,39,0.35),0_1px_3px_rgba(15,23,42,0.08)] dark:border-[#6ffbbe]/28 dark:bg-[#121212] dark:shadow-[0_20px_48px_-14px_rgba(0,0,0,0.7)] lg:flex"
+          className="absolute inset-y-0 right-0 z-20 hidden w-[min(400px,42vw)] flex-col overflow-hidden rounded-[1.35rem] border border-[#006c49]/25 bg-white p-3 shadow-[0_16px_48px_-12px_rgba(0,53,39,0.35),0_1px_3px_rgba(15,23,42,0.08)] dark:border-[#6ffbbe]/28 dark:bg-[#121212] dark:shadow-[0_20px_48px_-14px_rgba(0,0,0,0.7)] lg:flex"
           role="dialog"
           aria-modal="false"
           aria-label="Transaction details"
