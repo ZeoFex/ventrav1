@@ -1,5 +1,7 @@
 "use client";
 
+import { paymentMethodLabel } from "../pos/sale/pos-payment-methods";
+import { saleStatusLabel } from "./sale-labels";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -267,7 +269,7 @@ export function SalesRefundsView() {
                     <div className="rounded-xl border border-[#eef0f2] bg-muted/20 p-4 text-[13px] dark:border-white/[0.08]">
                         <p className="font-[family-name:var(--font-display)] text-base font-semibold text-foreground">{sale.invoiceId}</p>
                         <p className="mt-1 text-muted-foreground">
-                            {new Date(sale.createdAt).toLocaleString("en-GH")} · {sale.paymentMethod} · {sale.status}
+                            {new Date(sale.createdAt).toLocaleString("en-GH")} · {paymentMethodLabel(sale.paymentMethod)} · {saleStatusLabel(sale.status)}
                         </p>
                         <p className="mt-2 font-medium tabular-nums text-foreground">Total {formatGhs(Number(sale.totalGhs))}</p>
                     </div>
