@@ -1,6 +1,6 @@
 "use client";
 
-import { UserPlus, User, Search, Check, X, Loader2 } from "lucide-react";
+import { UserPlus, User, Search, Check, X, Loader2, ChevronDown } from "lucide-react";
 import { useState, useMemo } from "react";
 import useSWR from "swr";
 import { type CustomerRow } from "../../customers/customers-mock-data";
@@ -42,37 +42,34 @@ export function PosCustomerSelector({ selectedId, onSelect }: PosCustomerSelecto
 
     return (
         <div className="relative">
-            <div className="flex items-center justify-between mb-2 px-1">
-                <label className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wider">
-                    Customer
-                </label>
+            <div className="flex items-center gap-1.5">
+                <button
+                    type="button"
+                    onClick={() => setIsOpen(!isOpen)}
+                    aria-label="Choose customer"
+                    className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#e5e7eb] bg-[#fafafa] px-2.5 text-left transition-all hover:bg-white focus:border-[#006c49]/40 focus:ring-2 focus:ring-[#006c49]/10 dark:border-white/[0.08] dark:bg-[#1a1a1a] dark:hover:bg-[#222]"
+                >
+                    <User className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="min-w-0 flex-1 truncate text-[13px]">
+                        <span className="font-semibold text-foreground">
+                            {selectedCustomer ? selectedCustomer.name : "Walk-in customer"}
+                        </span>
+                        {selectedCustomer?.phone ? (
+                            <span className="text-muted-foreground"> · {selectedCustomer.phone}</span>
+                        ) : null}
+                    </span>
+                    <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
+                </button>
                 <button
                     type="button"
                     onClick={() => setShowAddModal(true)}
-                    className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#006c49] hover:underline dark:text-[#6ffbbe]"
+                    title="Add a new customer"
+                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[#006c49]/25 px-2.5 text-[12px] font-semibold text-[#006c49] hover:bg-[#006c49]/10 dark:border-[#6ffbbe]/25 dark:text-[#6ffbbe]"
                 >
                     <UserPlus className="size-3.5" />
-                    Add New
+                    New
                 </button>
             </div>
-
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                className="flex w-full items-center gap-2 rounded-xl border border-[#e5e7eb] bg-[#fafafa] p-2 text-left transition-all hover:bg-white focus:border-[#006c49]/40 focus:ring-2 focus:ring-[#006c49]/10 dark:border-white/[0.08] dark:bg-[#1a1a1a] dark:hover:bg-[#222] sm:gap-3 sm:rounded-2xl sm:p-3"
-            >
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm dark:bg-[#111] sm:size-10 sm:rounded-xl">
-                    <User className="size-4 text-muted-foreground sm:size-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-semibold text-foreground sm:text-[14px]">
-                        {selectedCustomer ? selectedCustomer.name : "Walk-in Customer"}
-                    </p>
-                    <p className="truncate text-[11px] text-muted-foreground sm:text-[12px]">
-                        {selectedCustomer ? selectedCustomer.phone : "No account associated"}
-                    </p>
-                </div>
-            </button>
 
             {isOpen && (
                 <div className="absolute left-0 right-0 top-full z-50 mt-2 rounded-[1.5rem] border border-[#f0f2f4] bg-white p-2 shadow-2xl dark:border-white/[0.08] dark:bg-[#141414]">
