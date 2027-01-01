@@ -20,6 +20,8 @@ import { toast } from "sonner";
 import { parseAmountInput } from "@/app/lib/parse-amount";
 import { AmountInput } from "@/app/components/dashboard/ui/amount-input";
 import { DeleteConfirmModal } from "./delete-confirm-modal";
+import { SupplierPayDialog, type PayTarget } from "./supplier-pay-dialog";
+import { SupplierReturnDialog, type ReturnTarget } from "./supplier-return-dialog";
 
 const SUPPLY_PAYMENT_METHODS = [
     { value: "cash", label: "Cash" },
@@ -120,6 +122,8 @@ export function SupplierDetailView({ supplierId }: { supplierId: string }) {
     const [referenceTouched, setReferenceTouched] = useState(false);
     const [amountPaidGhs, setAmountPaidGhs] = useState("0");
     const [paymentMethod, setPaymentMethod] = useState<string>("cash");
+    const [payTarget, setPayTarget] = useState<PayTarget | null>(null);
+    const [returnTarget, setReturnTarget] = useState<ReturnTarget | null>(null);
     const [supplyNotes, setSupplyNotes] = useState("");
     const [lines, setLines] = useState<LineDraft[]>([newLine()]);
     const [submitting, setSubmitting] = useState(false);
@@ -330,6 +334,8 @@ export function SupplierDetailView({ supplierId }: { supplierId: string }) {
 
     const s = data.supplier;
     const outstanding = Number(data.outstandingGhs ?? 0);
+    const owedLabel =
+        outstanding < -0.005 ? `Owes you ₵${Math.abs(outstanding).toFixed(2)}` : `₵${outstanding.toFixed(2)}`;
     const supplies = data.supplies ?? [];
     const phones = (s.phones ?? []) as { phone: string }[];
 
@@ -364,13 +370,22 @@ export function SupplierDetailView({ supplierId }: { supplierId: string }) {
                         </div>
                         <div className="hidden items-baseline gap-5 sm:flex">
                             <p className="font-[family-name:var(--font-display)] text-[15px] font-semibold tabular-nums text-[#006c49] dark:text-[#6ffbbe]" title="Amount owed">
-                                ₵{outstanding.toFixed(2)}
+                                {owedLabel}
                             </p>
                             <p className="font-[family-name:var(--font-display)] text-[15px] font-semibold tabular-nums text-muted-foreground" title="Supply records">
                                 {supplies.length}
                             </p>
                         </div>
                         <div className="flex shrink-0 gap-1.5">
+                            {outstanding > 0.005 ? (
+                                <button
+                                    type="button"
+                                    onClick={() => setPayTarget({ orderId: null, owedGhs: outstanding })}
+                                    className="inline-flex h-9 items-center justify-center rounded-xl bg-[#006c49] px-3 text-[13px] font-semibold text-white hover:brightness-110 dark:bg-[#6ffbbe] dark:text-[#003527]"
+                                >
+                                    Pay balance
+                                </button>
+                            ) : null}
                             <Link
                                 href={`/dashboard/suppliers/${supplierId}/edit`}
                                 className="inline-flex size-9 items-center justify-center rounded-xl border border-border hover:bg-muted/50"
@@ -390,7 +405,7 @@ export function SupplierDetailView({ supplierId }: { supplierId: string }) {
                     </header>
                     <div className="flex shrink-0 items-baseline justify-between gap-4 px-1 sm:hidden">
                         <p className="font-[family-name:var(--font-display)] text-[15px] font-semibold tabular-nums text-[#006c49] dark:text-[#6ffbbe]">
-                            ₵{outstanding.toFixed(2)}
+                            {owedLabel}
                         </p>
                         <p className="font-[family-name:var(--font-display)] text-[15px] font-semibold tabular-nums text-muted-foreground">
                             {supplies.length}
@@ -886,7 +901,35 @@ export function SupplierDetailView({ supplierId }: { supplierId: string }) {
                                                                 {labelPaymentStatus(status)}
                                                             </span>
                                                         </td>
-                                                        <td className="px-3 py-2.5 text-right print:hidden">
+                                                        <td className="whitespace-nowrap px-3 py-2.5 text-right print:hidden">
+                                                            {cost - paid > 0.005 ? (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        setPayTarget({
+                                                                            orderId,
+                                                                            reference: String(o.reference ?? ""),
+                                                                            owedGhs: Math.round((cost - paid) * 100) / 100,
+                                                                        })
+                                                                    }
+                                                                    className="mr-1 inline-flex items-center justify-center rounded-lg border border-[#006c49]/30 px-2 py-1 text-[12px] font-semibold text-[#006c49] hover:bg-[#006c49]/10 dark:border-[#6ffbbe]/30 dark:text-[#6ffbbe]"
+                                                                    aria-label={`Pay for supply ${String(o.reference ?? "")}`}
+                                                                >
+                                                                    Pay
+                                                                </button>
+                                                            ) : null}
+                                                            {units > 0 ? (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        setReturnTarget({ orderId, reference: String(o.reference ?? "") })
+                                                                    }
+                                                                    className="mr-1 inline-flex items-center justify-center rounded-lg border border-border px-2 py-1 text-[12px] font-semibold text-foreground hover:bg-muted/50"
+                                                                    aria-label={`Return items from supply ${String(o.reference ?? "")}`}
+                                                                >
+                                                                    Return
+                                                                </button>
+                                                            ) : null}
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setPendingSupply(o)}
@@ -982,6 +1025,24 @@ export function SupplierDetailView({ supplierId }: { supplierId: string }) {
                     onConfirm={confirmDeleteSupplier}
                 />
             ) : null}
+            <SupplierPayDialog
+                supplierId={supplierId}
+                supplierName={s.name}
+                target={payTarget}
+                methods={SUPPLY_PAYMENT_METHODS}
+                onClose={() => setPayTarget(null)}
+                onPaid={async () => {
+                    await mutate();
+                }}
+            />
+            <SupplierReturnDialog
+                target={returnTarget}
+                supplierName={s.name}
+                onClose={() => setReturnTarget(null)}
+                onReturned={async () => {
+                    await mutate();
+                }}
+            />
         </>
     );
 }
