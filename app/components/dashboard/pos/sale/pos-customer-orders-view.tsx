@@ -7,7 +7,7 @@ import { ArrowLeft, Check, Loader2, Package, Search, User, X } from "lucide-reac
 import { toast } from "sonner";
 import { ProductsPageShell } from "../../products/products-page-shell";
 import { useBranchContext } from "../../branch-context";
-import { GHANA_PAYMENT_METHODS } from "./pos-payment-methods";
+import { GHANA_PAYMENT_METHODS, paymentMethodLabel } from "./pos-payment-methods";
 import {
     buildCustomerOrderAdvancePaymentReceiptData,
     resolveBranchReceiptMeta,
@@ -533,7 +533,7 @@ export function PosCustomerOrdersView() {
                                         }[]
                                     ).map((p) => (
                                         <li key={p.id} className="flex justify-between">
-                                            <span className="capitalize">{p.paymentMethod}</span>
+                                            <span>{paymentMethodLabel(p.paymentMethod)}</span>
                                             <span className="tabular-nums">{formatGhs(Number(p.amountGhs))}</span>
                                         </li>
                                     ))}

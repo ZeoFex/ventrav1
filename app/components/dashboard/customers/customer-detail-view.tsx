@@ -1,5 +1,6 @@
 "use client";
 
+import { saleStatusLabel } from "../sales/sale-labels";
 import Link from "next/link";
 import useSWR from "swr";
 import { useMemo, useState, type FormEvent } from "react";
@@ -11,7 +12,7 @@ import {
     Printer,
     ShoppingBag,
 } from "lucide-react";
-import { GHANA_PAYMENT_METHODS } from "../pos/sale/pos-payment-methods";
+import { GHANA_PAYMENT_METHODS, paymentMethodLabel } from "../pos/sale/pos-payment-methods";
 import { parseAmountInput } from "@/app/lib/parse-amount";
 import { AmountInput } from "@/app/components/dashboard/ui/amount-input";
 import { buildReceiptDataFromCompletedSale } from "../pos/sale/pos-receipt-data";
@@ -43,15 +44,11 @@ function formatWhen(iso: string | null | undefined): string {
 }
 
 function payLabel(method: string): string {
-    return GHANA_PAYMENT_METHODS.find((m) => m.id === method)?.shortLabel ?? method;
+    return paymentMethodLabel(method);
 }
 
 function statusLabel(status: string): string {
-    if (status === "completed") return "Done";
-    if (status === "partially_refunded") return "Partial";
-    if (status === "refunded") return "Returned";
-    if (status === "voided") return "Void";
-    return status.replace(/_/g, " ");
+    return saleStatusLabel(status);
 }
 
 type Tab = "receipts" | "buys" | "account";

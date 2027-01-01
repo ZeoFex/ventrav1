@@ -1,5 +1,7 @@
 "use client";
 
+import { paymentMethodLabel } from "../pos/sale/pos-payment-methods";
+import { saleStatusLabel } from "./sale-labels";
 import useSWR from "swr";
 import Link from "next/link";
 import { SalesDetailLayout } from "./sales-detail-layout";
@@ -361,7 +363,7 @@ export function TransactionsDetailView() {
                                                     {formatDate(trx.createdAt)}
                                                 </p>
                                                 <p className="text-[12px] text-muted-foreground">
-                                                    <span className="capitalize">{trx.paymentMethod}</span>
+                                                    <span>{paymentMethodLabel(trx.paymentMethod)}</span>
                                                     {" · "}
                                                     {trx.itemCount} items
                                                 </p>
@@ -423,7 +425,7 @@ export function TransactionsDetailView() {
                                                 </td>
                                                 <td className="px-4 py-3 lg:px-6 lg:py-4">
                                                     <span className="capitalize text-[13px] text-muted-foreground">
-                                                        {trx.paymentMethod}
+                                                        {paymentMethodLabel(trx.paymentMethod)}
                                                     </span>
                                                 </td>
                                                 <td className="px-4 py-3 lg:px-6 lg:py-4">
@@ -455,7 +457,7 @@ export function TransactionsDetailView() {
                     </DialogTitle>
                     <DialogDescription className="text-left text-[13px]">
                         {saleDetail?.sale
-                            ? `${formatDate(saleDetail.sale.createdAt)} · ${saleDetail.sale.paymentMethod} · ${saleDetail.sale.status}`
+                            ? `${formatDate(saleDetail.sale.createdAt)} · ${paymentMethodLabel(saleDetail.sale.paymentMethod)} · ${saleStatusLabel(saleDetail.sale.status)}`
                             : detailLoading
                               ? "Loading…"
                               : "Items in this sale."}

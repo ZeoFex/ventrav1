@@ -66,3 +66,11 @@ export function getPaymentMethod(
 ): GhanaPaymentMethod | undefined {
   return GHANA_PAYMENT_METHODS.find((m) => m.id === id);
 }
+
+/** Words for any stored payment method, including the ones that aren't tender options at the till. */
+export function paymentMethodLabel(id: string | null | undefined): string {
+  if (!id) return "Not recorded";
+  if (id === "split") return "Split payment";
+  if (id === "prepaid_order") return "Paid earlier (customer order)";
+  return GHANA_PAYMENT_METHODS.find((m) => m.id === id)?.shortLabel ?? id.replace(/_/g, " ");
+}
